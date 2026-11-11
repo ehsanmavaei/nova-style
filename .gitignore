@@ -1,39 +1,39 @@
 # dependencies
-node_modules/
+/node_modules/
 .pnp
 .pnp.js
 
 # environment (never commit secrets)
-.env
-.env.*
-!.env.example
+/.env
+/.env.*
+!/.env.example
 
 # local tooling / portable services
-.local/
+/.local/
 
 # Next.js
-.next/
-.next-dev/
-.next*/
-out/
+/.next/
+/.next-dev/
+/.next*/
+/out/
 
 # production build
-build/
-dist/
+/build/
+/dist/
 
-# uploads / local media
-storage/
-uploads/
+# uploads / local media (repo root only — not src/server/storage)
+/storage/
+/uploads/
 
-# backups (DB dumps, archives)
-backups/
+# backups (DB dumps, archives — repo root only)
+/backups/
 
 # test / QA output
-coverage/
-test-results/
-playwright-report/
-blob-report/
-e2e/screenshots/
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/e2e/screenshots/
 
 # misc
 .DS_Store

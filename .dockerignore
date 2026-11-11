@@ -8,9 +8,9 @@ out
 .env.*
 !.env.example
 .local
-backups
-storage
-uploads
+/backups/
+/storage/
+/uploads/
 test-results
 playwright-report
 e2e/screenshots
