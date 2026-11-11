@@ -25,10 +25,9 @@ function runLighthouse(url) {
     `--output-path=${out}`,
     "--quiet",
   ];
-  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-  const res = spawnSync(npx, ["--yes", "lighthouse", ...args], {
+  const res = spawnSync("npx", ["--yes", "lighthouse", ...args], {
     stdio: "inherit",
-    shell: process.platform === "win32",
+    shell: true,
   });
   if (res.status !== 0) {
     rmSync(dir, { recursive: true, force: true });

@@ -101,8 +101,8 @@ services:
       app:
         condition: service_healthy
     command:
-      - node
-      - ./node_modules/tsx/dist/cli.mjs
+      - npx
+      - tsx
       - src/jobs/worker.ts
 
   nginx:

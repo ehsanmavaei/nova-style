@@ -10,22 +10,22 @@
     "start": "next start",
     "lint": "eslint src tests e2e",
     "typecheck": "tsc --noEmit",
-    "worker": "node --env-file=.env ./node_modules/tsx/dist/cli.mjs src/jobs/worker.ts",
+    "worker": "node --env-file=.env node_modules/tsx/dist/cli.mjs src/jobs/worker.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "build:seed": "node ./node_modules/esbuild/bin/esbuild prisma/seed.ts --bundle --platform=node --target=node22 --outfile=prisma/seed.prod.cjs --format=cjs --packages=external",
+    "build:seed": "esbuild prisma/seed.ts --bundle --platform=node --target=node22 --outfile=prisma/seed.prod.cjs --format=cjs --packages=external",
     "db:push": "prisma db push",
     "test": "npm run services:up && vitest run",
     "test:ci": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "npm run services:up && npm run build && node --env-file=.env ./node_modules/@playwright/test/cli.js test",
+    "test:e2e": "npm run services:up && npm run build && playwright test",
     "test:e2e:prod": "npm run build && playwright test",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "lighthouse:mobile": "node ./scripts/services-up.mjs && node ./scripts/lighthouse-mobile.mjs",
     "services:up": "node ./scripts/services-up.mjs",
     "demo": "node ./scripts/demo.mjs",
-    "start:prod-stack": "concurrently -k -n web,worker -c blue,green \"node --env-file=.env ./node_modules/next/dist/bin/next start -p 3000\" \"npm run worker\""
+    "start:prod-stack": "concurrently -k -n web,worker -c blue,green \"next start -p 3000\" \"npm run worker\""
   },
   "overrides": {
     "postcss": "8.5.32",
@@ -64,6 +64,6 @@
     "concurrently": "^9.2.1"
   },
   "prisma": {
-    "seed": "node ./node_modules/tsx/dist/cli.mjs ./prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   }
 }
