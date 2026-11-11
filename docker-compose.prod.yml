@@ -79,8 +79,8 @@ services:
         ]
       interval: 15s
       timeout: 8s
-      retries: 5
-      start_period: 90s
+      retries: 10
+      start_period: 120s
 
   worker:
     image: ${SHOP_IMAGE:?set SHOP_IMAGE e.g. ghcr.io/owner/nova:main}

@@ -114,7 +114,6 @@ jobs:
       # Do not set NODE_ENV on the job — npm ci would skip devDependencies needed for `next build`.
       E2E_OTP_ENABLED: "1"
       E2E_OTP_CODE: "246810"
-      E2E_SKIP_GLOBAL_SEED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -123,16 +122,28 @@ jobs:
           cache: npm
       - name: Install dependencies (full, incl. dev — same as quality)
         run: npm ci
-      - run: npx prisma migrate deploy
-      - run: npm run db:seed
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: cp .env.example .env
-      - run: sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env
+      - name: Prep DB and .env (migrate → seed → verify NOVA-2402)
+        run: bash scripts/ci-runner-app-prep.sh
+      - name: Start app and wait for health
+        run: |
+          bash scripts/ci-start-app.sh
+          bash scripts/ci-wait-health.sh
       - name: Playwright (production runtime)
+        id: e2e
         run: npx playwright test
         env:
           NODE_ENV: production
+          PW_REUSE_SERVER: "1"
+      - name: App log on e2e failure
+        if: failure() && steps.e2e.outcome == 'failure'
+        run: |
+          tail -n 200 ci-app.log 2>/dev/null || echo "no ci-app.log"
+      - name: Stop app
+        if: always()
+        run: |
+          if [ -f .ci-app.pid ]; then kill "$(cat .ci-app.pid)" 2>/dev/null || true; fi
 
   lighthouse:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -171,11 +182,9 @@ jobs:
           cache: npm
       - name: Install dependencies (full, incl. dev — same as quality)
         run: npm ci
-      - run: npx prisma migrate deploy
-      - run: npm run db:seed
       - run: npm run build
-      - run: cp .env.example .env
-      - run: sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env
+      - name: Prep DB and .env (migrate → seed)
+        run: bash scripts/ci-runner-app-prep.sh
       - run: npm install -g @lhci/cli@0.14.x
       - name: Lighthouse CI (production server)
         run: lhci autorun
