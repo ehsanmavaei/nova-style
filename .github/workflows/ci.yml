@@ -111,7 +111,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      NODE_ENV: production
+      # Do not set NODE_ENV on the job — npm ci would skip devDependencies needed for `next build`.
       E2E_OTP_ENABLED: "1"
       E2E_OTP_CODE: "246810"
       E2E_SKIP_GLOBAL_SEED: "1"
@@ -121,14 +121,18 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      - name: Install dependencies (full, incl. dev — same as quality)
+        run: npm ci
       - run: npx prisma migrate deploy
       - run: npm run db:seed
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: cp .env.example .env
       - run: sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env
-      - run: npx playwright test
+      - name: Playwright (production runtime)
+        run: npx playwright test
+        env:
+          NODE_ENV: production
 
   lighthouse:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -158,7 +162,6 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      NODE_ENV: production
       PORT: "3000"
     steps:
       - uses: actions/checkout@v4
@@ -166,14 +169,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      - name: Install dependencies (full, incl. dev — same as quality)
+        run: npm ci
       - run: npx prisma migrate deploy
       - run: npm run db:seed
       - run: npm run build
       - run: cp .env.example .env
       - run: sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env
       - run: npm install -g @lhci/cli@0.14.x
-      - run: lhci autorun
+      - name: Lighthouse CI (production server)
+        run: lhci autorun
         env:
           LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
           NODE_ENV: production
