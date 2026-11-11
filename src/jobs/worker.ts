@@ -17,7 +17,7 @@ const worker = new Worker(
     await job.updateProgress(100);
     return result;
   },
-  { connection },
+  { connection, concurrency: 1 },
 );
 
 worker.on("failed", (job, err) => {

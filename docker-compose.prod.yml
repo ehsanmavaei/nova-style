@@ -1,14 +1,27 @@
-# Production stack sized for ~4 GB RAM (app+worker+postgres+redis+nginx ≈ 1.8 GB + OS).
-# Build images on a machine with registry/npm access, then deploy with `docker load` (see README).
+# 1 GB VPS (~800 MB cgroup budget; rely on host swap for spikes). Pull image only — never build on server.
+name: nova-shop
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    mem_limit: 768m
+    mem_limit: 224m
     environment:
       POSTGRES_USER: shop
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: shop
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=20
+      - -c
+      - effective_cache_size=128MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - work_mem=2MB
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -20,8 +33,15 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    mem_limit: 128m
-    command: ["redis-server", "--appendonly", "yes"]
+    mem_limit: 48m
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - allkeys-lru
     volumes:
       - redisdata:/data
     healthcheck:
@@ -31,16 +51,18 @@ services:
       retries: 5
 
   app:
-    image: ${SHOP_IMAGE:-iranian-shop:prod}
-    build: .
+    image: ${SHOP_IMAGE:?set SHOP_IMAGE e.g. ghcr.io/owner/nova:main}
+    pull_policy: always
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 280m
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD:-shop}@postgres:5432/shop?schema=public
+      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=256
+      SHARP_CONCURRENCY: "1"
     volumes:
       - storage:/app/storage
     depends_on:
@@ -49,44 +71,58 @@ services:
       redis:
         condition: service_healthy
     entrypoint: ["/bin/sh", "/app/scripts/docker-entrypoint-web.sh"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:3000/api/health'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 90s
 
   worker:
-    image: ${SHOP_IMAGE:-iranian-shop:prod}
-    build: .
+    image: ${SHOP_IMAGE:?set SHOP_IMAGE e.g. ghcr.io/owner/nova:main}
+    pull_policy: always
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 180m
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD:-shop}@postgres:5432/shop?schema=public
+      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=192
+      SHARP_CONCURRENCY: "1"
     volumes:
       - storage:/app/storage
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
+      app:
         condition: service_healthy
     command:
-      [
-        "node",
-        "./node_modules/tsx/dist/cli.mjs",
-        "src/jobs/worker.ts",
-      ]
+      - node
+      - ./node_modules/tsx/dist/cli.mjs
+      - src/jobs/worker.ts
 
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
-    mem_limit: 64m
+    mem_limit: 40m
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - certbot_certs:/etc/letsencrypt:ro
+      - certbot_webroot:/var/www/certbot:ro
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   pgdata:
   redisdata:
   storage:
+  certbot_certs:
+  certbot_webroot:
