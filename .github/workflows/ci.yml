@@ -25,7 +25,24 @@ env:
   ADMIN_PASSWORD: ChangeMe123!
 
 jobs:
+  lockfile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: package-lock.json must match package.json
+        run: |
+          if ! npm ci --dry-run --ignore-scripts; then
+            echo "::error::package.json and package-lock.json are out of sync. Run: npm install && git add package-lock.json" >&2
+            exit 1
+          fi
+          node -v
+          echo "Lockfile OK (Node 22, same as Dockerfile builder/deps)"
+
   quality:
+    needs: lockfile-check
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -64,6 +81,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:ci
       - run: npm run build
+      - run: npm run build:seed
 
   e2e:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

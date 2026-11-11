@@ -20,6 +20,7 @@
 # production build
 /build/
 /dist/
+/prisma/seed.prod.cjs
 
 # uploads / local media (repo root only — not src/server/storage)
 /storage/

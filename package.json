@@ -29,7 +29,8 @@
   },
   "overrides": {
     "postcss": "8.5.32",
-    "deepmerge-ts": "8.0.0"
+    "deepmerge-ts": "8.0.0",
+    "esbuild": "0.28.2"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -55,7 +56,7 @@
     "eslint": "^9.39.1",
     "eslint-config-next": "^15.5.9",
     "postcss": "8.5.32",
-    "esbuild": "^0.25.12",
+    "esbuild": "0.28.2",
     "tailwindcss": "^4.1.16",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
