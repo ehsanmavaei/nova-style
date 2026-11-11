@@ -46,7 +46,9 @@ COPY --from=builder --chown=app:nodejs /app/messages ./messages
 COPY --from=builder --chown=app:nodejs /app/src ./src
 COPY --from=builder --chown=app:nodejs /app/scripts/docker-entrypoint-web.sh ./scripts/docker-entrypoint-web.sh
 COPY --from=builder --chown=app:nodejs /app/scripts/prod-init.sh ./scripts/prod-init.sh
-RUN chmod +x ./scripts/docker-entrypoint-web.sh ./scripts/prod-init.sh
+RUN chmod +x ./scripts/docker-entrypoint-web.sh ./scripts/prod-init.sh \
+  && chown -R app:nodejs /app/storage \
+  && chmod 775 /app/storage
 
 USER app
 EXPOSE 3000

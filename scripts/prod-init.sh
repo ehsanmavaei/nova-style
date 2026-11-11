@@ -22,8 +22,12 @@ if [ "$should_seed" = "1" ]; then
   fi
   echo "prod-init: seed start"
   node /app/prisma/seed.prod.cjs
-  mkdir -p "$(dirname "$SEED_MARKER")"
-  touch "$SEED_MARKER"
+  mkdir -p "$(dirname "$SEED_MARKER")" 2>/dev/null || true
+  if touch "$SEED_MARKER" 2>/dev/null; then
+    echo "prod-init: seed marker written"
+  else
+    echo "prod-init: warn: could not write seed marker at $SEED_MARKER (check volume permissions)"
+  fi
   echo "prod-init: seed done"
 else
   echo "prod-init: seed skipped (marker present)"
