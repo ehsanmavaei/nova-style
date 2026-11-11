@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/storefront/product-card";
+import { ProductListRow } from "@/components/storefront/product-list-row";
+import { ListingFiltersShell } from "@/components/storefront/listing-filters-shell";
+import { NovaBreadcrumb } from "@/components/storefront/nova/nova-breadcrumb";
+import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
+import { ListingPagination } from "@/components/storefront/listing-pagination";
+import { ListingViewToggle } from "@/components/storefront/listing-view-toggle";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { t } from "@/lib/i18n";
+import { listProductsInCategory, type ListingSort } from "@/server/storefront/catalog-listing";
+
+export const revalidate = 300;
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function param(sp: Record<string, string | string[] | undefined>, key: string): string | undefined {
+  const v = sp[key];
+  return Array.isArray(v) ? v[0] : v;
+}
+
+function parseFilters(sp: Record<string, string | string[] | undefined>) {
+  const sort = param(sp, "sort") as ListingSort | undefined;
+  const page = Number.parseInt(param(sp, "page") ?? "1", 10);
+  const min = param(sp, "min");
+  const max = param(sp, "max");
+  return {
+    brand: param(sp, "brand"),
+    attr: param(sp, "attr"),
+    sale: param(sp, "sale") === "1",
+    stock:
+      param(sp, "stock") === "in" || param(sp, "stock") === "out"
+        ? (param(sp, "stock") as "in" | "out")
+        : undefined,
+    sort: sort === "price_asc" || sort === "price_desc" || sort === "name" ? sort : ("new" as ListingSort),
+    page: Number.isFinite(page) ? page : 1,
+    pageSize: 12,
+    min: min ? Number.parseInt(min, 10) : undefined,
+    max: max ? Number.parseInt(max, 10) : undefined,
+  };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: `${slug} | ${t("store.meta.listing")}`,
+    description: t("store.meta.listingDescription"),
+  };
+}
+
+export default async function CategoryListingPage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  const view = param(sp, "view") === "list" ? "list" : "grid";
+  const filters = parseFilters(sp);
+  const data = await listProductsInCategory(slug, filters);
+  if (!data) {
+    notFound();
+  }
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t("store.bottom.home"), item: "/" },
+      { "@type": "ListItem", position: 2, name: data.category.name },
+    ],
+  };
+
+  return (
+    <main className={`${novaStorefrontMain} overflow-x-hidden`}>
+      <JsonLd data={breadcrumb} />
+      <NovaBreadcrumb
+        items={[
+          { label: t("store.bottom.home"), href: "/" },
+          { label: data.category.name },
+        ]}
+      />
+      <div className="mt-4 grid gap-6 lg:grid-cols-[260px_1fr]">
+        <ListingFiltersShell brands={data.brands} attributes={data.attributes} />
+        <div className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-bold text-gray-900 md:text-2xl">{data.category.name}</h1>
+          <ListingViewToggle />
+        </div>
+        <p className="text-sm text-gray-500">{t("store.listing.count", { count: String(data.total) })}</p>
+        {view === "list" ? (
+          <div className="space-y-3">
+            {data.products.map((p) => (
+              <ProductListRow key={p.id} product={{ ...p, variants: p.variants, images: p.images }} />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {data.products.map((p) => (
+              <ProductCard key={p.id} product={{ ...p, variants: p.variants, images: p.images }} />
+            ))}
+          </div>
+        )}
+        <ListingPagination total={data.total} page={data.page} pageSize={data.pageSize} />
+        </div>
+      </div>
+    </main>
+  );
+}

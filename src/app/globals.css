@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-primary: #111d3e;
+    --color-accent: #5b6489;
+    --color-discount: #5b6489;
+    --surface-muted: #f3f4f6;
+    --page-bg: #fafafa;
+    --radius: 1rem;
+    --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
+  }
+
+  html {
+    direction: rtl;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--page-bg);
+    color: #111827;
+  }
+}

@@ -1,0 +1,153 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
+
+type Event = { id: string; toStatus: string; note: string | null; createdAt: string };
+type Note = { id: string; body: string; staff: { name: string } };
+
+export function OrderDetailPanel({
+  orderId,
+  status,
+  trackingCode,
+  events,
+  notes,
+}: {
+  orderId: string;
+  status: string;
+  trackingCode: string | null;
+  events: Event[];
+  notes: Note[];
+}) {
+  const [nextStatus, setNextStatus] = useState(status);
+  const [tracking, setTracking] = useState(trackingCode ?? "");
+  const [note, setNote] = useState("");
+  const [refundAmount, setRefundAmount] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function saveStatus() {
+    const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus, trackingCode: tracking || undefined }),
+    });
+    setMsg(res.ok ? t("admin.orders.saved") : t("errors.generic"));
+    if (res.ok) window.location.reload();
+  }
+
+  async function addNote() {
+    const res = await fetch(`/api/admin/orders/${orderId}/notes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body: note }),
+    });
+    if (res.ok) window.location.reload();
+  }
+
+  async function refund(kind: "FULL" | "PARTIAL") {
+    const amount = Number(refundAmount);
+    const res = await fetch(`/api/admin/orders/${orderId}/refund`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount, kind, restock: true }),
+    });
+    setMsg(res.ok ? t("admin.orders.refundDone") : t("errors.generic"));
+  }
+
+  return (
+    <div className="space-y-4 text-sm">
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block space-y-1">
+          <span>{t("admin.orders.status")}</span>
+          <select
+            className="w-full rounded border border-gray-200 px-2 py-2"
+            value={nextStatus}
+            onChange={(e) => setNextStatus(e.target.value)}
+          >
+            {[
+              "PENDING_PAYMENT",
+              "PAID",
+              "PROCESSING",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED",
+              "RETURN_REQUESTED",
+              "RETURNED",
+            ].map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span>{t("admin.orders.tracking")}</span>
+          <Input value={tracking} onChange={(e) => setTracking(e.target.value)} dir="ltr" />
+        </label>
+      </div>
+      <Button type="button" onClick={() => void saveStatus()}>
+        {t("admin.orders.saveStatus")}
+      </Button>
+      <div className="space-y-2">
+        <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("admin.orders.notePlaceholder")} />
+        <Button type="button" variant="secondary" onClick={() => void addNote()}>
+          {t("admin.orders.addNote")}
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          className="max-w-[10rem]"
+          value={refundAmount}
+          onChange={(e) => setRefundAmount(e.target.value)}
+          placeholder={t("admin.orders.refundAmount")}
+          dir="ltr"
+        />
+        <Button type="button" variant="secondary" onClick={() => void refund("PARTIAL")}>
+          {t("admin.orders.partialRefund")}
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => void refund("FULL")}>
+          {t("admin.orders.fullRefund")}
+        </Button>
+      </div>
+      {msg && <p>{msg}</p>}
+      <div>
+        <h3 className="font-semibold">{t("admin.orders.history")}</h3>
+        <ul className="mt-1 space-y-1 text-xs text-gray-600">
+          {events.map((e) => (
+            <li key={e.id}>
+              {e.toStatus} {e.note ? `— ${e.note}` : ""}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 className="font-semibold">{t("admin.orders.notes")}</h3>
+        <ul className="mt-1 space-y-1 text-xs">
+          {notes.map((n) => (
+            <li key={n.id}>
+              <strong>{n.staff.name}:</strong> {n.body}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <a className="text-[var(--color-primary)] underline" href={`/admin/orders/${orderId}/invoice`} target="_blank">
+          {t("admin.orders.invoiceA4")}
+        </a>
+        <a
+          className="text-[var(--color-primary)] underline"
+          href={`/admin/orders/${orderId}/invoice?thermal=1`}
+          target="_blank"
+        >
+          {t("admin.orders.invoiceThermal")}
+        </a>
+        <a className="text-[var(--color-primary)] underline" href={`/admin/orders/${orderId}/packing`} target="_blank">
+          {t("admin.orders.packing")}
+        </a>
+      </div>
+    </div>
+  );
+}

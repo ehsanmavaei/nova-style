@@ -1,0 +1,280 @@
+import { CartStatus, OrderStatus, StockReservationStatus } from "@prisma/client";
+import { availableToSell } from "@/lib/inventory/availability";
+import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
+import { t } from "@/lib/i18n";
+import { prisma } from "@/server/db/prisma";
+import { buildCheckoutQuote, QuoteError, quoteErrorMessage } from "./build-quote";
+import { scheduleReservationReleaseJob } from "@/jobs/schedule-reservation-release";
+import { sendSmsTemplate } from "@/server/sms/send-template";
+import { queueWebhookEvent } from "@/server/webhooks/queue-event";
+import { notifyOwnerTelegram } from "@/server/telegram/notify-owner";
+
+export class CheckoutError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status = 400,
+  ) {
+    super(code);
+  }
+}
+
+function orderNumber(): string {
+  return `${Date.now()}`.slice(-10);
+}
+
+type CheckoutInput = {
+  addressId: string;
+  shippingMethodId: string;
+  customerNote?: string;
+  expectedGrandTotal: number;
+};
+
+export async function createCheckoutOrder(
+  customerId: string,
+  input: CheckoutInput,
+  idempotencyKey?: string,
+) {
+  if (idempotencyKey) {
+    const existing = await prisma.order.findUnique({
+      where: { idempotencyKey },
+      select: {
+        id: true,
+        number: true,
+        grandTotal: true,
+        paymentExpiresAt: true,
+        customerId: true,
+      },
+    });
+    if (existing) {
+      if (existing.customerId !== customerId) {
+        throw new CheckoutError("idempotency_conflict", 409);
+      }
+      return {
+        orderId: existing.id,
+        orderNumber: existing.number,
+        grandTotal: existing.grandTotal,
+        expiresAt: existing.paymentExpiresAt,
+        reused: true,
+      };
+    }
+  }
+
+  let quote;
+  try {
+    quote = await buildCheckoutQuote(customerId, input.addressId, input.shippingMethodId);
+  } catch (e) {
+    if (e instanceof QuoteError) {
+      throw new CheckoutError(e.code, e.code === "out_of_stock" || e.code === "price_changed" ? 409 : 400);
+    }
+    throw e;
+  }
+  if (quote.grandTotal !== input.expectedGrandTotal) {
+    throw new CheckoutError("price_changed", 409);
+  }
+
+  const customer = await prisma.customer.findUnique({ where: { id: customerId } });
+  if (!customer) {
+    throw new CheckoutError("customer_not_found", 404);
+  }
+  const address = await prisma.address.findFirst({
+    where: { id: input.addressId, customerId, deletedAt: null },
+    include: { province: true, city: true },
+  });
+  if (!address) {
+    throw new CheckoutError("address_not_found", 404);
+  }
+
+  const settings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
+  const reservationMinutes = settings?.reservationMinutes ?? 15;
+  const expiresAt = new Date(Date.now() + reservationMinutes * 60 * 1000);
+
+  const cart = await prisma.cart.findFirst({
+    where: { customerId, status: CartStatus.ACTIVE },
+    include: {
+      items: {
+        where: { savedForLater: false },
+        include: {
+          variant: {
+            include: {
+              product: true,
+              values: { include: { attributeValue: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!cart?.items.length) {
+    throw new CheckoutError("cart_empty", 400);
+  }
+
+  const now = new Date();
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      for (const item of cart.items) {
+        const v = item.variant;
+        const unitPrice = effectiveUnitPriceToman(v, now);
+        const quoted = quote.items.find((q) => q.variantId === v.id);
+        if (!quoted || quoted.unitPrice !== unitPrice) {
+          throw new CheckoutError("price_changed", 409);
+        }
+      }
+
+      const lineSnapshots = [];
+      for (const item of cart.items) {
+        const v = item.variant;
+        const rows = await tx.$queryRaw<
+          { id: string; onHand: number; reserved: number; allowBackorder: boolean }[]
+        >`
+          SELECT v.id, v."onHand", v.reserved, p."allowBackorder" as "allowBackorder"
+          FROM "ProductVariant" v
+          JOIN "Product" p ON p.id = v."productId"
+          WHERE v.id = ${v.id}::uuid
+          FOR UPDATE OF v
+        `;
+        const row = rows[0];
+        if (!row) throw new CheckoutError("variant_not_found", 404);
+        const available = availableToSell(row.onHand, row.reserved);
+        if (!row.allowBackorder && available < item.quantity) {
+          throw new CheckoutError("out_of_stock", 409);
+        }
+        const newReserved = row.reserved + item.quantity;
+        if (!row.allowBackorder && newReserved > row.onHand) {
+          throw new CheckoutError("out_of_stock", 409);
+        }
+        await tx.productVariant.update({
+          where: { id: row.id },
+          data: { reserved: newReserved },
+        });
+        const unitPrice = effectiveUnitPriceToman(v, now);
+        const label = v.values.map((vv) => vv.attributeValue.value).join(" / ") || v.sku;
+        lineSnapshots.push({
+          variantId: v.id,
+          productId: v.productId,
+          productName: v.product.name,
+          variantLabel: label,
+          sku: v.sku,
+          quantity: item.quantity,
+          unitPrice,
+          backorderedQty: row.allowBackorder ? Math.max(0, item.quantity - available) : 0,
+        });
+      }
+
+      const order = await tx.order.create({
+        data: {
+          number: orderNumber(),
+          customerId,
+          phone: customer.phone,
+          status: OrderStatus.PENDING_PAYMENT,
+          subtotal: quote.subtotal,
+          discountTotal: quote.discountTotal,
+          shippingTotal: quote.shippingTotal,
+          vatTotal: 0,
+          grandTotal: quote.grandTotal,
+          couponCode: quote.couponCode,
+          idempotencyKey: idempotencyKey ?? null,
+          shippingMethodName: quote.selectedMethodName,
+          shippingSnapshot: quote.selectedSnapshot,
+          addressSnapshot: {
+            recipientName: address.recipientName,
+            phone: address.phone,
+            line: address.line,
+            province: address.province.name,
+            city: address.city.name,
+            postalCode: address.postalCode,
+          },
+          customerNote: input.customerNote?.trim() || null,
+          paymentExpiresAt: expiresAt,
+        },
+      });
+
+      if (quote.couponCode && quote.discountTotal > 0) {
+        const discount = await tx.discount.findFirst({ where: { code: quote.couponCode } });
+        if (discount) {
+          await tx.discountRedemption.create({
+            data: {
+              discountId: discount.id,
+              orderId: order.id,
+              customerId,
+              phone: customer.phone,
+              amount: quote.discountTotal,
+            },
+          });
+          await tx.discount.update({
+            where: { id: discount.id },
+            data: { usedCount: { increment: 1 } },
+          });
+        }
+      }
+
+      for (const line of lineSnapshots) {
+        await tx.orderItem.create({
+          data: {
+            orderId: order.id,
+            productId: line.productId,
+            variantId: line.variantId,
+            productName: line.productName,
+            variantLabel: line.variantLabel,
+            sku: line.sku,
+            unitPrice: line.unitPrice,
+            quantity: line.quantity,
+            lineTotal: line.unitPrice * line.quantity,
+            backorderedQty: line.backorderedQty,
+          },
+        });
+        await tx.stockReservation.create({
+          data: {
+            variantId: line.variantId,
+            orderId: order.id,
+            quantity: line.quantity,
+            status: StockReservationStatus.ACTIVE,
+            expiresAt,
+          },
+        });
+      }
+
+      await tx.cart.update({
+        where: { id: cart.id },
+        data: { status: CartStatus.CONVERTED, couponCode: null },
+      });
+
+      return {
+        orderId: order.id,
+        orderNumber: order.number,
+        grandTotal: order.grandTotal,
+        expiresAt,
+      };
+    });
+
+    await scheduleReservationReleaseJob(result.orderId, result.expiresAt);
+    await sendSmsTemplate(customer.phone, "ORDER_PLACED", { number: result.orderNumber });
+    const ownerPhone = settings?.ownerPhone ?? settings?.supportPhone;
+    if (ownerPhone) {
+      await sendSmsTemplate(ownerPhone, "OWNER_NEW_ORDER", { number: result.orderNumber });
+    }
+    await queueWebhookEvent("order.created", {
+      orderId: result.orderId,
+      number: result.orderNumber,
+      grandTotal: result.grandTotal,
+    });
+    try {
+      await notifyOwnerTelegram(`سفارش جدید ${result.orderNumber} — ${result.grandTotal} تومان`);
+    } catch {
+      /* optional channel */
+    }
+    return { ...result, reused: false };
+  } catch (e) {
+    if (e instanceof CheckoutError) {
+      throw e;
+    }
+    throw new CheckoutError("checkout_failed", 500);
+  }
+}
+
+export function checkoutErrorMessage(code: string): string {
+  if (code === "idempotency_conflict") {
+    return t("checkout.errors.idempotencyConflict");
+  }
+  return quoteErrorMessage(code);
+}

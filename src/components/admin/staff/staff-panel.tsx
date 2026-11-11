@@ -1,0 +1,172 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { StaffRole } from "@prisma/client";
+import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+type StaffRow = {
+  id: string;
+  phone: string;
+  name: string;
+  role: StaffRole;
+  isActive: boolean;
+};
+
+const ROLES: StaffRole[] = ["OWNER", "MANAGER", "ORDER_HANDLER", "CONTENT_EDITOR"];
+
+export function StaffPanel() {
+  const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [permissionKeys, setPermissionKeys] = useState<string[]>([]);
+  const [rolePermissions, setRolePermissions] = useState<Record<string, string[]>>({});
+  const [selectedRole, setSelectedRole] = useState<StaffRole>(StaffRole.ORDER_HANDLER);
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [newRole, setNewRole] = useState<StaffRole>(StaffRole.CONTENT_EDITOR);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/admin/staff");
+    const data = await res.json();
+    if (res.ok) {
+      setStaff(data.staff ?? []);
+      setPermissionKeys(data.permissionKeys ?? []);
+      setRolePermissions(data.rolePermissions ?? {});
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const checked = new Set(rolePermissions[selectedRole] ?? []);
+
+  function togglePerm(key: string) {
+    const next = new Set(checked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setRolePermissions((prev) => ({ ...prev, [selectedRole]: [...next] }));
+  }
+
+  async function saveRolePermissions() {
+    setMessage(null);
+    const res = await fetch("/api/admin/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        role: selectedRole,
+        permissionKeys: rolePermissions[selectedRole] ?? [],
+      }),
+    });
+    setMessage(res.ok ? t("admin.staff.permissionsSaved") : t("errors.generic"));
+  }
+
+  async function createStaff(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    const res = await fetch("/api/admin/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, name, password, role: newRole }),
+    });
+    if (res.ok) {
+      setPhone("");
+      setName("");
+      setPassword("");
+      setMessage(t("admin.staff.created"));
+      await load();
+    } else {
+      setMessage(t("errors.generic"));
+    }
+  }
+
+  async function toggleActive(row: StaffRow) {
+    await fetch(`/api/admin/staff/${row.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: !row.isActive }),
+    });
+    await load();
+  }
+
+  return (
+    <div className="space-y-6">
+      {message ? <p className="text-sm text-[var(--color-primary)]">{message}</p> : null}
+      <section className="space-y-3 rounded border border-gray-200 bg-white p-4">
+        <h2 className="font-semibold">{t("admin.staff.createTitle")}</h2>
+        <form className="grid gap-3 md:grid-cols-2" onSubmit={createStaff}>
+          <Input placeholder={t("admin.staff.phone")} value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Input placeholder={t("admin.staff.name")} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            type="password"
+            placeholder={t("admin.staff.password")}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <select
+            className="rounded-md border border-gray-200 px-3 py-2 text-sm"
+            value={newRole}
+            onChange={(e) => setNewRole(e.target.value as StaffRole)}
+          >
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {t(`admin.staff.roles.${r}`)}
+              </option>
+            ))}
+          </select>
+          <Button type="submit" className="md:col-span-2">
+            {t("admin.staff.create")}
+          </Button>
+        </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">{t("admin.staff.listTitle")}</h2>
+        <ul className="divide-y divide-gray-100 rounded border border-gray-200 bg-white text-sm">
+          {staff.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+              <div>
+                <p className="font-medium">{s.name}</p>
+                <p className="text-gray-600">
+                  {s.phone} · {t(`admin.staff.roles.${s.role}`)}
+                  {!s.isActive ? ` · ${t("admin.staff.inactive")}` : ""}
+                </p>
+              </div>
+              <Button type="button" variant="secondary" onClick={() => void toggleActive(s)}>
+                {s.isActive ? t("admin.staff.deactivate") : t("admin.staff.activate")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-3 rounded border border-gray-200 bg-white p-4">
+        <h2 className="font-semibold">{t("admin.staff.permissionsTitle")}</h2>
+        <select
+          className="w-full max-w-xs rounded-md border border-gray-200 px-3 py-2 text-sm"
+          value={selectedRole}
+          onChange={(e) => setSelectedRole(e.target.value as StaffRole)}
+        >
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {t(`admin.staff.roles.${r}`)}
+            </option>
+          ))}
+        </select>
+        <div className="grid max-h-64 gap-2 overflow-y-auto md:grid-cols-2">
+          {permissionKeys.map((key) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={checked.has(key)} onChange={() => togglePerm(key)} />
+              <span>{key}</span>
+            </label>
+          ))}
+        </div>
+        <Button type="button" onClick={() => void saveRolePermissions()}>
+          {t("admin.staff.savePermissions")}
+        </Button>
+      </section>
+    </div>
+  );
+}

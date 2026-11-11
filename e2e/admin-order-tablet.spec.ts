@@ -1,0 +1,48 @@
+import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+function envFromDotenv(key: string): string | undefined {
+  const file = path.join(process.cwd(), ".env");
+  if (!existsSync(file)) return process.env[key];
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (m && m[1] === key) return m[2]?.replace(/^"|"$/g, "");
+  }
+  return process.env[key];
+}
+
+const ADMIN_PHONE = process.env.ADMIN_PHONE ?? envFromDotenv("ADMIN_PHONE") ?? "09120000000";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? envFromDotenv("ADMIN_PASSWORD") ?? "ChangeMe123!";
+
+test.use({ viewport: { width: 768, height: 1024 }, isMobile: false, hasTouch: false });
+
+test("admin changes order status at tablet width", async ({ page }) => {
+  const login = await page.request.post("/api/admin/auth/login", {
+    data: { phone: ADMIN_PHONE, password: ADMIN_PASSWORD },
+  });
+  expect(login.ok()).toBeTruthy();
+  await page.goto("/admin/dashboard");
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
+
+  const ordersRes = await page.request.get("/api/admin/orders");
+  expect(ordersRes.ok()).toBeTruthy();
+  const { items } = (await ordersRes.json()) as { items: { id: string; number: string }[] };
+  const target = items.find((o) => o.number === "NOVA-2402");
+  expect(target, "seed order NOVA-2402").toBeTruthy();
+  await page.goto(`/admin/orders/${target!.id}`);
+  await expect(page).toHaveURL(/\/admin\/orders\/[a-f0-9-]+/);
+  const statusSelect = page.locator("select").first();
+  await expect(statusSelect).toHaveValue("PROCESSING", { timeout: 10_000 });
+  const next = "SHIPPED";
+  await statusSelect.selectOption(next);
+  const [statusRes] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().includes("/status") && r.request().method() === "POST",
+      { timeout: 20_000 },
+    ),
+    page.getByRole("button", { name: "ثبت وضعیت" }).click(),
+  ]);
+  expect(statusRes.ok()).toBeTruthy();
+  await expect(statusSelect).toHaveValue(next, { timeout: 20_000 });
+});

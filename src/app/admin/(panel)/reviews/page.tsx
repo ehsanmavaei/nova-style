@@ -1,0 +1,36 @@
+import { ReviewModerateButtons } from "@/components/admin/review-moderate-buttons";
+import { Badge } from "@/components/ui/badge";
+import { prisma } from "@/server/db/prisma";
+import { t } from "@/lib/i18n";
+
+export default async function AdminReviewsPage() {
+  const items = await prisma.review.findMany({
+    where: { status: "PENDING" },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: {
+      product: { select: { name: true } },
+      customer: { select: { phone: true } },
+    },
+  });
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">{t("admin.content.reviews.title")}</h1>
+      <ul className="space-y-3 text-sm">
+        {items.map((r) => (
+          <li key={r.id} className="rounded border border-gray-200 bg-white p-3">
+            <p className="font-medium">
+              {r.product.name} — {"★".repeat(r.rating)}
+            </p>
+            <p dir="ltr">{r.customer.phone}</p>
+            {r.title && <p>{r.title}</p>}
+            {r.body && <p className="text-gray-700">{r.body}</p>}
+            {r.orderItemId && <Badge variant="success">{t("reviews.verifiedBadge")}</Badge>}
+            <ReviewModerateButtons reviewId={r.id} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

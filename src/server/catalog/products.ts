@@ -1,0 +1,252 @@
+import { ProductStatus } from "@prisma/client";
+import { normalizeProductSearchName } from "@/lib/persian/normalize-text";
+import { slugifyPersian } from "@/lib/catalog/slug";
+import { prisma } from "@/server/db/prisma";
+import { recordProductSlugRedirect } from "./slug-redirect";
+import { invalidateProduct } from "@/server/cache/invalidate-product";
+import { logActivity } from "@/server/activity/write";
+
+export type VariantInput = {
+  id?: string;
+  sku: string;
+  price: number;
+  salePrice?: number | null;
+  saleStartsAt?: string | null;
+  saleEndsAt?: string | null;
+  onHand: number;
+  isActive?: boolean;
+  sortOrder?: number;
+};
+
+export type ProductWriteInput = {
+  name: string;
+  slug?: string;
+  primaryCategoryId: string;
+  brandId?: string | null;
+  status: ProductStatus;
+  shortDescription?: string;
+  description?: string;
+  variants: VariantInput[];
+};
+
+function parseOptionalDate(s: string | null | undefined): Date | null {
+  if (!s) {
+    return null;
+  }
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export async function createProduct(input: ProductWriteInput) {
+  const slug = input.slug?.trim() || slugifyPersian(input.name);
+  const publishedAt = input.status === ProductStatus.PUBLISHED ? new Date() : null;
+  return prisma.product.create({
+    data: {
+      name: input.name.trim(),
+      slug,
+      normalizedName: normalizeProductSearchName(input.name),
+      primaryCategoryId: input.primaryCategoryId,
+      brandId: input.brandId ?? null,
+      status: input.status,
+      publishedAt,
+      shortDescription: input.shortDescription?.trim() || null,
+      description: input.description?.trim() || null,
+      categories: { create: { categoryId: input.primaryCategoryId } },
+      variants: {
+        create: input.variants.map((v, idx) => ({
+          sku: v.sku.trim(),
+          price: v.price,
+          salePrice: v.salePrice ?? null,
+          saleStartsAt: parseOptionalDate(v.saleStartsAt),
+          saleEndsAt: parseOptionalDate(v.saleEndsAt),
+          onHand: v.onHand,
+          isActive: v.isActive ?? true,
+          sortOrder: v.sortOrder ?? idx,
+        })),
+      },
+    },
+    include: { variants: true },
+  });
+}
+
+export async function updateProduct(id: string, input: ProductWriteInput, staffId?: string) {
+  const existing = await prisma.product.findFirst({
+    where: { id, deletedAt: null },
+    include: { variants: { where: { deletedAt: null } } },
+  });
+  if (!existing) {
+    return null;
+  }
+  const slug = input.slug?.trim() || existing.slug;
+  if (slug !== existing.slug) {
+    await recordProductSlugRedirect(existing.slug, slug);
+  }
+  const publishedAt =
+    input.status === ProductStatus.PUBLISHED && !existing.publishedAt ? new Date() : existing.publishedAt;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id },
+      data: {
+        name: input.name.trim(),
+        slug,
+        normalizedName: normalizeProductSearchName(input.name),
+        primaryCategoryId: input.primaryCategoryId,
+        brandId: input.brandId ?? null,
+        status: input.status,
+        publishedAt,
+        shortDescription: input.shortDescription?.trim() || null,
+        description: input.description?.trim() || null,
+      },
+    });
+
+    const incomingIds = new Set(input.variants.map((v) => v.id).filter(Boolean) as string[]);
+    for (const old of existing.variants) {
+      if (!incomingIds.has(old.id)) {
+        await tx.productVariant.update({
+          where: { id: old.id },
+          data: { deletedAt: new Date(), isActive: false },
+        });
+      }
+    }
+
+    for (const [idx, v] of input.variants.entries()) {
+      const data = {
+        sku: v.sku.trim(),
+        price: v.price,
+        salePrice: v.salePrice ?? null,
+        saleStartsAt: parseOptionalDate(v.saleStartsAt),
+        saleEndsAt: parseOptionalDate(v.saleEndsAt),
+        onHand: v.onHand,
+        isActive: v.isActive ?? true,
+        sortOrder: v.sortOrder ?? idx,
+      };
+      if (v.id) {
+        await tx.productVariant.update({ where: { id: v.id }, data });
+      } else {
+        await tx.productVariant.create({
+          data: { ...data, productId: id },
+        });
+      }
+    }
+  });
+
+  const item = await prisma.product.findUnique({
+    where: { id },
+    include: { variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } } },
+  });
+  if (item) {
+    await invalidateProduct(item.id, item.slug);
+  }
+  if (staffId && item) {
+    await logActivity({
+      staffId,
+      action: "update",
+      entityType: "product",
+      entityId: id,
+      diff: {
+        name: input.name,
+        status: input.status,
+        variants: input.variants.map((v) => ({
+          id: v.id,
+          sku: v.sku,
+          price: v.price,
+          onHand: v.onHand,
+        })),
+      },
+    });
+  }
+  return item;
+}
+
+export async function softDeleteProduct(id: string): Promise<boolean> {
+  const row = await prisma.product.findFirst({ where: { id, deletedAt: null } });
+  if (!row) {
+    return false;
+  }
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.product.update({ where: { id }, data: { deletedAt: now } }),
+    prisma.productVariant.updateMany({
+      where: { productId: id, deletedAt: null },
+      data: { deletedAt: now, isActive: false },
+    }),
+  ]);
+  return true;
+}
+
+export async function duplicateProduct(id: string) {
+  const source = await prisma.product.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      variants: { where: { deletedAt: null } },
+      images: { orderBy: { sortOrder: "asc" } },
+      categories: true,
+    },
+  });
+  if (!source) {
+    return null;
+  }
+  const newSlug = `${source.slug}-copy-${Date.now()}`;
+  return prisma.product.create({
+    data: {
+      name: `${source.name} (کپی)`,
+      slug: newSlug,
+      normalizedName: normalizeProductSearchName(source.name),
+      primaryCategoryId: source.primaryCategoryId,
+      brandId: source.brandId,
+      status: ProductStatus.DRAFT,
+      shortDescription: source.shortDescription,
+      description: source.description,
+      categories: {
+        create: source.categories.map((c) => ({ categoryId: c.categoryId })),
+      },
+      images: {
+        create: source.images.map((img) => ({
+          alt: img.alt,
+          sortOrder: img.sortOrder,
+          width: img.width,
+          height: img.height,
+          keyThumb: img.keyThumb,
+          keyMd: img.keyMd,
+          keyLg: img.keyLg,
+        })),
+      },
+      variants: {
+        create: source.variants.map((v, idx) => ({
+          sku: `${v.sku}-copy-${idx + 1}`,
+          price: v.price,
+          salePrice: v.salePrice,
+          saleStartsAt: v.saleStartsAt,
+          saleEndsAt: v.saleEndsAt,
+          onHand: 0,
+          sortOrder: idx,
+        })),
+      },
+    },
+    include: { variants: true },
+  });
+}
+
+export async function attachProductImage(
+  productId: string,
+  processed: { keyThumb: string; keyMd: string; keyLg: string; width: number; height: number },
+  alt: string,
+): Promise<void> {
+  const max = await prisma.productImage.aggregate({
+    where: { productId },
+    _max: { sortOrder: true },
+  });
+  await prisma.productImage.create({
+    data: {
+      productId,
+      alt,
+      sortOrder: (max._max.sortOrder ?? -1) + 1,
+      width: processed.width,
+      height: processed.height,
+      keyThumb: processed.keyThumb,
+      keyMd: processed.keyMd,
+      keyLg: processed.keyLg,
+    },
+  });
+}

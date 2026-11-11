@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { JalaliDate } from "@/components/ui/jalali-date";
+import { formatToman } from "@/lib/money/format-price";
+import { t } from "@/lib/i18n";
+import { getCurrentCustomer } from "@/server/auth/get-customer";
+import { prisma } from "@/server/db/prisma";
+
+function statusLabel(status: string) {
+  return t(`account.orders.status.${status}` as "account.orders.status.PENDING_PAYMENT");
+}
+
+export default async function AccountOrdersPage() {
+  const customer = await getCurrentCustomer();
+  if (!customer) return null;
+  const orders = await prisma.order.findMany({
+    where: { customerId: customer.id },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-lg font-semibold">{t("account.orders.title")}</h2>
+      {orders.length === 0 ? (
+        <p className="text-sm text-gray-600">{t("account.orders.empty")}</p>
+      ) : (
+        <ul className="divide-y divide-gray-100 text-sm">
+          {orders.map((o) => (
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div>
+                <Link href={`/account/orders/${o.id}`} className="font-medium text-[var(--color-primary)]">
+                  {t("account.orders.number")} {o.number}
+                </Link>
+                <p className="text-gray-600">{statusLabel(o.status)}</p>
+                <JalaliDate date={o.createdAt} withTime className="text-xs text-gray-500" />
+              </div>
+              <span>{formatToman(o.grandTotal)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,765 @@
+{
+  "app": {
+    "name": "فروشگاه نمونه",
+    "metaTitle": "فروشگاه",
+    "metaDescription": "فروشگاه اینترنتی"
+  },
+  "home": {
+    "title": "خوش آمدید",
+    "subtitle": "پایه فروشگاه با تم و احراز هویت آماده است.",
+    "samplePrice": "نمونه قیمت:",
+    "toman": "تومان",
+    "sampleJalali": "نمونه تاریخ شمسی:",
+    "ctaLogin": "ورود / ثبت‌نام با موبایل",
+    "footerHint": "مسیرهای دیگر در مراحل بعدی تکمیل می‌شوند.",
+    "footerAdmin": "پنل",
+    "linkUiKit": "کتابخانه اجزا"
+  },
+  "store": {
+    "meta": {
+      "listing": "دسته‌بندی",
+      "listingDescription": "لیست محصولات",
+      "brand": "برند"
+    },
+    "home": {
+      "lead": "جدیدترین محصولات و پیشنهادهای ویژه.",
+      "categories": "دسته‌ها",
+      "featured": "ویژه",
+      "new": "جدید"
+    },
+    "nav": {
+      "menu": "منو",
+      "closeMenu": "بستن",
+      "categories": "دسته‌بندی‌ها",
+      "search": "جستجو",
+      "cart": "سبد خرید",
+      "cartShort": "سبد"
+    },
+    "bottom": {
+      "label": "ناوبری پایین",
+      "home": "خانه",
+      "search": "جستجو",
+      "categories": "دسته‌ها",
+      "account": "حساب"
+    },
+    "search": {
+      "title": "جستجوی محصولات",
+      "description": "جستجو در فروشگاه",
+      "placeholder": "نام محصول را بنویسید…",
+      "submit": "جستجو",
+      "noResultsTitle": "نتیجه‌ای پیدا نشد",
+      "noResultsBody": "عبارت جستجو را تغییر دهید یا از دسته‌بندی‌ها انتخاب کنید.",
+      "noResultsTipSpell": "املای فارسی/عربی (ی/ي، ک/ك) و اعداد را یکسان کنید.",
+      "noResultsTipCategory": "از منوی دسته‌ها یا صفحه اصلی وارد شوید."
+    },
+    "listing": {
+      "count": "{count} محصول",
+      "pages": "صفحه‌بندی",
+      "pageOf": "صفحه {page} از {pages}",
+      "prev": "قبلی",
+      "next": "بعدی",
+      "viewGrid": "شبکه",
+      "viewList": "لیست"
+    },
+    "filters": {
+      "title": "فیلترها",
+      "attribute": "ویژگی",
+      "allAttributes": "همه",
+      "brand": "برند",
+      "allBrands": "همه برندها",
+      "stock": "موجودی",
+      "stockAny": "همه",
+      "stockIn": "موجود",
+      "stockOut": "ناموجود",
+      "saleOnly": "فقط تخفیف‌دار",
+      "minPrice": "حداقل قیمت",
+      "maxPrice": "حداکثر قیمت",
+      "sort": "مرتب‌سازی",
+      "sortNew": "جدیدترین",
+      "sortPriceAsc": "ارزان‌ترین",
+      "sortPriceDesc": "گران‌ترین",
+      "sortName": "نام",
+      "apply": "اعمال"
+    },
+    "faq": {
+      "title": "سوالات متداول"
+    },
+    "product": {
+      "variants": "انتخاب واریانت",
+      "inStock": "{count} عدد موجود",
+      "onlyLeft": "فقط {count} عدد باقی مانده",
+      "outOfStock": "ناموجود",
+      "backorder": "قابل سفارش (پیش‌فروش)",
+      "discountBadge": "تخفیف",
+      "zoom": "بزرگ‌نمایی تصویر",
+      "slide": "تصویر {n}",
+      "addToCart": "افزودن به سبد",
+      "cartSoon": "سبد خرید در مرحله ۵ فعال می‌شود",
+      "tabDescription": "توضیحات",
+      "tabSpecs": "مشخصات",
+      "tabReviews": "نظرات",
+      "tabQa": "پرسش و پاسخ",
+      "noDescription": "توضیحی ثبت نشده است.",
+      "noSpecs": "مشخصاتی ثبت نشده است."
+    }
+  },
+  "cart": {
+    "title": "سبد خرید",
+    "drawerTitle": "سبد",
+    "close": "بستن",
+    "empty": "سبد خرید خالی است.",
+    "subtotal": "جمع",
+    "checkout": "تسویه حساب",
+    "viewCart": "مشاهده سبد",
+    "added": "به سبد اضافه شد.",
+    "errors": {
+      "outOfStock": "این کالا ناموجود است."
+    }
+  },
+  "checkout": {
+    "title": "تسویه حساب",
+    "address": "آدرس ارسال",
+    "shipping": "هزینه ارسال",
+    "grandTotal": "مبلغ قابل پرداخت",
+    "placeOrder": "ثبت سفارش و پرداخت",
+    "continue": "ادامه",
+    "back": "بازگشت",
+    "freeShipping": "ارسال رایگان",
+    "reservationHint": "موجودی تا ۱۵ دقیقه برای شما رزرو می‌شود.",
+    "noAddress": "آدرسی ثبت نشده است.",
+    "addAddress": "افزودن آدرس",
+    "successTitle": "سفارش ثبت شد",
+    "successBody": "در صورت تکمیل پرداخت، وضعیت سفارش به‌روز می‌شود.",
+    "failedTitle": "پرداخت ناموفق",
+    "failedBody": "سفارش ثبت شده است. می‌توانید دوباره پرداخت کنید.",
+    "orderNumber": "شماره سفارش: {number}",
+    "steps": {
+      "label": "مراحل تسویه",
+      "phone": "موبایل",
+      "address": "آدرس",
+      "shipping": "ارسال",
+      "review": "بازبینی"
+    },
+    "addressBook": {
+      "title": "دفترچه آدرس",
+      "homeTitle": "خانه",
+      "default": "پیش‌فرض",
+      "edit": "ویرایش",
+      "delete": "حذف",
+      "makeDefault": "پیش‌فرض کن",
+      "save": "ذخیره",
+      "cancel": "انصراف",
+      "confirmDelete": "این آدرس حذف شود؟",
+      "pickProvince": "استان",
+      "pickCity": "شهر",
+      "fieldTitle": "عنوان آدرس",
+      "fieldName": "نام گیرنده",
+      "fieldLine": "نشانی کامل",
+      "fieldPostal": "کد پستی (اختیاری)"
+    },
+    "errors": {
+      "loginRequired": "برای ثبت سفارش ابتدا با موبایل وارد شوید.",
+      "addressNotFound": "آدرس یافت نشد.",
+      "outOfStock": "موجودی کافی نیست؛ لطفاً سبد را به‌روز کنید.",
+      "priceChanged": "قیمت یا موجودی از زمان افزودن به سبد تغییر کرده است.",
+      "cartEmpty": "سبد خرید خالی است.",
+      "shippingUnavailable": "روش ارسال برای این آدرس در دسترس نیست.",
+      "idempotencyConflict": "کلید یکتایی با حساب دیگری در تضاد است."
+    }
+  },
+  "coupon": {
+    "title": "کد تخفیف",
+    "placeholder": "کد را وارد کنید",
+    "apply": "اعمال",
+    "remove": "حذف",
+    "discount": "تخفیف",
+    "errors": {
+      "notFound": "کد تخفیف یافت نشد.",
+      "expired": "کد تخفیف منقضی شده است.",
+      "minOrder": "حداقل مبلغ سفارش برای این کد رعایت نشده است.",
+      "limitTotal": "سقف استفاده از این کد پر شده است.",
+      "limitCustomer": "شما قبلاً از این کد استفاده کرده‌اید.",
+      "notApplicable": "این کد برای کالاهای سبد شما قابل استفاده نیست.",
+      "invalid": "کد تخفیف نامعتبر است."
+    }
+  },
+  "auth": {
+    "customer": {
+      "titlePhone": "ورود با موبایل",
+      "phoneLabel": "شماره موبایل",
+      "phonePlaceholder": "09xxxxxxxxx",
+      "titleCode": "کد تایید",
+      "codeHint": "کد ارسال‌شده به {phone} را وارد کنید.",
+      "codeLabel": "کد ۶ رقمی",
+      "sendCode": "ارسال کد",
+      "verify": "تایید",
+      "changePhone": "تغییر شماره",
+      "otpSent": "کد تایید ارسال شد.",
+      "verified": "ورود با موفقیت انجام شد.",
+      "invalidCode": "کد تایید نامعتبر است.",
+      "otpMissing": "کد تایید یافت نشد.",
+      "otpExpired": "کد تایید منقضی شده است.",
+      "otpTooManyAttempts": "تلاش‌های نامعتبر زیاد است.",
+      "otpWrong": "کد تایید نادرست است.",
+      "rateLimit": "تعداد درخواست‌ها زیاد است. بعداً تلاش کنید.",
+      "smsFailed": "ارسال پیامک ناموفق بود."
+    },
+    "staff": {
+      "loginTitle": "ورود به پنل مدیریت",
+      "phone": "شماره موبایل",
+      "password": "رمز عبور",
+      "submit": "ورود",
+      "logout": "خروج",
+      "badCredentials": "شماره یا رمز عبور نادرست است."
+    }
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "داشبورد",
+      "products": "محصولات",
+      "categories": "دسته‌ها",
+      "brands": "برندها",
+      "attributes": "ویژگی‌ها",
+      "importCsv": "ورود CSV",
+      "orders": "سفارش‌ها",
+      "payments": "پرداخت‌ها",
+      "returns": "مرجوعی‌ها",
+      "inventory": "موجودی",
+      "inventoryLog": "گزارش موجودی",
+      "settingsTheme": "تم فروشگاه",
+      "reviews": "دیدگاه‌ها",
+      "questions": "پرسش‌ها",
+      "banners": "بنرها",
+      "menus": "منوها",
+      "homepage": "صفحه اصلی",
+      "reports": "گزارش فروش",
+      "activity": "رویدادها",
+      "staff": "کارکنان",
+      "webhooks": "وب‌هوک‌ها"
+    },
+    "content": {
+      "reviews": {
+        "title": "تأیید دیدگاه‌ها",
+        "approve": "تأیید",
+        "reject": "رد"
+      },
+      "questions": {
+        "title": "تأیید پرسش‌ها",
+        "approve": "تأیید و انتشار",
+        "reject": "رد",
+        "answerPlaceholder": "پاسخ (برای تأیید)"
+      },
+      "banners": {
+        "title": "بنرها",
+        "fieldTitle": "عنوان",
+        "fieldImage": "کلید تصویر",
+        "fieldLink": "لینک (اختیاری)",
+        "add": "افزودن بنر",
+        "delete": "حذف"
+      },
+      "menus": {
+        "title": "منوها",
+        "hint": "برای ویرایش آیتم‌ها از API مدیریت منو استفاده کنید."
+      },
+      "homepage": {
+        "title": "بخش‌های صفحه اصلی",
+        "visible": "نمایش",
+        "save": "ذخیره ترتیب",
+        "saved": "ذخیره شد."
+      }
+    },
+    "dashboard": {
+      "title": "داشبورد",
+      "needsManual": "نیاز به پیگیری دستی",
+      "pendingPayment": "در انتظار پرداخت",
+      "manualListTitle": "سفارش‌های نیازمند پیگیری",
+      "salesToday": "فروش امروز",
+      "salesWeek": "فروش ۷ روز",
+      "salesMonth": "فروش ۳۰ روز",
+      "ordersByStatus": "سفارش بر اساس وضعیت",
+      "lowStock": "کمبود موجودی",
+      "lowStockNone": "موردی نیست",
+      "topProducts": "پرفروش‌ترین (۳۰ روز)",
+      "recentOrders": "۱۰ سفارش اخیر"
+    },
+    "reports": {
+      "title": "گزارش‌های فروش",
+      "reportType": "نوع گزارش",
+      "from": "از تاریخ",
+      "to": "تا تاریخ",
+      "refresh": "بروزرسانی",
+      "loading": "در حال بارگذاری…",
+      "exportCsv": "خروجی CSV",
+      "empty": "داده‌ای نیست",
+      "yes": "بله",
+      "no": "خیر",
+      "types": {
+        "byDay": "فروش روزانه",
+        "byMonth": "فروش ماهانه",
+        "byProduct": "بر اساس محصول",
+        "byCategory": "بر اساس دسته",
+        "byCoupon": "بر اساس کوپن",
+        "byCustomer": "بر اساس مشتری",
+        "stockValuation": "ارزش موجودی"
+      }
+    },
+    "activity": {
+      "title": "گزارش فعالیت",
+      "empty": "رویدادی ثبت نشده",
+      "system": "سیستم",
+      "prev": "قبلی",
+      "next": "بعدی"
+    },
+    "staff": {
+      "title": "مدیریت کارکنان",
+      "createTitle": "کاربر جدید",
+      "listTitle": "لیست",
+      "permissionsTitle": "دسترسی نقش",
+      "phone": "موبایل",
+      "name": "نام",
+      "password": "رمز عبور",
+      "create": "ایجاد",
+      "created": "کاربر ایجاد شد",
+      "permissionsSaved": "دسترسی‌ها ذخیره شد",
+      "savePermissions": "ذخیره دسترسی‌ها",
+      "deactivate": "غیرفعال",
+      "activate": "فعال‌سازی",
+      "inactive": "غیرفعال",
+      "roles": {
+        "OWNER": "مالک",
+        "MANAGER": "مدیر",
+        "ORDER_HANDLER": "پردازش سفارش",
+        "CONTENT_EDITOR": "ویرایش محتوا"
+      }
+    },
+    "webhooks": {
+      "title": "وب‌هوک‌ها",
+      "add": "اندپوینت جدید",
+      "save": "ذخیره",
+      "delete": "حذف",
+      "created": "وب‌هوک ایجاد شد",
+      "secretOnce": "رمز (فقط یک‌بار نمایش داده می‌شود)"
+    },
+    "orders": {
+      "title": "سفارش‌ها",
+      "detail": "سفارش",
+      "number": "شماره",
+      "status": "وضعیت",
+      "tracking": "کد رهگیری",
+      "back": "بازگشت به لیست",
+      "saved": "ذخیره شد",
+      "saveStatus": "ثبت وضعیت",
+      "addNote": "افزودن یادداشت",
+      "notePlaceholder": "یادداشت داخلی",
+      "notes": "یادداشت‌ها",
+      "history": "تاریخچه وضعیت",
+      "manual": "سفارش تلفنی",
+      "manualTitle": "ثبت سفارش تلفنی",
+      "manualSubmit": "ثبت سفارش",
+      "manualCreated": "سفارش {number} ثبت شد",
+      "qty": "تعداد",
+      "refundAmount": "مبلغ بازپرداخت",
+      "partialRefund": "بازپرداخت جزئی",
+      "fullRefund": "بازپرداخت کامل",
+      "refundDone": "بازپرداخت ثبت شد",
+      "invoiceA4": "فاکتور A4",
+      "invoiceThermal": "فاکتور حرارتی",
+      "packing": "برگه بسته‌بندی",
+      "invoiceTitle": "فاکتور",
+      "packingTitle": "برگه بسته‌بندی",
+      "print": "چاپ"
+    },
+    "payments": {
+      "title": "پرداخت‌ها"
+    },
+    "returns": {
+      "title": "درخواست‌های مرجوعی",
+      "approve": "تأیید",
+      "reject": "رد"
+    },
+    "theme": {
+      "title": "تنظیمات تم",
+      "primary": "رنگ اصلی",
+      "accent": "رنگ تاکیدی",
+      "radius": "گردی گوشه‌ها",
+      "save": "ذخیره",
+      "saved": "ذخیره شد.",
+      "integrationsTitle": "وضعیت اتصال‌ها",
+      "sms": "پیامک",
+      "payment": "درگاه پرداخت",
+      "telegram": "تلگرام",
+      "webhook": "رمزگذاری وب‌هوک",
+      "statusConfigured": "پیکربندی شده",
+      "statusMissing": "پیکربندی نشده",
+      "telegramOptional": "اختیاری / بدون تنظیم",
+      "settingsMissing": "ردیف تنظیمات فروشگاه یافت نشد. ابتدا `npx prisma migrate deploy` و سپس `npm run db:seed` را اجرا کنید."
+    }
+  },
+  "pages": {
+    "notFound": {
+      "title": "صفحه پیدا نشد",
+      "body": "آدرس درست نیست یا حذف شده است.",
+      "home": "بازگشت به خانه"
+    },
+    "error": {
+      "title": "خطای سرور",
+      "body": "مشکلی رخ داد. لطفاً دوباره تلاش کنید.",
+      "retry": "تلاش مجدد"
+    },
+    "globalError": {
+      "title": "خطای سراسری",
+      "body": "مشکلی رخ داد. لطفاً دوباره تلاش کنید.",
+      "retry": "تلاش مجدد"
+    },
+    "login": {
+      "backHome": "بازگشت به خانه"
+    }
+  },
+  "validation": {
+    "phoneInvalid": "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.",
+    "codeSixDigits": "کد باید ۶ رقم باشد.",
+    "invalidBody": "بدنه درخواست نامعتبر است.",
+    "invalidInput": "ورودی نامعتبر است."
+  },
+  "payment": {
+    "description": "پرداخت سفارش {number}",
+    "retry": "پرداخت مجدد",
+    "errors": {
+      "startFailed": "شروع پرداخت ممکن نشد."
+    }
+  },
+  "order": {
+    "manualAction": {
+      "latePaymentStock": "پرداخت بعد از انقضای رزرو؛ موجودی کافی نیست.",
+      "sms": "سفارش {number} پرداخت شد اما نیاز به پیگیری دستی دارد."
+    }
+  },
+  "errors": {
+    "generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+    "loading": "در حال بارگذاری…"
+  },
+  "inventory": {
+    "title": "موجودی انبار",
+    "logTitle": "گزارش تغییرات موجودی",
+    "sku": "SKU",
+    "product": "محصول",
+    "onHand": "موجودی",
+    "reserved": "رزرو",
+    "available": "قابل فروش",
+    "threshold": "آستانه کمبود",
+    "lowOnly": "فقط کمبود",
+    "adjustAction": "تنظیم موجودی",
+    "newOnHand": "موجودی جدید",
+    "reason": "علت",
+    "note": "توضیح (الزامی)",
+    "saveAdjust": "ثبت",
+    "saved": "ثبت شد.",
+    "reasonNotAllowed": "علت انتخاب‌شده برای تنظیم دستی مجاز نیست.",
+    "reasonManual": "دستی",
+    "reasonRestock": "ورود کالا",
+    "reasonDamage": "خرابی / ضایعات",
+    "filterAll": "همه",
+    "filterLow": "کمبود",
+    "filterOut": "ناموجود",
+    "filterIn": "موجود",
+    "search": "جستجو",
+    "searchPlaceholder": "SKU یا نام محصول",
+    "exportCsv": "خروجی CSV",
+    "reserve": {
+      "insufficient": "موجودی برای رزرو کافی نیست."
+    },
+    "logWhen": "زمان",
+    "logStaff": "کاربر",
+    "logNote": "توضیح"
+  },
+  "catalog": {
+    "errors": {
+      "notFound": "مورد یافت نشد.",
+      "duplicateSlug": "نامک تکراری است.",
+      "invalidParent": "دسته والد نامعتبر است."
+    },
+    "upload": {
+      "tooLarge": "حجم تصویر بیش از حد مجاز است.",
+      "invalidType": "فقط فایل تصویری مجاز است."
+    },
+    "import": {
+      "title": "ورود محصولات از CSV",
+      "hint": "هر خط یک واریانت است؛ محصولات با نامک یکسان گروه می‌شوند. در صورت هر خطا، هیچ ردیفی وارد نمی‌شود.",
+      "csv": "فایل CSV",
+      "zip": "فایل ZIP تصاویر (اختیاری)",
+      "submit": "بررسی و ورود",
+      "success": "ورود با موفقیت انجام شد.",
+      "failed": "ورود ناموفق بود.",
+      "missingCsv": "فایل CSV الزامی است.",
+      "exportLink": "دریافت خروجی CSV",
+      "zipFailed": "فایل فشرده تصاویر نامعتبر است.",
+      "zipErrors": {
+        "zip_too_large": "حجم فایل ZIP بیش از حد مجاز است.",
+        "zip_corrupt": "فایل ZIP خراب یا ناقص است.",
+        "zip_invalid_entry": "نام فایل داخل ZIP نامعتبر است (مسیر نسبی یا .. مجاز نیست).",
+        "zip_non_image": "فقط فایل‌های تصویری داخل ZIP مجاز هستند."
+      }
+    },
+    "products": {
+      "title": "محصولات",
+      "new": "محصول جدید",
+      "edit": "ویرایش محصول",
+      "name": "نام",
+      "slug": "نامک",
+      "category": "دسته اصلی",
+      "brand": "برند",
+      "status": "وضعیت",
+      "shortDescription": "توضیح کوتاه",
+      "description": "توضیح",
+      "variants": "واریانت‌ها",
+      "sku": "کد انبار",
+      "price": "قیمت (تومان)",
+      "salePrice": "قیمت فروش ویژه",
+      "onHand": "موجودی",
+      "save": "ذخیره",
+      "saved": "ذخیره شد.",
+      "delete": "حذف نرم",
+      "deleted": "حذف شد.",
+      "duplicate": "کپی",
+      "duplicated": "کپی ایجاد شد.",
+      "images": "تصاویر",
+      "uploadImage": "آپلود تصویر",
+      "addVariant": "افزودن واریانت",
+      "empty": "هنوز محصولی ثبت نشده است."
+    },
+    "categories": {
+      "title": "دسته‌بندی",
+      "name": "نام",
+      "slug": "نامک",
+      "parent": "والد",
+      "add": "افزودن",
+      "noneParent": "بدون والد"
+    },
+    "brands": {
+      "title": "برندها",
+      "name": "نام",
+      "slug": "نامک",
+      "add": "افزودن"
+    },
+    "attributes": {
+      "title": "ویژگی‌ها",
+      "name": "نام",
+      "slug": "نامک",
+      "values": "مقادیر",
+      "valueLabel": "مقدار",
+      "addValue": "افزودن مقدار",
+      "add": "افزودن ویژگی"
+    },
+    "csvErrors": {
+      "empty_file": "فایل خالی است.",
+      "invalid_header": "سربرگ نامعتبر است.",
+      "column_count_mismatch": "تعداد ستون‌ها با سربرگ هم‌خوان نیست.",
+      "missing_header": "ستون الزامی «{detail}» در سربرگ نیست.",
+      "required_field": "فیلد الزامی «{detail}» خالی است.",
+      "invalid_integer": "عدد صحیح نامعتبر در «{detail}».",
+      "invalid_date": "تاریخ نامعتبر در «{detail}».",
+      "invalid_sale_window": "بازه فروش ویژه نامعتبر است.",
+      "unknown_category": "دسته «{detail}» وجود ندارد.",
+      "unknown_brand": "برند «{detail}» وجود ندارد.",
+      "invalid_status": "وضعیت محصول نامعتبر: {detail}",
+      "duplicate_sku_in_file": "SKU تکراری در فایل: {detail}",
+      "duplicate_sku_in_db": "SKU موجود در فروشگاه: {detail}",
+      "unknown_attribute": "ویژگی «{detail}» تعریف نشده است.",
+      "unknown_attribute_value": "مقدار ویژگی نامعتبر: {detail}",
+      "missing_zip_image": "فایل تصویر در ZIP نیست: {detail}",
+      "product_name_mismatch": "نام محصول برای نامک {detail} یکسان نیست.",
+      "product_category_mismatch": "دسته برای نامک {detail} یکسان نیست.",
+      "product_brand_mismatch": "برند برای نامک {detail} یکسان نیست.",
+      "negative_number": "مقادیر منفی مجاز نیست.",
+      "no_data_rows": "هیچ ردیف داده‌ای نیست.",
+      "blocked_image_url_host": "آدرس تصویر به شبکه محلی اشاره می‌کند.",
+      "invalid_image_url": "آدرس تصویر نامعتبر است.",
+      "invalid_image_url_scheme": "فقط http یا https برای تصویر مجاز است.",
+      "image_ref_without_zip": "نام فایل تصویر نیاز به ZIP دارد: {detail}"
+    }
+  },
+  "account": {
+    "title": "حساب من",
+    "nav": {
+      "profile": "پروفایل",
+      "orders": "سفارش‌ها",
+      "addresses": "آدرس‌ها",
+      "wishlist": "علاقه‌مندی‌ها",
+      "reviews": "دیدگاه‌ها",
+      "returns": "مرجوعی‌ها"
+    },
+    "profile": {
+      "title": "اطلاعات شخصی",
+      "firstName": "نام",
+      "lastName": "نام خانوادگی",
+      "phone": "موبایل",
+      "save": "ذخیره",
+      "saved": "ذخیره شد."
+    },
+    "orders": {
+      "title": "سفارش‌های من",
+      "empty": "هنوز سفارشی ثبت نشده است.",
+      "detail": "جزئیات سفارش",
+      "number": "شماره",
+      "total": "مبلغ",
+      "timeline": "وضعیت سفارش",
+      "statusLabel": "وضعیت فعلی",
+      "status": {
+        "PENDING_PAYMENT": "در انتظار پرداخت",
+        "PAID": "پرداخت‌شده",
+        "PROCESSING": "در حال پردازش",
+        "SHIPPED": "ارسال‌شده",
+        "DELIVERED": "تحویل‌شده",
+        "CANCELLED": "لغو‌شده",
+        "REFUNDED": "بازپرداخت‌شده",
+        "RETURN_REQUESTED": "درخواست مرجوعی",
+        "RETURNED": "مرجوع‌شده"
+      }
+    },
+    "addresses": {
+      "title": "آدرس‌های من"
+    },
+    "wishlist": {
+      "title": "علاقه‌مندی‌ها",
+      "empty": "لیست علاقه‌مندی خالی است.",
+      "add": "افزودن به علاقه‌مندی",
+      "remove": "حذف از علاقه‌مندی"
+    },
+    "reviewsList": {
+      "title": "دیدگاه‌های من",
+      "empty": "هنوز دیدگاهی ثبت نکرده‌اید.",
+      "status": {
+        "PENDING": "در انتظار تأیید",
+        "APPROVED": "منتشر شده",
+        "REJECTED": "رد شده"
+      }
+    },
+    "returns": {
+      "title": "درخواست‌های مرجوعی",
+      "empty": "درخواست مرجوعی ثبت نشده است.",
+      "status": {
+        "PENDING": "در انتظار بررسی",
+        "APPROVED": "تأیید شده",
+        "REJECTED": "رد شده",
+        "RECEIVED": "دریافت شده"
+      }
+    }
+  },
+  "reviews": {
+    "title": "دیدگاه مشتریان",
+    "empty": "هنوز دیدگاهی ثبت نشده است.",
+    "writeTitle": "ثبت دیدگاه",
+    "rating": "امتیاز",
+    "fieldTitle": "عنوان (اختیاری)",
+    "fieldBody": "متن دیدگاه",
+    "photos": "عکس (اختیاری)",
+    "submit": "ارسال دیدگاه",
+    "submitted": "دیدگاه شما ثبت شد و پس از تأیید نمایش داده می‌شود.",
+    "verifiedBadge": "خرید تأیید‌شده",
+    "anonymous": "کاربر",
+    "errors": {
+      "alreadyReviewed": "شما قبلاً برای این محصول دیدگاه ثبت کرده‌اید."
+    },
+    "backInStock": {
+      "title": "اطلاع‌رسانی موجود شدن",
+      "submit": "ثبت شماره",
+      "subscribed": "به محض موجود شدن، به شما پیامک می‌دهیم."
+    }
+  },
+  "questions": {
+    "title": "پرسش و پاسخ",
+    "empty": "هنوز پرسشی ثبت نشده است.",
+    "askTitle": "پرسش خود را بپرسید",
+    "author": "نام شما",
+    "fieldBody": "متن پرسش",
+    "submit": "ارسال پرسش",
+    "submitted": "پرسش شما ثبت شد و پس از تأیید نمایش داده می‌شود.",
+    "answer": "پاسخ فروشگاه"
+  },
+  "newsletter": {
+    "title": "خبرنامه پیامکی",
+    "hint": "شماره موبایل خود را برای دریافت پیشنهادها وارد کنید.",
+    "phonePlaceholder": "09xxxxxxxxx",
+    "submit": "عضویت",
+    "subscribed": "عضویت شما ثبت شد."
+  },
+  "ui": {
+    "close": "بستن"
+  },
+  "uiKit": {
+    "title": "کتابخانه اجزای رابط",
+    "subtitle": "نمونه اجزای پایه برای استفاده در مراحل بعدی.",
+    "sections": {
+      "base": "پایه",
+      "forms": "فرم",
+      "data": "جدول و داده",
+      "overlays": "پنجره و کشو",
+      "tabsQuantity": "زبانه و تعداد"
+    },
+    "actions": {
+      "primary": "اصلی",
+      "secondary": "ثانویه",
+      "icon": "منو"
+    },
+    "sample": {
+      "alert": "این یک پیام آگاه‌سازی است."
+    },
+    "badges": {
+      "neutral": "خنثی",
+      "primary": "اصلی",
+      "success": "موفق"
+    },
+    "forms": {
+      "placeholders": {
+        "input": "متن ورودی",
+        "textarea": "چند خط متن"
+      },
+      "select": {
+        "a": "گزینه الف",
+        "b": "گزینه ب"
+      },
+      "agree": "موافقم",
+      "radio1": "گزینه ۱",
+      "radio2": "گزینه ۲",
+      "notifications": "اعلان‌ها"
+    },
+    "breadcrumb": {
+      "home": "خانه",
+      "current": "کتابخانه"
+    },
+    "table": {
+      "col1": "ستون ۱",
+      "col2": "قیمت",
+      "row1a": "محصول نمونه"
+    },
+    "overlays": {
+      "openModal": "باز کردن پنجره",
+      "openDrawer": "باز کردن کشو",
+      "toast": "نمایش توست",
+      "toastSample": "عملیات انجام شد.",
+      "modalTitle": "عنوان پنجره",
+      "modalBody": "متن نمونه داخل پنجره.",
+      "drawerTitle": "عنوان کشو",
+      "drawerBody": "متن نمونه داخل کشو."
+    },
+    "tabs": {
+      "one": "زبانه ۱",
+      "two": "زبانه ۲",
+      "content1": "محتوای زبانه اول.",
+      "content2": "محتوای زبانه دوم."
+    },
+    "quantity": {
+      "minus": "کاهش",
+      "plus": "افزایش"
+    },
+    "pagination": {
+      "prev": "قبلی",
+      "next": "بعدی"
+    },
+    "empty": {
+      "title": "چیزی اینجا نیست",
+      "description": "بعداً محصول یا سفارش اینجا نمایش داده می‌شود.",
+      "action": "برو به خانه"
+    }
+  }
+}

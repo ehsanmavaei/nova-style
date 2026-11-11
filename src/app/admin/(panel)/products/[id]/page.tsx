@@ -1,0 +1,49 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/server/db/prisma";
+import { ProductForm } from "@/components/admin/catalog/product-form";
+
+type Props = { params: Promise<{ id: string }> };
+
+export default async function EditProductPage({ params }: Props) {
+  const id = (await params).id;
+  const [product, categories, brands] = await Promise.all([
+    prisma.product.findFirst({
+      where: { id, deletedAt: null },
+      include: {
+        variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } },
+        images: { orderBy: { sortOrder: "asc" } },
+      },
+    }),
+    prisma.category.findMany({ where: { deletedAt: null, isActive: true }, orderBy: { name: "asc" } }),
+    prisma.brand.findMany({ where: { deletedAt: null, isActive: true }, orderBy: { name: "asc" } }),
+  ]);
+
+  if (!product) {
+    notFound();
+  }
+
+  return (
+    <ProductForm
+      categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+      brands={brands.map((b) => ({ id: b.id, name: b.name }))}
+      initial={{
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        primaryCategoryId: product.primaryCategoryId,
+        brandId: product.brandId,
+        status: product.status,
+        shortDescription: product.shortDescription ?? "",
+        description: product.description ?? "",
+        variants: product.variants.map((v) => ({
+          id: v.id,
+          sku: v.sku,
+          price: v.price,
+          salePrice: v.salePrice,
+          onHand: v.onHand,
+        })),
+        images: product.images.map((i) => ({ id: i.id, keyMd: i.keyMd, alt: i.alt })),
+      }}
+    />
+  );
+}

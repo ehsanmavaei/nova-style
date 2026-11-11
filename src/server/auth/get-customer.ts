@@ -1,0 +1,18 @@
+import { SessionSubject } from "@prisma/client";
+import { prisma } from "@/server/db/prisma";
+import { getCustomerSessionToken } from "./session-cookie";
+import { findValidSession } from "./session";
+
+export async function getCurrentCustomer() {
+  const token = await getCustomerSessionToken();
+  if (!token) {
+    return null;
+  }
+  const session = await findValidSession(token);
+  if (!session || session.subjectType !== SessionSubject.CUSTOMER) {
+    return null;
+  }
+  return prisma.customer.findUnique({
+    where: { id: session.subjectId },
+  });
+}

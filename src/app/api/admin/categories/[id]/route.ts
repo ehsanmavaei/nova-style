@@ -1,0 +1,70 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/require-staff";
+import { slugifyPersian } from "@/lib/catalog/slug";
+import { t } from "@/lib/i18n";
+
+const schema = z.object({
+  name: z.string().min(1).max(200),
+  slug: z.string().min(1).max(200).optional(),
+  parentId: z.string().uuid().nullable().optional(),
+  description: z.string().max(5000).optional(),
+  sortOrder: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+});
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function PUT(req: Request, { params }: Params): Promise<NextResponse> {
+  const guard = await requireStaff("categories.write");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+  }
+  if (parsed.data.parentId === id) {
+    return NextResponse.json({ error: t("catalog.errors.invalidParent") }, { status: 400 });
+  }
+  const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
+  try {
+    const row = await prisma.category.update({
+      where: { id },
+      data: {
+        name: parsed.data.name.trim(),
+        slug,
+        parentId: parsed.data.parentId ?? null,
+        description: parsed.data.description?.trim() || null,
+        sortOrder: parsed.data.sortOrder,
+        isActive: parsed.data.isActive,
+        deletedAt: null,
+      },
+    });
+    return NextResponse.json({ item: row });
+  } catch {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+}
+
+export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+  const guard = await requireStaff("categories.write");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  const exists = await prisma.category.findFirst({ where: { id, deletedAt: null } });
+  if (!exists) {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+  await prisma.category.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } });
+  return NextResponse.json({ ok: true });
+}

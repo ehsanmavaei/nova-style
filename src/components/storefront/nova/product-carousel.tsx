@@ -1,0 +1,57 @@
+"use client";
+
+import { useCallback, useRef } from "react";
+import { NovaProductCard } from "@/components/storefront/nova/nova-product-card";
+import type { Product, ProductImage, ProductVariant } from "@prisma/client";
+
+type ProductRow = Product & { variants: ProductVariant[]; images: ProductImage[] };
+
+type Props = {
+  products: ProductRow[];
+  showDiscountBadge?: boolean;
+};
+
+export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const scroll = useCallback((dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(":scope > div");
+    const step = card ? card.offsetWidth + 16 : 280;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  }, []);
+
+  if (!products.length) return null;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => scroll(1)}
+        className="absolute -start-2 top-[32%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-base text-gray-700 shadow-md md:flex"
+        aria-label="قبلی"
+      >
+        ›
+      </button>
+      <button
+        type="button"
+        onClick={() => scroll(-1)}
+        className="absolute -end-2 top-[32%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-base text-gray-700 shadow-md md:flex"
+        aria-label="بعدی"
+      >
+        ‹
+      </button>
+      <div
+        ref={scrollerRef}
+        className="flex gap-4 overflow-x-auto pb-2 scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {products.map((p) => (
+          <div key={p.id} className="w-[44vw] shrink-0 sm:w-[11.75rem] md:w-[calc((100%-3.75rem)/4)] md:max-w-[15rem]">
+            <NovaProductCard product={p} showDiscountBadge={showDiscountBadge} className="w-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

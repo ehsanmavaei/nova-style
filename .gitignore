@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# environment (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# local tooling / portable services
+.local/
+
+# Next.js
+.next/
+.next-dev/
+.next*/
+out/
+
+# production build
+build/
+dist/
+
+# uploads / local media
+storage/
+uploads/
+
+# backups (DB dumps, archives)
+backups/
+
+# test / QA output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+e2e/screenshots/
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

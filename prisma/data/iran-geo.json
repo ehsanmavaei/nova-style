@@ -1,0 +1,25 @@
+{
+  "provinces": [
+    {
+      "name": "تهران",
+      "slug": "tehran",
+      "cities": [
+        { "name": "تهران", "slug": "tehran-city" },
+        { "name": "ری", "slug": "rey" }
+      ]
+    },
+    {
+      "name": "اصفهان",
+      "slug": "isfahan",
+      "cities": [
+        { "name": "اصفهان", "slug": "isfahan-city" },
+        { "name": "نجف‌آباد", "slug": "najafabad" }
+      ]
+    },
+    {
+      "name": "فارس",
+      "slug": "fars",
+      "cities": [{ "name": "شیراز", "slug": "shiraz" }]
+    }
+  ]
+}

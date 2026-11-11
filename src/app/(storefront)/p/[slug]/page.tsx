@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { ProductGallery } from "@/components/storefront/product-gallery";
+import { ProductBuyPanel, type BuyPanelVariant } from "@/components/storefront/product-buy-panel";
+import { ProductPageTabs } from "@/components/storefront/product-page-tabs";
+import { NovaBreadcrumb } from "@/components/storefront/nova/nova-breadcrumb";
+import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
+import { WishlistToggle } from "@/components/storefront/wishlist-toggle";
+import { BackInStockForm } from "@/components/storefront/back-in-stock-form";
+import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
+import { availableToSell } from "@/lib/inventory/availability";
+import { t } from "@/lib/i18n";
+import { NovaProductCarousel } from "@/components/storefront/nova/product-carousel";
+import { NovaSectionHeading, NovaTitleIcon } from "@/components/storefront/nova/section-heading";
+import { listProductsInCategory } from "@/server/storefront/catalog-listing";
+import { loadStoreProduct } from "@/server/storefront/product-page";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ v?: string }>;
+};
+
+export const revalidate = 300;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await loadStoreProduct(slug);
+  if (!product) {
+    return { title: t("pages.notFound.title") };
+  }
+  return {
+    title: product.seoTitle ?? product.name,
+    description: product.seoDescription ?? product.shortDescription ?? undefined,
+  };
+}
+
+export default async function ProductPage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  const product = await loadStoreProduct(slug);
+  if (!product) {
+    notFound();
+  }
+  const now = new Date();
+  const selected =
+    product.variants.find((v) => v.sku === sp.v) ?? product.variants[0];
+  if (!selected) {
+    notFound();
+  }
+
+  const related =
+    product.primaryCategory != null
+      ? (
+          await listProductsInCategory(product.primaryCategory.slug, { page: 1, pageSize: 8, sort: "new" })
+        )?.products.filter((p) => p.id !== product.id).slice(0, 8) ?? []
+      : [];
+
+  const panelVariants: BuyPanelVariant[] = product.variants.map((v) => {
+    const unitPrice = effectiveUnitPriceToman(v, now);
+    const labels = v.values.map((vv) => vv.attributeValue.value);
+    return {
+      id: v.id,
+      sku: v.sku,
+      label: labels.join(" / ") || v.sku,
+      unitPrice,
+      listPrice: v.price,
+      onSale: unitPrice < v.price,
+      available: availableToSell(v.onHand, v.reserved),
+      allowBackorder: product.allowBackorder,
+    };
+  });
+
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t("store.bottom.home"), item: "/" },
+      ...(product.primaryCategory
+        ? [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: product.primaryCategory.name,
+              item: `/c/${product.primaryCategory.slug}`,
+            },
+          ]
+        : []),
+      { "@type": "ListItem", position: 3, name: product.name },
+    ],
+  };
+
+  return (
+    <main className={`${novaStorefrontMain} overflow-x-hidden pb-28`}>
+      <JsonLd data={crumbs} />
+      <NovaBreadcrumb
+        items={[
+          { label: t("store.bottom.home"), href: "/" },
+          ...(product.primaryCategory
+            ? [{ label: product.primaryCategory.name, href: `/c/${product.primaryCategory.slug}` }]
+            : []),
+          { label: product.name },
+        ]}
+      />
+      <div className="grid gap-8 md:grid-cols-2">
+        <ProductGallery
+          productName={product.name}
+          slides={product.images.map((img) => ({ keyLg: img.keyLg, alt: img.alt || product.name }))}
+        />
+        <div className="space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">{product.name}</h1>
+          {product.brand && (
+            <Link href={`/brand/${product.brand.slug}`} className="text-sm text-[var(--color-primary)]">
+              {product.brand.name}
+            </Link>
+          )}
+          <ProductBuyPanel
+            productSlug={product.slug}
+            productName={product.name}
+            variants={panelVariants}
+            initialSku={selected.sku}
+            lowStockShowBelow={product.lowStockThreshold > 0 ? product.lowStockThreshold : 5}
+          />
+          <WishlistToggle variantId={selected.id} />
+          {selected.onHand <= 0 && !product.allowBackorder && (
+            <BackInStockForm variantId={selected.id} />
+          )}
+        </div>
+      </div>
+      <ProductPageTabs
+        productSlug={product.slug}
+        description={product.description ?? product.shortDescription}
+        specs={product.variants[0]?.values.map((vv) => ({
+          label: vv.attributeValue.attribute.name,
+          value: vv.attributeValue.value,
+        }))}
+      />
+      {related.length > 0 ? (
+        <section className="mt-10 space-y-5">
+          <NovaSectionHeading title="محصولات مرتبط" icon={<NovaTitleIcon />} />
+          <NovaProductCarousel
+            products={related.map((p) => ({ ...p, images: p.images, variants: p.variants }))}
+          />
+        </section>
+      ) : null}
+    </main>
+  );
+}

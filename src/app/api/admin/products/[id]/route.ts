@@ -1,0 +1,92 @@
+import { ProductStatus } from "@prisma/client";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/require-staff";
+import { softDeleteProduct, updateProduct } from "@/server/catalog/products";
+import { t } from "@/lib/i18n";
+
+const variantSchema = z.object({
+  id: z.string().uuid().optional(),
+  sku: z.string().min(1).max(120),
+  price: z.number().int().min(0),
+  salePrice: z.number().int().min(0).nullable().optional(),
+  saleStartsAt: z.string().nullable().optional(),
+  saleEndsAt: z.string().nullable().optional(),
+  onHand: z.number().int().min(0),
+  isActive: z.boolean().optional(),
+});
+
+const schema = z.object({
+  name: z.string().min(1).max(300),
+  slug: z.string().min(1).max(200).optional(),
+  primaryCategoryId: z.string().uuid(),
+  brandId: z.string().uuid().nullable().optional(),
+  status: z.nativeEnum(ProductStatus),
+  shortDescription: z.string().max(2000).optional(),
+  description: z.string().max(20000).optional(),
+  variants: z.array(variantSchema).min(1),
+});
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function GET(_req: Request, { params }: Params): Promise<NextResponse> {
+  const guard = await requireStaff("products.read");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  const item = await prisma.product.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      brand: true,
+      primaryCategory: true,
+      variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } },
+      images: { orderBy: { sortOrder: "asc" } },
+    },
+  });
+  if (!item) {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+  return NextResponse.json({ item });
+}
+
+export async function PUT(req: Request, { params }: Params): Promise<NextResponse> {
+  const guard = await requireStaff("products.write");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+  }
+  try {
+    const item = await updateProduct(id, parsed.data, guard.staff.id);
+    if (!item) {
+      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    }
+    return NextResponse.json({ item });
+  } catch {
+    return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
+  }
+}
+
+export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+  const guard = await requireStaff("products.delete");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  const ok = await softDeleteProduct(id);
+  if (!ok) {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
+}
