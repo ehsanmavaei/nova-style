@@ -15,7 +15,6 @@ test-results
 playwright-report
 e2e/screenshots
 coverage
-reference
 *.md
 !README.md
 DEPLOY.md
