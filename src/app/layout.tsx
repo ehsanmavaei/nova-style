@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   description: fa.app.metaDescription,
 };
 
+/** Store theme comes from the database — never pre-render without DATABASE_URL (e.g. Docker build). */
+export const dynamic = "force-dynamic";
+
 export default async function RootLayout({
   children,
 }: Readonly<{

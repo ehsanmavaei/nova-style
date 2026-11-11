@@ -19,6 +19,9 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# next build must not connect to Postgres/Redis (layouts are force-dynamic).
+ENV DATABASE_URL=
+ENV REDIS_URL=
 RUN npx prisma generate && npm run build
 
 FROM node:22-bookworm-slim AS runner

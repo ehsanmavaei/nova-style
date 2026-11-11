@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { redirect } from "next/navigation";
 import { getCurrentStaff } from "@/server/auth/get-staff";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
