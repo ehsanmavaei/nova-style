@@ -36,7 +36,8 @@ function waitPort(host, port, label, timeoutMs = 60_000) {
 }
 
 async function pgReady() {
-  const psql = path.join(root, ".local", "pgsql", "pgsql", "bin", "psql.exe");
+  const localPsql = path.join(root, ".local", "pgsql", "pgsql", "bin", "psql.exe");
+  const psql = existsSync(localPsql) ? localPsql : "psql";
   const start = Date.now();
   while (Date.now() - start < 60_000) {
     const r = spawnSync(

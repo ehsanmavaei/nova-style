@@ -11,6 +11,18 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  CI: "1"
+  DATABASE_URL: postgresql://shop:shop@localhost:5432/shop?schema=public
+  REDIS_URL: redis://localhost:6379
+  SESSION_SECRET: ci-throwaway-session-secret-min-32-chars
+  WEBHOOK_ENCRYPTION_KEY: ci-webhook-key-32bytes-long!!!!
+  APP_URL: http://127.0.0.1:3000
+  SMS_PROVIDER: dev
+  PAYMENT_PROVIDER: zarinpal
+  ZARINPAL_MERCHANT_ID: "00000000-0000-0000-0000-000000000000"
+  STORAGE_PATH: ./storage
+  ADMIN_PHONE: "09120000000"
+  ADMIN_PASSWORD: ChangeMe123!
 
 jobs:
   quality:
@@ -38,15 +50,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    env:
-      CI: "1"
-      DATABASE_URL: postgresql://shop:shop@localhost:5432/shop?schema=public
-      REDIS_URL: redis://localhost:6379
-      SESSION_SECRET: ci-secret-ci-secret-ci-secret-ci
-      WEBHOOK_ENCRYPTION_KEY: ci-webhook-key-32bytes-long!!!!
-      APP_URL: http://127.0.0.1:3000
-      ADMIN_PHONE: "09120000000"
-      ADMIN_PASSWORD: ChangeMe123!
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +62,7 @@ jobs:
       - run: npm run db:seed
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:ci
       - run: npm run build
 
   e2e:
@@ -84,16 +87,14 @@ jobs:
         image: redis:7-alpine
         ports:
           - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      CI: "1"
-      DATABASE_URL: postgresql://shop:shop@localhost:5432/shop?schema=public
-      REDIS_URL: redis://localhost:6379
-      SESSION_SECRET: ci-secret-ci-secret-ci-secret-ci
-      WEBHOOK_ENCRYPTION_KEY: ci-webhook-key-32bytes-long!!!!
       E2E_OTP_ENABLED: "1"
       E2E_OTP_CODE: "246810"
-      ADMIN_PHONE: "09120000000"
-      ADMIN_PASSWORD: ChangeMe123!
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -121,15 +122,21 @@ jobs:
           POSTGRES_DB: shop
         ports:
           - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
       redis:
         image: redis:7-alpine
         ports:
           - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      DATABASE_URL: postgresql://shop:shop@localhost:5432/shop?schema=public
-      REDIS_URL: redis://localhost:6379
-      SESSION_SECRET: ci-secret-ci-secret-ci-secret-ci
-      WEBHOOK_ENCRYPTION_KEY: ci-webhook-key-32bytes-long!!!!
       PORT: "3000"
     steps:
       - uses: actions/checkout@v4

@@ -16,6 +16,7 @@
     "db:seed": "prisma db seed",
     "db:push": "prisma db push",
     "test": "npm run services:up && vitest run",
+    "test:ci": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run services:up && npm run build && node --env-file=.env ./node_modules/@playwright/test/cli.js test",
     "test:e2e:prod": "npm run build && playwright test",

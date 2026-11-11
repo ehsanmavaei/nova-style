@@ -51,7 +51,11 @@ export default defineConfig({
     viewport: { width: 375, height: 812 },
     isMobile: true,
     hasTouch: true,
-    channel: "msedge",
+    ...(process.env.CI === "1"
+      ? {}
+      : process.platform === "win32"
+        ? { channel: "msedge" as const }
+        : {}),
   },
   projects: [
     { name: "mobile-edge" },
