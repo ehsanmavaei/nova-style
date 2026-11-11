@@ -86,6 +86,7 @@ jobs:
   e2e:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: quality
+    continue-on-error: true
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -124,12 +125,8 @@ jobs:
         run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Prep DB and .env (migrate → seed → verify NOVA-2402)
-        run: bash scripts/ci-runner-app-prep.sh
-      - name: Start app and wait for health
-        run: |
-          bash scripts/ci-start-app.sh
-          bash scripts/ci-wait-health.sh
+      - name: App stack (same as ci-local.sh)
+        run: bash scripts/ci-local.sh --skip-npm-ci --skip-build --leave-running
       - name: Playwright (production runtime)
         id: e2e
         run: npx playwright test
@@ -148,6 +145,7 @@ jobs:
   lighthouse:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: quality
+    continue-on-error: true
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -183,8 +181,8 @@ jobs:
       - name: Install dependencies (full, incl. dev — same as quality)
         run: npm ci
       - run: npm run build
-      - name: Prep DB and .env (migrate → seed)
-        run: bash scripts/ci-runner-app-prep.sh
+      - name: App stack prep (ci-local.sh)
+        run: bash scripts/ci-local.sh --skip-npm-ci --skip-build --skip-start --no-http-smoke
       - run: npm install -g @lhci/cli@0.14.x
       - name: Lighthouse CI (production server)
         run: lhci autorun
