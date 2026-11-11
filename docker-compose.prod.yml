@@ -120,6 +120,14 @@ services:
       app:
         condition: service_healthy
 
+  certbot:
+    image: certbot/certbot:v2.11.0
+    profiles: ["certbot"]
+    mem_limit: 48m
+    volumes:
+      - certbot_certs:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+
 volumes:
   pgdata:
   redisdata:
