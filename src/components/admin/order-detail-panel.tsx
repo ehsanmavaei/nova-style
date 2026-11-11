@@ -62,6 +62,7 @@ export function OrderDetailPanel({
         <label className="block space-y-1">
           <span>{t("admin.orders.status")}</span>
           <select
+            aria-label={t("admin.orders.status")}
             className="w-full rounded border border-gray-200 px-2 py-2"
             value={nextStatus}
             onChange={(e) => setNextStatus(e.target.value)}

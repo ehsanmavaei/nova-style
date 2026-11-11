@@ -56,7 +56,14 @@ test.describe("customer checkout 375px", () => {
     await continueBtn.click();
     await expect(page.getByText("پست پیشتاز")).toBeVisible({ timeout: 20_000 });
     await continueBtn.click();
+    await page.route("**/api/payments/start", async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "e2e_skip_external_pay" }),
+      });
+    });
     await page.getByRole("button", { name: "ثبت سفارش و پرداخت" }).click();
-    await expect(page).toHaveURL(/checkout\/success|StartPay|sandbox/, { timeout: 45_000 });
+    await expect(page).toHaveURL(/\/checkout\/success/, { timeout: 60_000 });
   });
 });

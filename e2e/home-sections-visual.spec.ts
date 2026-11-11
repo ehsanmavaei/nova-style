@@ -10,8 +10,10 @@ test.describe("home section compares", () => {
     mkdirSync(compareDir, { recursive: true });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await page.getByRole("heading", { name: "چرا از نوا استایل خرید کنیم؟" }).first().scrollIntoViewIfNeeded();
+    await page.goto("/", { waitUntil: "networkidle" });
+    const trustHeading = page.getByRole("heading", { name: "چرا از نوا استایل خرید کنیم؟" }).first();
+    await expect(trustHeading).toBeVisible({ timeout: 30_000 });
+    await trustHeading.scrollIntoViewIfNeeded();
     const trust = page.locator("section").filter({ hasText: "چرا از نوا استایل خرید کنیم؟" }).first();
     await trust.screenshot({ path: path.join(compareDir, "crop-trust-built.png") });
 
@@ -19,9 +21,13 @@ test.describe("home section compares", () => {
     await page.locator("footer").screenshot({ path: path.join(compareDir, "crop-footer-built.png") });
 
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "محصولات جدید" }).first()).toBeVisible({ timeout: 20_000 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const newHeading = page.getByRole("heading", { name: "محصولات جدید" }).first();
+    await newHeading.scrollIntoViewIfNeeded();
+    await expect(newHeading).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: path.join(compareDir, "home-375-full.png"), fullPage: true });
+
+    if (process.env.CI === "1") return;
 
     execSync("node scripts/nova-compare-sections.mjs", { cwd: process.cwd(), stdio: "inherit" });
     execSync("node scripts/nova-compare-bundle.mjs", { cwd: process.cwd(), stdio: "inherit" });

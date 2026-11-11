@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["jalaali-js"],
   },
   output: "standalone",
-  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
+  distDir:
+    process.env.NEXT_DIST_DIR ??
+    (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   images: {
     remotePatterns: [
       { protocol: "http", hostname: "localhost", pathname: "/api/media/**" },

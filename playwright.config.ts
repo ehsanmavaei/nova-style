@@ -41,6 +41,7 @@ export default defineConfig({
         envFromDotenv("WEBHOOK_ENCRYPTION_KEY") ?? process.env.WEBHOOK_ENCRYPTION_KEY ?? "",
       PORT: "3000",
       NODE_ENV: "production",
+      NEXT_DIST_DIR: ".next",
     },
   },
   use: {

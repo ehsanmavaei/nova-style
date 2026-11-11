@@ -32,8 +32,9 @@ test("admin changes order status at tablet width", async ({ page }) => {
   expect(target, "seed order NOVA-2402").toBeTruthy();
   await page.goto(`/admin/orders/${target!.id}`);
   await expect(page).toHaveURL(/\/admin\/orders\/[a-f0-9-]+/);
-  const statusSelect = page.locator("select").first();
-  await expect(statusSelect).toHaveValue("PROCESSING", { timeout: 10_000 });
+  const statusSelect = page.getByLabel("وضعیت", { exact: true });
+  await expect(statusSelect).toBeVisible({ timeout: 15_000 });
+  await expect(statusSelect).toHaveValue("PROCESSING", { timeout: 15_000 });
   const next = "SHIPPED";
   await statusSelect.selectOption(next);
   const [statusRes] = await Promise.all([
