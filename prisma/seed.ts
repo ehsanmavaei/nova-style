@@ -1,5 +1,5 @@
 import argon2 from "argon2";
-import { HomepageSectionType, PrismaClient, StaffRole } from "@prisma/client";
+import { HomepageSectionType, StaffRole } from "@prisma/client";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -7,8 +7,7 @@ import {
   PERMISSION_KEYS,
 } from "../src/server/rbac/permissions";
 import { seedNovaStyle } from "./seed-nova-style";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/server/db/prisma";
 
 async function main(): Promise<void> {
   const adminPhone = process.env.ADMIN_PHONE;

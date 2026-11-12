@@ -19,7 +19,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL=
 ENV REDIS_URL=
-RUN npx prisma generate && npm run build && npm run build:seed
+RUN npx prisma generate && npm run build && npm run build:seed && npm run build:worker
 
 FROM node:22-bookworm-slim AS runner
 RUN apt-get update -qq \
@@ -28,8 +28,6 @@ RUN apt-get update -qq \
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV HOSTNAME=0.0.0.0
-ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
@@ -50,6 +48,7 @@ COPY --from=builder --chown=app:nodejs /app/messages ./messages
 COPY --from=builder --chown=app:nodejs /app/src ./src
 COPY --from=builder --chown=app:nodejs /app/scripts/docker-entrypoint-web.sh ./scripts/docker-entrypoint-web.sh
 COPY --from=builder --chown=app:nodejs /app/scripts/prod-init.sh ./scripts/prod-init.sh
+COPY --from=builder --chown=app:nodejs /app/dist/worker.prod.cjs ./dist/worker.cjs
 RUN chmod +x ./scripts/docker-entrypoint-web.sh ./scripts/prod-init.sh \
   && chown -R app:nodejs /app/storage \
   && chmod 775 /app/storage

@@ -15,7 +15,7 @@ services:
       - -c
       - shared_buffers=64MB
       - -c
-      - max_connections=20
+      - max_connections=50
       - -c
       - effective_cache_size=128MB
       - -c
@@ -59,7 +59,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public
+      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public&connection_limit=5&pool_timeout=20
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
       HOSTNAME: "0.0.0.0"
@@ -93,7 +93,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public
+      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public&connection_limit=3&pool_timeout=20
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
       NODE_OPTIONS: --max-old-space-size=192
@@ -103,10 +103,7 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    command:
-      - npx
-      - tsx
-      - src/jobs/worker.ts
+    command: ["node", "dist/worker.cjs"]
 
   nginx:
     image: nginx:1.27-alpine

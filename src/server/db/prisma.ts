@@ -9,14 +9,10 @@ function createPrismaClient(): PrismaClient {
 }
 
 function getClient(): PrismaClient {
-  if (globalForPrisma.prisma) {
-    return globalForPrisma.prisma;
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = createPrismaClient();
   }
-  const client = createPrismaClient();
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
-  }
-  return client;
+  return globalForPrisma.prisma;
 }
 
 /** Lazy singleton — no DB connection until the first query. */
