@@ -20,14 +20,23 @@ export function StaffLoginForm() {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ phone, password }),
       });
       if (!res.ok) {
-        const j = (await res.json()) as { error?: string };
-        setError(j.error ?? t("errors.generic"));
+        let message = t("errors.generic");
+        try {
+          const j = (await res.json()) as { error?: string };
+          if (j.error) message = j.error;
+        } catch {
+          if (res.status === 403) {
+            message = t("errors.generic");
+          }
+        }
+        setError(message);
         return;
       }
-      window.location.href = "/admin/dashboard";
+      window.location.replace("/admin/dashboard");
     } catch {
       setError(t("errors.generic"));
     } finally {

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { GUEST_CART_COOKIE } from "./constants";
+import { isSessionCookieSecure } from "@/server/auth/constants";
 
 export function hashGuestToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
@@ -20,7 +21,7 @@ export async function ensureGuestCartCookie(rawToken: string): Promise<void> {
   jar.set(GUEST_CART_COOKIE, rawToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSessionCookieSecure(),
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

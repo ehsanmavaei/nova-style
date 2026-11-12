@@ -3,6 +3,7 @@ import {
   CUSTOMER_SESSION_COOKIE,
   STAFF_SESSION_COOKIE,
   SESSION_DAYS,
+  isSessionCookieSecure,
 } from "./constants";
 
 export async function getCustomerSessionToken(): Promise<string | null> {
@@ -20,7 +21,7 @@ export async function setCustomerSessionCookie(token: string): Promise<void> {
   jar.set(CUSTOMER_SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSessionCookieSecure(),
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
@@ -31,7 +32,7 @@ export async function setStaffSessionCookie(token: string): Promise<void> {
   jar.set(STAFF_SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSessionCookieSecure(),
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
