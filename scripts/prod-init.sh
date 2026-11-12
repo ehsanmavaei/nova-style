@@ -11,7 +11,8 @@ echo "prod-init: migrate done"
 should_seed=0
 if [ "${PROD_FORCE_SEED:-0}" = "1" ]; then
   should_seed=1
-elif [ ! -f "$SEED_MARKER" ]; then
+elif [ ! -f "$SEED_MARKER" ] || [ ! -s "$SEED_MARKER" ]; then
+  # Empty marker = not seeded yet (deploy may touch the bind-mount file before prod-init).
   should_seed=1
 fi
 
@@ -23,7 +24,7 @@ if [ "$should_seed" = "1" ]; then
   echo "prod-init: seed start"
   node /app/prisma/seed.prod.cjs
   mkdir -p "$(dirname "$SEED_MARKER")" 2>/dev/null || true
-  if touch "$SEED_MARKER" 2>/dev/null; then
+  if printf '%s\n' "seeded" >"$SEED_MARKER" 2>/dev/null; then
     echo "prod-init: seed marker written"
   else
     echo "prod-init: warn: could not write seed marker at $SEED_MARKER (check volume permissions)"

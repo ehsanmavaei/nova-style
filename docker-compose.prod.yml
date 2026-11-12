@@ -1,5 +1,5 @@
 # 1 GB VPS (~800 MB cgroup budget; rely on host swap for spikes). Pull image only — never build on server.
-name: nova-shop
+name: shop
 
 services:
   postgres:
