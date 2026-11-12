@@ -62,6 +62,8 @@ services:
       DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD}@postgres:5432/shop?schema=public
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
       NODE_OPTIONS: --max-old-space-size=256
       SHARP_CONCURRENCY: "1"
     volumes:
@@ -76,12 +78,12 @@ services:
       test:
         [
           "CMD-SHELL",
-          'node -e "fetch(''http://127.0.0.1:3000/api/health'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+          'node -e "fetch(''http://127.0.0.1:3000/api/health?live=1'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
         ]
       interval: 15s
       timeout: 8s
       retries: 10
-      start_period: 120s
+      start_period: 40s
 
   worker:
     image: ${SHOP_IMAGE:?set SHOP_IMAGE e.g. ghcr.io/owner/nova:main}

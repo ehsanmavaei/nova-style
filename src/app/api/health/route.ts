@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { hasRedis } from "@/server/redis/get-redis";
 
-export async function GET(): Promise<NextResponse> {
+/** No auth. `?live=1` = process up only (for container healthcheck bind probe). */
+export async function GET(request: Request): Promise<NextResponse> {
+  const url = new URL(request.url);
+  if (url.searchParams.get("live") === "1") {
+    return NextResponse.json({ ok: true, live: true }, { status: 200 });
+  }
   const checks: Record<string, "ok" | "down" | "skipped"> = {
     database: "down",
     redis: "skipped",
