@@ -15,7 +15,7 @@ import {
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { normalizeProductSearchName } from "../src/lib/persian/normalize-text";
-import { getStorageRoot } from "../src/server/storage/config";
+import { deleteObject, listObjects } from "../src/lib/storage";
 import {
   EXTRA_CROP_POOL,
   GENDER_CUTOUTS,
@@ -24,7 +24,6 @@ import {
   storeHeroBannerImage,
   storeReferenceProductImage,
 } from "./nova-reference-images";
-import { readdirSync, rmSync } from "node:fs";
 
 const FORBIDDEN =
   /دیجیتال|خانه و آشپزخانه|هدفون|پاوربانک|قابلمه|کامیسول ناموجود|شال کلاسیک|برند نمونه|فروشگاه نمونه|کالای دیجیتال|پوشاک قدیمی/i;
@@ -43,13 +42,11 @@ const CLOTHING_SLUGS = new Set([
 
 const BRAND_SLUGS = ["nova-style", "mahna", "blunil", "arian-mode"] as const;
 
-function purgeLegacyProductMedia(): void {
-  const root = getStorageRoot();
+async function purgeLegacyProductMedia(): Promise<void> {
   for (const folder of ["nova-ref", "nova-stock", "nova-seed"]) {
-    const dir = path.join(root, folder);
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir)) {
-      rmSync(path.join(dir, entry), { recursive: true, force: true });
+    const objects = await listObjects(`${folder}/`);
+    for (const obj of objects) {
+      await deleteObject(obj.key);
     }
   }
 }
@@ -147,7 +144,7 @@ type ProductDef = {
 
 export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   await purgeNonClothingCatalog(prisma);
-  purgeLegacyProductMedia();
+  await purgeLegacyProductMedia();
 
   await prisma.storeSettings.update({
     where: { id: 1 },

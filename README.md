@@ -11,10 +11,23 @@
 
 ## راه‌اندازی محلی
 
-1. `cp .env.example .env`
+1. `cp .env.example .env` — مقادیر **S3_*** (ArvanCloud) و در dev معمولاً `S3_PREFIX=dev/` را پر کنید.
 2. `npm install`
-3. `npm run services:up && npx prisma migrate deploy && npm run db:seed`
-4. `npm run dev` یا `npm run dev:all`
+3. `npm run services:up && npm run s3:verify && npm run s3:ensure-bucket`
+4. اولین بار: `npx prisma migrate deploy && npm run db:seed` (تصاویر seed مستقیم در bucket می‌روند).
+5. اگر DB از production است ولی media هنوز نبود: `npm run s3:sync-dev` (کپی از اشیای بدون prefix به `dev/`).
+6. `npm run dev` یا `npm run dev:all`
+
+### مهاجرت media از دیسک production به S3
+
+روی یک کپی از پوشه **`storage/` واقعی production** (نه `./storage` محلی با تصاویر regenerate‌شده):
+
+```bash
+npm run s3:migrate -- /path/to/production/storage
+npm run s3:migrate -- /path/to/production/storage --verify-only
+```
+
+`S3_ENDPOINT` باید **فقط endpoint منطقه‌ای** باشد، مثلاً `https://s3.ir-thr-at1.arvanstorage.ir` و نام bucket در `S3_BUCKET` (نه subdomain روی endpoint).
 
 - ویترین: `http://localhost:3000`
 - OTP مشتری: `/login` — با `SMS_PROVIDER=dev` کد در کنسول سرور چاپ می‌شود.

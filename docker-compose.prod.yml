@@ -66,8 +66,6 @@ services:
       PORT: "3000"
       NODE_OPTIONS: --max-old-space-size=256
       SHARP_CONCURRENCY: "1"
-    volumes:
-      - storage:/app/storage
     depends_on:
       postgres:
         condition: service_healthy
@@ -98,8 +96,6 @@ services:
       NODE_ENV: production
       NODE_OPTIONS: --max-old-space-size=192
       SHARP_CONCURRENCY: "1"
-    volumes:
-      - storage:/app/storage
     depends_on:
       app:
         condition: service_healthy
@@ -131,6 +127,5 @@ services:
 volumes:
   pgdata:
   redisdata:
-  storage:
   certbot_certs:
   certbot_webroot:

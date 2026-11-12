@@ -33,7 +33,6 @@ ENV PORT=3000
 
 RUN groupadd --system --gid 1001 nodejs \
   && useradd --system --uid 1001 --gid nodejs --create-home --home-dir /app --shell /usr/sbin/nologin app \
-  && mkdir -p /app/storage \
   && chown -R app:nodejs /app
 
 COPY --from=builder --chown=app:nodejs /app/package.json ./package.json
@@ -49,9 +48,7 @@ COPY --from=builder --chown=app:nodejs /app/src ./src
 COPY --from=builder --chown=app:nodejs /app/scripts/docker-entrypoint-web.sh ./scripts/docker-entrypoint-web.sh
 COPY --from=builder --chown=app:nodejs /app/scripts/prod-init.sh ./scripts/prod-init.sh
 COPY --from=builder --chown=app:nodejs /app/dist/worker.prod.cjs ./dist/worker.cjs
-RUN chmod +x ./scripts/docker-entrypoint-web.sh ./scripts/prod-init.sh \
-  && chown -R app:nodejs /app/storage \
-  && chmod 775 /app/storage
+RUN chmod +x ./scripts/docker-entrypoint-web.sh ./scripts/prod-init.sh
 
 USER app
 EXPOSE 3000

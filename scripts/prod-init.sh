@@ -2,7 +2,7 @@
 # Inside production app image: migrate always; seed once unless PROD_FORCE_SEED=1.
 set -eu
 
-SEED_MARKER="${PROD_SEED_MARKER:-/app/storage/.prod-seed-applied}"
+SEED_MARKER="${PROD_SEED_MARKER:-/tmp/.prod-seed-applied}"
 
 echo "prod-init: migrate start"
 npx prisma migrate deploy

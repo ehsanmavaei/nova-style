@@ -26,6 +26,10 @@
     "lighthouse:mobile": "node ./scripts/services-up.mjs && node ./scripts/lighthouse-mobile.mjs",
     "services:up": "node ./scripts/services-up.mjs",
     "demo": "node ./scripts/demo.mjs",
+    "s3:verify": "tsx --env-file=.env scripts/verify-s3-endpoint.ts",
+    "s3:ensure-bucket": "tsx --env-file=.env scripts/ensure-s3-bucket.ts",
+    "s3:migrate": "tsx --env-file=.env scripts/migrate-images-to-s3.ts",
+    "s3:sync-dev": "tsx --env-file=.env scripts/sync-dev-from-s3.ts",
     "start:prod-stack": "concurrently -k -n web,worker -c blue,green \"next start -p 3000\" \"npm run worker\""
   },
   "overrides": {
@@ -34,6 +38,7 @@
     "esbuild": "0.28.2"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1167.0",
     "@prisma/client": "^6.19.0",
     "argon2": "^0.44.0",
     "bullmq": "^5.64.1",
@@ -41,28 +46,28 @@
     "jalaali-js": "^1.2.8",
     "jszip": "^3.10.2",
     "next": "^15.5.9",
+    "prisma": "^6.19.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.35.5",
-    "zod": "^4.6.7",
-    "prisma": "^6.19.0",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4.1.16",
     "@types/node": "^22.19.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
+    "concurrently": "^9.2.1",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.1",
     "eslint-config-next": "^15.5.9",
     "postcss": "8.5.32",
-    "esbuild": "0.28.2",
     "tailwindcss": "^4.1.16",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4",
-    "@playwright/test": "^1.55.0",
-    "concurrently": "^9.2.1"
+    "vitest": "^3.2.4"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

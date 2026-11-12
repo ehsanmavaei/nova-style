@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { getStorageRoot } from "./config";
+import { contentTypeFromKey, putObject } from "@/lib/storage";
 
 export type ProcessedImageKeys = {
   keyThumb: string;
@@ -24,9 +23,6 @@ export async function processAndStoreProductImage(
 ): Promise<ProcessedImageKeys> {
   const id = randomUUID();
   const relDir = path.join(folder, id);
-  const root = getStorageRoot();
-  const absDir = path.join(root, relDir);
-  await mkdir(absDir, { recursive: true });
 
   const meta = await sharp(buffer).metadata();
   const width = meta.width ?? 0;
@@ -42,7 +38,7 @@ export async function processAndStoreProductImage(
       .resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer();
-    await writeFile(path.join(root, key), out);
+    await putObject(key, out, contentTypeFromKey(key));
   }
 
   await writeVariant(SIZES.thumb, keyThumb);
