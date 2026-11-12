@@ -20,8 +20,10 @@ export ADMIN_PHONE ADMIN_PASSWORD NODE_ENV=production
 echo "ci-prep: prisma migrate deploy"
 npx prisma migrate deploy
 
-echo "ci-prep: s3 bucket"
-npm run s3:ensure-bucket
+if [ "${CI_SEED_SKIP_S3_UPLOAD:-}" != "1" ]; then
+  echo "ci-prep: s3 bucket"
+  npm run s3:ensure-bucket
+fi
 
 echo "ci-prep: db seed"
 npm run db:seed

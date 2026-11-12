@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { normalizeProductSearchName } from "../src/lib/persian/normalize-text";
 import { deleteObject, listObjects } from "../src/lib/storage";
+import { ciSeedSkipsS3Upload } from "../src/server/storage/image-pipeline";
 import {
   EXTRA_CROP_POOL,
   GENDER_CUTOUTS,
@@ -43,6 +44,7 @@ const CLOTHING_SLUGS = new Set([
 const BRAND_SLUGS = ["nova-style", "mahna", "blunil", "arian-mode"] as const;
 
 async function purgeLegacyProductMedia(): Promise<void> {
+  if (ciSeedSkipsS3Upload()) return;
   for (const folder of ["nova-ref", "nova-stock", "nova-seed"]) {
     const objects = await listObjects(`${folder}/`);
     for (const obj of objects) {

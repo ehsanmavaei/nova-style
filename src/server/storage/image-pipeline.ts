@@ -17,6 +17,11 @@ const SIZES = {
   lg: 1200,
 } as const;
 
+/** GitHub Actions CI: seed DB rows only; real uploads use server `.env` S3 on VPS. */
+export function ciSeedSkipsS3Upload(): boolean {
+  return process.env.CI === "1" && process.env.CI_SEED_SKIP_S3_UPLOAD === "1";
+}
+
 export async function processAndStoreProductImage(
   buffer: Buffer,
   folder = "products",
@@ -33,6 +38,7 @@ export async function processAndStoreProductImage(
   const keyLg = path.join(relDir, "lg.webp").replace(/\\/g, "/");
 
   async function writeVariant(size: number, key: string): Promise<void> {
+    if (ciSeedSkipsS3Upload()) return;
     const out = await sharp(buffer)
       .rotate()
       .resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
