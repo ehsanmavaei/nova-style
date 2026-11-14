@@ -25,10 +25,10 @@ export function VariantPicker({ productSlug, variants, selectedSku, onSelect }: 
       {variants.map((v) => {
         const active = v.sku === selectedSku;
         const price = variantUnitPrice(v.price, v.salePrice);
-        const className = `block rounded-md border px-3 py-2 text-sm ${
+        const className = `interactive block rounded-xl border px-3 py-2 text-sm transition duration-150 ${
           active
             ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10"
-            : "border-gray-200 hover:border-gray-300"
+            : "border-gray-200 hover:border-gray-300 hover:bg-gray-50 active:bg-gray-100"
         }`;
         return (
           <li key={v.id}>

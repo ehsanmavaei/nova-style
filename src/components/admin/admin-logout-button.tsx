@@ -6,7 +6,7 @@ export function AdminLogoutButton() {
   return (
     <button
       type="button"
-      className="min-h-[44px] rounded-[var(--radius)] px-3 text-sm text-gray-700 hover:bg-gray-100"
+      className="nav-link min-h-[44px] text-gray-700 hover:bg-gray-100 active:bg-gray-200/80"
       onClick={async () => {
         await fetch("/api/admin/auth/logout", { method: "POST" });
         window.location.href = "/admin/login";

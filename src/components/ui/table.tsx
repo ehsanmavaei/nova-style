@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function Table({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className="overflow-x-auto rounded-[var(--radius)] ring-1 ring-gray-100">
+    <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-100/80 shadow-sm">
       <table className={`min-w-full divide-y divide-gray-200 text-sm ${className}`}>{children}</table>
     </div>
   );

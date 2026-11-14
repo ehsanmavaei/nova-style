@@ -3,20 +3,39 @@
 import Link from "next/link";
 import { ProductStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { mediaUrlFromKey } from "@/lib/media";
+import { ProductImagesEditor } from "@/components/admin/catalog/product-images-editor";
+import {
+  ProductVariantsEditor,
+  type VariantRow,
+} from "@/components/admin/catalog/product-variants-editor";
+import type { ProductImageRow } from "@/lib/catalog/admin-product-image";
+import { imagesPropsSignature } from "@/lib/catalog/admin-product-image";
+import {
+  PRODUCT_STATUS_OPTIONS,
+  productStatusHint,
+  productStatusLabel,
+} from "@/lib/admin/status-labels";
+import {
+  isValidProductSlug,
+  productSlugPreviewPath,
+  slugFromProductName,
+} from "@/lib/catalog/product-slug";
+import { defaultVariantSku } from "@/lib/catalog/variant-sku";
+import {
+  firstInvalidFocusTarget,
+  productFormChecks,
+  productFormTabErrors,
+  type FocusTarget,
+  type ProductFormCheckKey,
+} from "@/lib/admin/product-form-validation";
+import { useToast } from "@/components/ui/toast";
 
-type VariantRow = {
-  id?: string;
-  sku: string;
-  price: number;
-  salePrice: number | null;
-  onHand: number;
-};
+type TabId = "general" | "variants" | "images";
 
 type CategoryOption = { id: string; name: string };
 type BrandOption = { id: string; name: string };
@@ -28,10 +47,11 @@ export type ProductFormInitial = {
   primaryCategoryId: string;
   brandId: string | null;
   status: ProductStatus;
+  scheduledAt?: string | null;
   shortDescription: string;
   description: string;
   variants: VariantRow[];
-  images?: { id: string; keyMd: string; alt: string }[];
+  images?: ProductImageRow[];
 };
 
 type Props = {
@@ -40,29 +60,224 @@ type Props = {
   initial: ProductFormInitial;
 };
 
+function serializeFormCore(f: ProductFormInitial) {
+  return JSON.stringify({
+    name: f.name,
+    slug: f.slug,
+    primaryCategoryId: f.primaryCategoryId,
+    brandId: f.brandId,
+    status: f.status,
+    scheduledAt: f.scheduledAt ?? null,
+    shortDescription: f.shortDescription,
+    description: f.description,
+    variants: f.variants.map((v) => ({
+      id: v.id,
+      sku: v.sku,
+      price: v.price,
+      salePrice: v.salePrice,
+      onHand: v.onHand,
+    })),
+  });
+}
+
+function toDatetimeLocalValue(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function RequiredLabel({ children }: { children: string }) {
+  return (
+    <span className="text-sm text-gray-700">
+      {children}{" "}
+      <span className="text-red-600" title={t("catalog.products.requiredMark")} aria-hidden>
+        *
+      </span>
+    </span>
+  );
+}
+
+function FieldHint({ children }: { children: string }) {
+  return <p className="text-xs leading-5 text-gray-500">{children}</p>;
+}
+
+function readTabFromHash(): TabId {
+  if (typeof window === "undefined") return "general";
+  const h = window.location.hash.replace("#", "");
+  if (h === "variants" || h === "images" || h === "general") return h;
+  return "general";
+}
+
 export function ProductForm({ categories, brands, initial }: Props) {
   const router = useRouter();
   const [form, setForm] = useState(initial);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
-
+  const [activeTab, setActiveTab] = useState<TabId>("general");
+  const [savedBaseline, setSavedBaseline] = useState(() => serializeFormCore(initial));
+  const [saveAttempted, setSaveAttempted] = useState(false);
+  const [blurredFields, setBlurredFields] = useState<Set<string>>(() => new Set());
   const isEdit = Boolean(initial.id);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const slugTouched = useRef(isEdit);
+  const skuTouchedRef = useRef<Set<number>>(new Set());
+  const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
+  const [slugChecking, setSlugChecking] = useState(false);
+  const toast = useToast();
 
-  function setVariant(idx: number, patch: Partial<VariantRow>) {
-    setForm((f) => {
-      const variants = [...f.variants];
-      variants[idx] = { ...variants[idx]!, ...patch };
-      return { ...f, variants };
-    });
+  const dirty = useMemo(() => serializeFormCore(form) !== savedBaseline, [form, savedBaseline]);
+
+  const liveTabErrors = useMemo(
+    () => productFormTabErrors(form, slugAvailable),
+    [form, slugAvailable],
+  );
+
+  const checklist = useMemo(
+    () => productFormChecks(form, slugAvailable),
+    [form, slugAvailable],
+  );
+
+  function applyAutoSkus(slug: string, variants: VariantRow[]): VariantRow[] {
+    return variants.map((v, i) =>
+      skuTouchedRef.current.has(i) ? v : { ...v, sku: defaultVariantSku(slug, i) },
+    );
+  }
+
+  function markFieldBlurred(fieldKey: string) {
+    setBlurredFields((prev) => new Set(prev).add(fieldKey));
+  }
+
+  function checklistTarget(key: ProductFormCheckKey): FocusTarget {
+    switch (key) {
+      case "name":
+        return { tab: "general", elementId: "product-name" };
+      case "slug":
+        return { tab: "general", elementId: "product-slug" };
+      case "category":
+        return { tab: "general", elementId: "product-category" };
+      case "variant":
+        return (
+          firstInvalidFocusTarget(form, slugAvailable) ?? {
+            tab: "variants",
+            elementId: "variant-0-price",
+          }
+        );
+    }
+  }
+
+  const initialImagesSig = imagesPropsSignature(initial.images ?? []);
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      images: initial.images,
+    }));
+  }, [initial.images, initialImagesSig]);
+
+  useEffect(() => {
+    const tab = readTabFromHash();
+    setActiveTab(tab);
+    if (!window.location.hash) {
+      const base = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(null, "", `${base}#general`);
+    }
+    const onHash = () => setActiveTab(readTabFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    const slug = form.slug.trim();
+    if (!slug) {
+      setSlugAvailable(null);
+      setSlugChecking(false);
+      return;
+    }
+    if (!isValidProductSlug(slug)) {
+      setSlugAvailable(null);
+      setSlugChecking(false);
+      return;
+    }
+    const ac = new AbortController();
+    setSlugChecking(true);
+    const timer = window.setTimeout(() => {
+      const qs = new URLSearchParams({ slug });
+      if (initial.id) qs.set("excludeId", initial.id);
+      void fetch(`/api/admin/products/check-slug?${qs}`, { signal: ac.signal })
+        .then((r) => r.json())
+        .then((j: { available?: boolean }) => setSlugAvailable(Boolean(j.available)))
+        .catch(() => undefined)
+        .finally(() => setSlugChecking(false));
+    }, 400);
+    return () => {
+      window.clearTimeout(timer);
+      ac.abort();
+    };
+  }, [form.slug, initial.id]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
+  const goToTab = useCallback((id: TabId) => {
+    setActiveTab(id);
+    const base = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", `${base}#${id}`);
+  }, []);
+
+  const jumpToField = useCallback(
+    (target: FocusTarget) => {
+      goToTab(target.tab);
+      window.setTimeout(() => {
+        const el = document.getElementById(target.elementId);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (el instanceof HTMLElement) {
+          el.focus();
+        }
+      }, 50);
+    },
+    [goToTab],
+  );
+
+  function formIsValid(): boolean {
+    const c = productFormChecks(form, slugAvailable);
+    const scheduledOk =
+      form.status !== ProductStatus.SCHEDULED || Boolean(form.scheduledAt?.trim());
+    return c.name && c.slug && c.category && c.variant && scheduledOk;
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setMessage(null);
+    setSaveAttempted(true);
+    if (!formIsValid()) {
+      const c = productFormChecks(form, slugAvailable);
+      const missing: string[] = [];
+      if (!c.name) missing.push(t("catalog.products.checklistName"));
+      if (!c.slug) missing.push(t("catalog.products.checklistSlug"));
+      if (!c.category) missing.push(t("catalog.products.checklistCategory"));
+      if (!c.variant) missing.push(t("catalog.products.saveMissingVariant"));
+      if (form.status === ProductStatus.SCHEDULED && !form.scheduledAt?.trim()) {
+        missing.push(t("catalog.products.scheduledAt"));
+      }
+      toast.show(
+        t("catalog.products.saveMissingToast", { items: missing.join("، ") }),
+        "error",
+      );
+      const target = firstInvalidFocusTarget(form, slugAvailable);
+      if (target) jumpToField(target);
+      return;
+    }
+    setLoading(true);
     const url = isEdit ? `/api/admin/products/${initial.id}` : "/api/admin/products";
     const method = isEdit ? "PUT" : "POST";
     try {
@@ -75,6 +290,10 @@ export function ProductForm({ categories, brands, initial }: Props) {
           primaryCategoryId: form.primaryCategoryId,
           brandId: form.brandId,
           status: form.status,
+          scheduledAt:
+            form.status === ProductStatus.SCHEDULED && form.scheduledAt
+              ? new Date(form.scheduledAt).toISOString()
+              : null,
           shortDescription: form.shortDescription,
           description: form.description,
           variants: form.variants.map((v) => ({
@@ -92,8 +311,11 @@ export function ProductForm({ categories, brands, initial }: Props) {
         return;
       }
       setMessage(t("catalog.products.saved"));
+      setSavedBaseline(serializeFormCore(form));
+      setSaveAttempted(false);
+      setBlurredFields(new Set());
       if (!isEdit && j.item?.id) {
-        router.push(`/admin/products/${j.item.id}`);
+        router.push(`/admin/products/${j.item.id}#images`);
       } else {
         router.refresh();
       }
@@ -105,236 +327,323 @@ export function ProductForm({ categories, brands, initial }: Props) {
   }
 
   async function onDelete() {
-    if (!initial.id) {
-      return;
-    }
-    if (!window.confirm(t("catalog.products.delete"))) {
-      return;
-    }
+    if (!initial.id) return;
+    if (!window.confirm(t("catalog.products.delete"))) return;
     const res = await fetch(`/api/admin/products/${initial.id}`, { method: "DELETE" });
-    if (res.ok) {
-      router.push("/admin/products");
-    }
+    if (res.ok) router.push("/admin/products");
   }
 
   async function onDuplicate() {
-    if (!initial.id) {
-      return;
-    }
+    if (!initial.id) return;
     const res = await fetch(`/api/admin/products/${initial.id}/duplicate`, { method: "POST" });
     const j = (await res.json()) as { item?: { id: string } };
-    if (res.ok && j.item?.id) {
-      router.push(`/admin/products/${j.item.id}`);
+    if (res.ok && j.item?.id) router.push(`/admin/products/${j.item.id}`);
+  }
+
+  function onNavLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (dirty && !window.confirm(t("catalog.products.leaveWithUnsaved"))) {
+      e.preventDefault();
     }
   }
 
-  async function onUpload(file: File) {
-    if (!initial.id) {
-      return;
-    }
-    setUploading(true);
-    const fd = new FormData();
-    fd.set("file", file);
-    fd.set("productId", initial.id);
-    try {
-      await fetch("/api/admin/uploads", { method: "POST", body: fd });
-      router.refresh();
-    } finally {
-      setUploading(false);
-    }
-  }
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "general", label: t("catalog.products.tabGeneral") },
+    { id: "variants", label: t("catalog.products.tabVariants") },
+    { id: "images", label: t("catalog.products.tabImages") },
+  ];
 
   return (
-    <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <Card className="flex flex-col gap-0 pb-28">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
         <h1 className="text-lg font-semibold text-gray-900">
           {isEdit ? t("catalog.products.edit") : t("catalog.products.new")}
         </h1>
-        <Link href="/admin/products" className="text-sm text-[var(--color-primary)]">
+        <Link
+          href="/admin/products"
+          className="link-soft text-sm"
+          onClick={onNavLinkClick}
+        >
           {t("admin.nav.products")}
         </Link>
       </div>
-      <form className="space-y-4" onSubmit={onSubmit}>
-        <div className="grid gap-3 md:grid-cols-2">
-          <label className="block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.name")}</span>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          </label>
-          <label className="block space-y-1" dir="ltr">
-            <span className="text-sm text-gray-700">{t("catalog.products.slug")}</span>
-            <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.category")}</span>
-            <select
-              className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-              value={form.primaryCategoryId}
-              onChange={(e) => setForm({ ...form, primaryCategoryId: e.target.value })}
-              required
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.brand")}</span>
-            <select
-              className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-              value={form.brandId ?? ""}
-              onChange={(e) => setForm({ ...form, brandId: e.target.value || null })}
-            >
-              <option value="">—</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.status")}</span>
-            <select
-              className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value as ProductStatus })}
-            >
-              {Object.values(ProductStatus).map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <label className="block space-y-1">
-          <span className="text-sm text-gray-700">{t("catalog.products.shortDescription")}</span>
-          <Input
-            value={form.shortDescription}
-            onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
-          />
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm text-gray-700">{t("catalog.products.description")}</span>
-          <textarea
-            className="min-h-24 w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-        </label>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="font-medium text-gray-900">{t("catalog.products.variants")}</h2>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() =>
-                setForm({
-                  ...form,
-                  variants: [
-                    ...form.variants,
-                    { sku: "", price: 0, salePrice: null, onHand: 0 },
-                  ],
-                })
-              }
-            >
-              {t("catalog.products.addVariant")}
-            </Button>
-          </div>
-          {form.variants.map((v, idx) => (
-            <div key={v.id ?? idx} className="grid gap-2 rounded border border-gray-100 p-3 md:grid-cols-4">
-              <Input
-                placeholder={t("catalog.products.sku")}
-                value={v.sku}
-                onChange={(e) => setVariant(idx, { sku: e.target.value })}
-                dir="ltr"
-                required
-              />
-              <Input
-                type="number"
-                placeholder={t("catalog.products.price")}
-                value={v.price}
-                onChange={(e) => setVariant(idx, { price: Number(e.target.value) })}
-                dir="ltr"
-                min={0}
-                required
-              />
-              <Input
-                type="number"
-                placeholder={t("catalog.products.salePrice")}
-                value={v.salePrice ?? ""}
-                onChange={(e) =>
-                  setVariant(idx, {
-                    salePrice: e.target.value === "" ? null : Number(e.target.value),
-                  })
-                }
-                dir="ltr"
-                min={0}
-              />
-              <Input
-                type="number"
-                placeholder={t("catalog.products.onHand")}
-                value={v.onHand}
-                onChange={(e) => setVariant(idx, { onHand: Number(e.target.value) })}
-                dir="ltr"
-                min={0}
-              />
-            </div>
-          ))}
+      <div
+        className="sticky top-0 z-20 -mx-4 border-b border-gray-200 bg-white/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/80"
+        role="tablist"
+        aria-label={t("catalog.products.edit")}
+      >
+        <div className="flex flex-wrap gap-1">
+          {tabs.map((tab) => {
+            const selected = activeTab === tab.id;
+            const hasErr = Boolean(liveTabErrors[tab.id]);
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`tab-trigger ${
+                  selected ? "tab-trigger-active border-b-2 border-[var(--color-primary)]" : "tab-trigger-inactive"
+                }`}
+                onClick={() => goToTab(tab.id)}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {tab.label}
+                  {hasErr ? (
+                    <span
+                      className="inline-block h-2 w-2 rounded-full bg-red-600"
+                      aria-label={t("catalog.products.tabHasError")}
+                    />
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
         </div>
+      </div>
 
-        {isEdit && (
-          <div className="space-y-2">
-            <h2 className="font-medium text-gray-900">{t("catalog.products.images")}</h2>
-            <div className="flex flex-wrap gap-2">
-              {(form.images ?? []).map((img) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={img.id}
-                  src={mediaUrlFromKey(img.keyMd)}
-                  alt={img.alt}
-                  className="h-20 w-20 rounded object-cover"
-                />
-              ))}
-            </div>
-            <label className="inline-block">
-              <span className="sr-only">{t("catalog.products.uploadImage")}</span>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploading}
+      <form id="product-form" className="space-y-4 pt-4" onSubmit={onSubmit} noValidate>
+        <div role="tabpanel" hidden={activeTab !== "general"} className={activeTab === "general" ? "" : "hidden"}>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="block space-y-1">
+              <RequiredLabel>{t("catalog.products.name")}</RequiredLabel>
+              <Input
+                id="product-name"
+                ref={nameRef}
+                value={form.name}
+                placeholder={t("catalog.products.namePlaceholder")}
                 onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) {
-                    void onUpload(f);
-                  }
+                  const name = e.target.value;
+                  setForm((f) => {
+                    const slug = slugTouched.current ? f.slug : slugFromProductName(name);
+                    return {
+                      ...f,
+                      name,
+                      slug,
+                      variants: applyAutoSkus(slug, f.variants),
+                    };
+                  });
                 }}
+                onBlur={() => markFieldBlurred("product-name")}
+                required
               />
+              <FieldHint>{t("catalog.products.nameHelper")}</FieldHint>
             </label>
+            <label className="block space-y-1" dir="ltr">
+              <RequiredLabel>{t("catalog.products.slug")}</RequiredLabel>
+              <Input
+                id="product-slug"
+                value={form.slug}
+                placeholder={t("catalog.products.slugPlaceholder")}
+                onChange={(e) => {
+                  slugTouched.current = true;
+                  const slug = e.target.value;
+                  setForm((f) => ({
+                    ...f,
+                    slug,
+                    variants: applyAutoSkus(slug, f.variants),
+                  }));
+                }}
+                onBlur={() => markFieldBlurred("product-slug")}
+                required
+                aria-invalid={form.slug.trim() !== "" && !isValidProductSlug(form.slug)}
+              />
+              <FieldHint>{t("catalog.products.slugHelper")}</FieldHint>
+              <p className="text-xs text-gray-600" dir="ltr">
+                {t("catalog.products.slugPreview", {
+                  url: productSlugPreviewPath(form.slug || "…"),
+                })}
+              </p>
+              {form.slug.trim() && !isValidProductSlug(form.slug) ? (
+                <p className="text-xs text-red-600" role="alert">
+                  {t("catalog.products.slugInvalid")}
+                </p>
+              ) : null}
+              {slugChecking ? <p className="text-xs text-gray-500">…</p> : null}
+              {!slugChecking && slugAvailable === false ? (
+                <p className="text-xs text-red-600" role="alert">
+                  {t("catalog.products.slugTaken")}
+                </p>
+              ) : null}
+            </label>
+            <label className="block space-y-1 md:col-span-2">
+              <RequiredLabel>{t("catalog.products.category")}</RequiredLabel>
+              <select
+                id="product-category"
+                className="interactive w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                value={form.primaryCategoryId}
+                onChange={(e) => setForm({ ...form, primaryCategoryId: e.target.value })}
+                onBlur={() => markFieldBlurred("product-category")}
+                required
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="text-sm text-gray-700">{t("catalog.products.brand")}</span>
+              <select
+                className="interactive w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                value={form.brandId ?? ""}
+                onChange={(e) => setForm({ ...form, brandId: e.target.value || null })}
+              >
+                <option value="">—</option>
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1 md:col-span-2">
+              <span className="text-sm text-gray-700">{t("catalog.products.status")}</span>
+              <select
+                className="interactive w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as ProductStatus })}
+              >
+                {PRODUCT_STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {productStatusLabel(s)}
+                  </option>
+                ))}
+              </select>
+              <ul className="mt-1 space-y-0.5 text-xs text-gray-500">
+                {PRODUCT_STATUS_OPTIONS.map((s) => (
+                  <li key={s}>
+                    <span className="font-medium text-gray-600">{productStatusLabel(s)}:</span>{" "}
+                    {productStatusHint(s)}
+                  </li>
+                ))}
+              </ul>
+            </label>
+            {form.status === ProductStatus.SCHEDULED ? (
+              <label className="block space-y-1 md:col-span-2" dir="ltr">
+                <RequiredLabel>{t("catalog.products.scheduledAt")}</RequiredLabel>
+                <Input
+                  id="product-scheduled-at"
+                  type="datetime-local"
+                  value={toDatetimeLocalValue(form.scheduledAt ?? null)}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      scheduledAt: e.target.value
+                        ? new Date(e.target.value).toISOString()
+                        : null,
+                    })
+                  }
+                  required
+                />
+              </label>
+            ) : null}
           </div>
-        )}
+          <label className="mt-3 block space-y-1">
+            <span className="text-sm text-gray-700">{t("catalog.products.shortDescription")}</span>
+            <Input
+              value={form.shortDescription}
+              onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+            />
+          </label>
+          <label className="mt-3 block space-y-1">
+            <span className="text-sm text-gray-700">{t("catalog.products.description")}</span>
+            <textarea
+              className="interactive min-h-24 w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </label>
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {message && <p className="text-sm text-green-700">{message}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={loading}>
-            {t("catalog.products.save")}
-          </Button>
-          {isEdit && (
-            <>
-              <Button type="button" variant="secondary" onClick={() => void onDuplicate()}>
-                {t("catalog.products.duplicate")}
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => void onDelete()}>
-                {t("catalog.products.delete")}
-              </Button>
-            </>
+        <div role="tabpanel" hidden={activeTab !== "variants"} className={activeTab === "variants" ? "" : "hidden"}>
+          <ProductVariantsEditor
+            variants={form.variants}
+            productSlug={form.slug}
+            blurredFields={blurredFields}
+            saveAttempted={saveAttempted}
+            onFieldBlur={markFieldBlurred}
+            onSkuManualEdit={(idx) => skuTouchedRef.current.add(idx)}
+            onChange={(variants) => setForm((f) => ({ ...f, variants }))}
+          />
+        </div>
+
+        <div role="tabpanel" hidden={activeTab !== "images"} className={activeTab === "images" ? "" : "hidden"}>
+          {isEdit && initial.id ? (
+            <ProductImagesEditor
+              key={imagesPropsSignature(initial.images ?? [])}
+              productId={initial.id}
+              initialImages={initial.images ?? []}
+            />
+          ) : (
+            <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-sm text-gray-600">
+              {t("catalog.products.imagesTabHintNew")}
+            </p>
           )}
         </div>
+
+        {error ? <p className="text-sm text-red-600" role="alert">{error}</p> : null}
+        {message ? <p className="text-sm text-green-700">{message}</p> : null}
       </form>
+
+      <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] backdrop-blur supports-[backdrop-filter]:bg-white/90">
+        <div className="mb-3 w-full rounded-xl border border-gray-100 bg-gray-50 px-3 py-2">
+          <p className="mb-1 text-xs font-semibold text-gray-700">{t("catalog.products.checklistTitle")}</p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {(
+              [
+                ["name", t("catalog.products.checklistName")],
+                ["slug", t("catalog.products.checklistSlug")],
+                ["category", t("catalog.products.checklistCategory")],
+                ["variant", t("catalog.products.checklistVariant")],
+              ] as const
+            ).map(([key, label]) => {
+              const ok = checklist[key];
+              return (
+                <li key={key} className="flex items-center gap-1.5">
+                  <span className={ok ? "text-emerald-700" : "text-red-600"} aria-hidden>
+                    {ok ? "✓" : "✗"}
+                  </span>
+                  {ok ? (
+                    <span className="text-gray-700">{label}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="link-soft text-start text-gray-800"
+                      onClick={() => jumpToField(checklistTarget(key))}
+                    >
+                      {label}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {dirty ? (
+            <span className="text-sm font-medium text-amber-800">{t("catalog.products.unsavedChanges")}</span>
+          ) : (
+            <span className="text-sm text-gray-500">{t("catalog.products.allSaved")}</span>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" form="product-form" disabled={loading}>
+              {t("catalog.products.save")}
+            </Button>
+            {isEdit ? (
+              <>
+                <Button type="button" variant="secondary" onClick={() => void onDuplicate()}>
+                  {t("catalog.products.duplicate")}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => void onDelete()}>
+                  {t("catalog.products.delete")}
+                </Button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </Card>
   );
 }

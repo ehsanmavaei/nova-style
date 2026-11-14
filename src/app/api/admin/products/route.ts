@@ -22,6 +22,7 @@ const schema = z.object({
   primaryCategoryId: z.string().uuid(),
   brandId: z.string().uuid().nullable().optional(),
   status: z.nativeEnum(ProductStatus),
+  scheduledAt: z.string().nullable().optional(),
   shortDescription: z.string().max(2000).optional(),
   description: z.string().max(20000).optional(),
   variants: z.array(variantSchema).min(1),

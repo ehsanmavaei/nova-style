@@ -1,0 +1,102 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Drawer } from "@/components/ui/drawer";
+import type { AdminNavLink } from "@/server/rbac/admin-nav";
+import { t } from "@/lib/i18n";
+import { AdminSidebar, adminSidebarWidth } from "./admin-sidebar";
+import { AdminTopbar } from "./admin-topbar";
+
+const TITLE_BY_HREF: Record<string, Parameters<typeof t>[0]> = {
+  "/admin/dashboard": "admin.dashboard.title",
+  "/admin/products": "catalog.products.title",
+  "/admin/categories": "catalog.categories.title",
+  "/admin/brands": "catalog.brands.title",
+  "/admin/attributes": "catalog.attributes.title",
+  "/admin/products/import": "admin.nav.importCsv",
+  "/admin/orders": "admin.orders.title",
+  "/admin/payments": "admin.payments.title",
+  "/admin/returns": "admin.returns.title",
+  "/admin/inventory": "inventory.title",
+  "/admin/inventory/log": "inventory.logTitle",
+  "/admin/reviews": "admin.content.reviews.title",
+  "/admin/questions": "admin.content.questions.title",
+  "/admin/banners": "admin.content.banners.title",
+  "/admin/menus": "admin.content.menus.title",
+  "/admin/homepage": "admin.content.homepage.title",
+  "/admin/reports": "admin.reports.title",
+  "/admin/activity": "admin.activity.title",
+  "/admin/staff": "admin.staff.title",
+  "/admin/settings/theme": "admin.nav.settingsTheme",
+  "/admin/webhooks": "admin.webhooks.title",
+};
+
+function resolvePageTitle(pathname: string): string {
+  const sorted = Object.keys(TITLE_BY_HREF).sort((a, b) => b.length - a.length);
+  for (const href of sorted) {
+    if (pathname === href || pathname.startsWith(`${href}/`)) {
+      return t(TITLE_BY_HREF[href]!);
+    }
+  }
+  return t("admin.shell.defaultTitle");
+}
+
+type Props = {
+  links: AdminNavLink[];
+  staffName: string | null;
+  staffPhone: string;
+  children: React.ReactNode;
+};
+
+export function AdminShell({ links, staffName, staffPhone, children }: Props) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const pageTitle = useMemo(() => resolvePageTitle(pathname), [pathname]);
+  const marginEnd = adminSidebarWidth(collapsed);
+
+  return (
+    <div className="min-h-dvh bg-neutral-100/80">
+      <div
+        className="fixed inset-y-0 right-0 z-40 hidden lg:block"
+        style={{ width: marginEnd }}
+      >
+        <AdminSidebar
+          links={links}
+          collapsed={collapsed}
+          onToggleCollapsed={() => setCollapsed((c) => !c)}
+        />
+      </div>
+
+      <Drawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        title={t("admin.shell.brand")}
+        side="start"
+        closeLabel={t("store.nav.closeMenu")}
+      >
+        <AdminSidebar
+          links={links}
+          collapsed={false}
+          onToggleCollapsed={() => {}}
+          mobile
+          onNavigate={() => setMobileOpen(false)}
+        />
+      </Drawer>
+
+      <div
+        className="flex min-h-dvh flex-col transition-[margin] duration-200 max-lg:!mr-0"
+        style={{ marginRight: marginEnd }}
+      >
+        <AdminTopbar
+          staffName={staffName}
+          staffPhone={staffPhone}
+          pageTitle={pageTitle}
+          onOpenMobileNav={() => setMobileOpen(true)}
+        />
+        <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}

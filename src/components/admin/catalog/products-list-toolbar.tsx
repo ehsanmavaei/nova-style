@@ -1,0 +1,67 @@
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { PRODUCT_STATUS_OPTIONS, productStatusLabel } from "@/lib/admin/status-labels";
+import { t } from "@/lib/i18n";
+
+type CategoryOption = { id: string; name: string };
+
+type Props = {
+  q: string;
+  categoryId: string;
+  status: string;
+  categories: CategoryOption[];
+};
+
+export function ProductsListToolbar({ q, categoryId, status, categories }: Props) {
+  return (
+    <form method="get" className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+      <div className="min-w-[12rem] flex-1">
+        <label className="mb-1 block text-xs font-medium text-gray-600" htmlFor="products-q">
+          {t("store.search.placeholder")}
+        </label>
+        <Input id="products-q" name="q" defaultValue={q} placeholder={t("catalog.products.searchPlaceholder")} />
+      </div>
+      <div className="min-w-[10rem] flex-1">
+        <label className="mb-1 block text-xs font-medium text-gray-600" htmlFor="products-category">
+          {t("catalog.products.category")}
+        </label>
+        <Select id="products-category" name="category" defaultValue={categoryId}>
+          <option value="">{t("catalog.products.allCategories")}</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className="min-w-[10rem] flex-1">
+        <label className="mb-1 block text-xs font-medium text-gray-600" htmlFor="products-status">
+          {t("catalog.products.status")}
+        </label>
+        <Select id="products-status" name="status" defaultValue={status}>
+          <option value="">{t("catalog.products.allStatuses")}</option>
+          {PRODUCT_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {productStatusLabel(s)}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit">{t("store.filters.apply")}</Button>
+        {q || categoryId || status ? (
+          <ButtonLink href="/admin/products" variant="secondary">
+            {t("catalog.products.clearFilters")}
+          </ButtonLink>
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-wrap justify-end gap-2 lg:ms-auto">
+        <ButtonLink href="/admin/products/import" variant="secondary">
+          {t("admin.nav.importCsv")}
+        </ButtonLink>
+        <ButtonLink href="/admin/products/new">{t("catalog.products.new")}</ButtonLink>
+      </div>
+    </form>
+  );
+}

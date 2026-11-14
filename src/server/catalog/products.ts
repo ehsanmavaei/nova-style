@@ -24,6 +24,7 @@ export type ProductWriteInput = {
   primaryCategoryId: string;
   brandId?: string | null;
   status: ProductStatus;
+  scheduledAt?: string | null;
   shortDescription?: string;
   description?: string;
   variants: VariantInput[];
@@ -48,6 +49,8 @@ export async function createProduct(input: ProductWriteInput) {
       primaryCategoryId: input.primaryCategoryId,
       brandId: input.brandId ?? null,
       status: input.status,
+      scheduledAt:
+        input.status === ProductStatus.SCHEDULED ? parseOptionalDate(input.scheduledAt) : null,
       publishedAt,
       shortDescription: input.shortDescription?.trim() || null,
       description: input.description?.trim() || null,
@@ -94,6 +97,8 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
         primaryCategoryId: input.primaryCategoryId,
         brandId: input.brandId ?? null,
         status: input.status,
+        scheduledAt:
+          input.status === ProductStatus.SCHEDULED ? parseOptionalDate(input.scheduledAt) : null,
         publishedAt,
         shortDescription: input.shortDescription?.trim() || null,
         description: input.description?.trim() || null,
@@ -232,12 +237,12 @@ export async function attachProductImage(
   productId: string,
   processed: { keyThumb: string; keyMd: string; keyLg: string; width: number; height: number },
   alt: string,
-): Promise<void> {
+) {
   const max = await prisma.productImage.aggregate({
     where: { productId },
     _max: { sortOrder: true },
   });
-  await prisma.productImage.create({
+  return prisma.productImage.create({
     data: {
       productId,
       alt,

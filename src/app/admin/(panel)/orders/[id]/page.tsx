@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { OrderDetailPanel } from "@/components/admin/order-detail-panel";
 import { formatToman } from "@/lib/money/format-price";
 import { prisma } from "@/server/db/prisma";
+import { paymentStatusLabel } from "@/lib/admin/status-labels";
 import { t } from "@/lib/i18n";
 
 type Props = { params: Promise<{ id: string }> };
@@ -84,7 +85,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
         <ul className="text-sm">
           {item.payments.map((p) => (
             <li key={p.id}>
-              {p.provider} — {p.status} — {formatToman(p.amount)}
+              {p.provider} — {paymentStatusLabel(p.status)} — {formatToman(p.amount)}
             </li>
           ))}
         </ul>

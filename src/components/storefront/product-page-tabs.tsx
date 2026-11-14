@@ -40,10 +40,10 @@ export function ProductPageTabs({ productSlug, description, specs = [] }: Props)
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+            className={`tab-trigger rounded-xl px-4 py-2 text-sm font-medium ${
               tab === item.id
-                ? "bg-[var(--surface-muted)] text-[var(--color-primary)]"
-                : "text-gray-600 hover:text-gray-900"
+                ? "tab-trigger-active bg-[var(--surface-muted)]"
+                : "tab-trigger-inactive"
             }`}
           >
             {item.label}

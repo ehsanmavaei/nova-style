@@ -33,6 +33,7 @@ export default async function EditProductPage({ params }: Props) {
         primaryCategoryId: product.primaryCategoryId,
         brandId: product.brandId,
         status: product.status,
+        scheduledAt: product.scheduledAt?.toISOString() ?? null,
         shortDescription: product.shortDescription ?? "",
         description: product.description ?? "",
         variants: product.variants.map((v) => ({
@@ -42,7 +43,14 @@ export default async function EditProductPage({ params }: Props) {
           salePrice: v.salePrice,
           onHand: v.onHand,
         })),
-        images: product.images.map((i) => ({ id: i.id, keyMd: i.keyMd, alt: i.alt })),
+        images: product.images.map((i) => ({
+          id: i.id,
+          keyThumb: i.keyThumb,
+          keyMd: i.keyMd,
+          keyLg: i.keyLg,
+          alt: i.alt,
+          sortOrder: i.sortOrder,
+        })),
       }}
     />
   );

@@ -1,67 +1,125 @@
 import Link from "next/link";
+import {
+  AlertCircle,
+  Banknote,
+  CalendarRange,
+  Clock,
+  PackageMinus,
+  TrendingUp,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
 import { prisma } from "@/server/db/prisma";
 import { OrderStatus } from "@prisma/client";
 import { t } from "@/lib/i18n";
-import { getDashboardSnapshot } from "@/server/reports/sales";
+import { getDashboardSnapshot, reportSalesByDay } from "@/server/reports/sales";
 import { formatToman } from "@/lib/money/format-price";
+import { formatCount } from "@/lib/money/format-count";
+import { OrderStatusBadge } from "@/components/admin/order-status-badge";
+import { DashboardSalesChart } from "@/components/admin/dashboard/dashboard-sales-chart";
+import { KpiStatCard } from "@/components/admin/dashboard/kpi-stat-card";
 
 export default async function AdminDashboardPage() {
-  const [needsManual, pendingPayment, snapshot] = await Promise.all([
+  const weekAgo = new Date(Date.now() - 7 * 86_400_000);
+
+  const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders] = await Promise.all([
     prisma.order.count({ where: { needsManualAction: true } }),
     prisma.order.count({ where: { status: OrderStatus.PENDING_PAYMENT } }),
     getDashboardSnapshot(),
+    reportSalesByDay(weekAgo, new Date()),
+    prisma.order.findMany({
+      where: { needsManualAction: true },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+      select: { id: true, number: true, phone: true, manualActionNote: true },
+    }),
   ]);
-  const manualOrders = await prisma.order.findMany({
-    where: { needsManualAction: true },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-    select: { id: true, number: true, phone: true, manualActionNote: true },
-  });
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900">{t("admin.dashboard.title")}</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <p className="text-sm text-gray-600">{t("admin.dashboard.needsManual")}</p>
-          <p className="text-2xl font-bold text-amber-700">{needsManual}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-gray-600">{t("admin.dashboard.pendingPayment")}</p>
-          <p className="text-2xl font-bold">{pendingPayment}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-gray-600">{t("admin.dashboard.salesToday")}</p>
-          <p className="text-2xl font-bold">{formatToman(snapshot.sales.today)}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-gray-600">{t("admin.dashboard.salesWeek")}</p>
-          <p className="text-2xl font-bold">{formatToman(snapshot.sales.week)}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-gray-600">{t("admin.dashboard.salesMonth")}</p>
-          <p className="text-2xl font-bold">{formatToman(snapshot.sales.month)}</p>
-        </Card>
-      </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+  return (
+    <div className="space-y-6">
+      <PageHeader title={t("admin.dashboard.title")} />
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <KpiStatCard
+          accent="amber"
+          label={t("admin.dashboard.needsManual")}
+          value={formatCount(needsManual)}
+          icon={<AlertCircle className="h-5 w-5" aria-hidden />}
+        />
+        <KpiStatCard
+          accent="amber"
+          label={t("admin.dashboard.pendingPayment")}
+          value={formatCount(pendingPayment)}
+          icon={<Clock className="h-5 w-5" aria-hidden />}
+        />
+        <KpiStatCard
+          label={t("admin.dashboard.salesToday")}
+          value={
+            <>
+              {formatToman(snapshot.sales.today)}{" "}
+              <span className="text-sm font-normal text-gray-500">{t("home.toman")}</span>
+            </>
+          }
+          icon={<Banknote className="h-5 w-5" aria-hidden />}
+          accent="primary"
+        />
+        <KpiStatCard
+          label={t("admin.dashboard.salesWeek")}
+          value={formatToman(snapshot.sales.week)}
+          icon={<TrendingUp className="h-5 w-5" aria-hidden />}
+        />
+        <KpiStatCard
+          label={t("admin.dashboard.salesMonth")}
+          value={formatToman(snapshot.sales.month)}
+          icon={<CalendarRange className="h-5 w-5" aria-hidden />}
+        />
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <DashboardSalesChart rows={salesByDay} />
+        </div>
         <Card>
-          <h2 className="mb-2 font-semibold">{t("admin.dashboard.ordersByStatus")}</h2>
-          <ul className="space-y-1 text-sm">
+          <h2 className="mb-3 text-base font-semibold text-gray-900">
+            {t("admin.dashboard.ordersByStatus")}
+          </h2>
+          <ul className="space-y-2 text-sm">
             {snapshot.ordersByStatus.map((row) => (
-              <li key={row.status} className="flex justify-between gap-2">
-                <span>{row.status}</span>
-                <span className="font-medium">{row.count}</span>
+              <li key={row.status} className="flex items-center justify-between gap-2">
+                <OrderStatusBadge status={row.status} />
+                <span className="font-medium text-gray-900">{formatCount(row.count)}</span>
               </li>
             ))}
           </ul>
         </Card>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-2 font-semibold">{t("admin.dashboard.lowStock")}</h2>
-          <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-gray-900">{t("admin.dashboard.lowStock")}</h2>
+            <ButtonLink href="/admin/inventory?stock=low" variant="ghost" className="min-h-9 text-sm">
+              {t("admin.dashboard.viewInventory")}
+            </ButtonLink>
+          </div>
+          <ul className="max-h-52 space-y-2 overflow-y-auto text-sm">
             {snapshot.lowStock.map((v) => (
-              <li key={v.variantId}>
-                {v.productName} ({v.sku}) — {v.available}
+              <li
+                key={v.variantId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50/60 px-2 py-1.5"
+              >
+                <span className="flex items-center gap-2">
+                  <PackageMinus className="h-4 w-4 text-amber-700" aria-hidden />
+                  <span>
+                    {v.productName}{" "}
+                    <span className="text-gray-500" dir="ltr">
+                      ({v.sku})
+                    </span>
+                  </span>
+                </span>
+                <span className="font-medium text-amber-900">{formatCount(v.available)}</span>
               </li>
             ))}
             {!snapshot.lowStock.length ? (
@@ -69,53 +127,82 @@ export default async function AdminDashboardPage() {
             ) : null}
           </ul>
         </Card>
-      </div>
 
-      <Card>
-        <h2 className="mb-2 font-semibold">{t("admin.dashboard.topProducts")}</h2>
-        <ul className="space-y-1 text-sm">
-          {snapshot.topProducts.map((p) => (
-            <li key={p.productId ?? p.productName} className="flex justify-between gap-2">
-              <span>{p.productName}</span>
-              <span>
-                {p.quantity} · {formatToman(p.revenue)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      <Card>
-        <h2 className="mb-2 font-semibold">{t("admin.dashboard.recentOrders")}</h2>
-        <ul className="space-y-2 text-sm">
-          {snapshot.recentOrders.map((o) => (
-            <li key={o.id} className="flex flex-wrap justify-between gap-2">
-              <Link className="text-[var(--color-primary)] underline" href={`/admin/orders/${o.id}`}>
-                {o.number}
-              </Link>
-              <span>
-                {o.status} · {formatToman(o.grandTotal)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      {manualOrders.length > 0 && (
         <Card>
-          <h2 className="mb-2 font-semibold">{t("admin.dashboard.manualListTitle")}</h2>
+          <h2 className="mb-3 text-base font-semibold text-gray-900">{t("admin.dashboard.topProducts")}</h2>
           <ul className="space-y-2 text-sm">
-            {manualOrders.map((o) => (
-              <li key={o.id}>
-                <Link className="text-[var(--color-primary)] underline" href={`/admin/orders/${o.id}`}>
-                  {o.number}
-                </Link>{" "}
-                — {o.phone} {o.manualActionNote ? `(${o.manualActionNote})` : null}
+            {snapshot.topProducts.map((p) => (
+              <li
+                key={p.productId ?? p.productName}
+                className="flex justify-between gap-2 border-b border-gray-50 pb-2 last:border-0"
+              >
+                <span className="truncate">{p.productName}</span>
+                <span className="shrink-0 text-gray-700">
+                  {formatCount(p.quantity)} · {formatToman(p.revenue)}
+                </span>
               </li>
             ))}
           </ul>
         </Card>
-      )}
+      </section>
+
+      <Card className="overflow-hidden p-0">
+        <div className="border-b border-gray-100 px-4 py-3">
+          <h2 className="text-base font-semibold text-gray-900">{t("admin.dashboard.recentOrders")}</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <Table className="rounded-none ring-0 shadow-none">
+            <THead>
+              <Tr>
+                <Th>{t("admin.orders.number")}</Th>
+                <Th>{t("auth.customer.phoneLabel")}</Th>
+                <Th>{t("admin.orders.status")}</Th>
+                <Th>{t("checkout.grandTotal")}</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              {snapshot.recentOrders.map((o) => (
+                <Tr key={o.id}>
+                  <Td>
+                    <Link
+                      href={`/admin/orders/${o.id}`}
+                      className="font-medium text-[var(--color-primary)] hover:underline"
+                    >
+                      {o.number}
+                    </Link>
+                  </Td>
+                  <Td>
+                    <span dir="ltr">{o.phone}</span>
+                  </Td>
+                  <Td>
+                    <OrderStatusBadge status={o.status} />
+                  </Td>
+                  <Td>{formatToman(o.grandTotal)}</Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
+        </div>
+      </Card>
+
+      {manualOrders.length > 0 ? (
+        <Card>
+          <h2 className="mb-3 text-base font-semibold text-gray-900">{t("admin.dashboard.manualListTitle")}</h2>
+          <ul className="space-y-2 text-sm">
+            {manualOrders.map((o) => (
+              <li key={o.id} className="flex flex-wrap gap-2 rounded-lg bg-amber-50/50 px-3 py-2">
+                <Link className="font-medium text-[var(--color-primary)] hover:underline" href={`/admin/orders/${o.id}`}>
+                  {o.number}
+                </Link>
+                <span dir="ltr">{o.phone}</span>
+                {o.manualActionNote ? (
+                  <span className="text-gray-600">({o.manualActionNote})</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
     </div>
   );
 }

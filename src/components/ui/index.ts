@@ -10,6 +10,7 @@ export { IconButton } from "./icon-button";
 export { Input } from "./input";
 export { JalaliDate } from "./jalali-date";
 export { Modal } from "./modal";
+export { PageHeader } from "./page-header";
 export { Pagination } from "./pagination";
 export { Price } from "./price";
 export { QuantityInput } from "./quantity-input";

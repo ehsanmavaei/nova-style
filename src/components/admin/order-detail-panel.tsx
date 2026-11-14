@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ORDER_STATUS_OPTIONS, orderStatusLabel } from "@/lib/admin/status-labels";
 import { t } from "@/lib/i18n";
 
 type Event = { id: string; toStatus: string; note: string | null; createdAt: string };
@@ -67,19 +68,9 @@ export function OrderDetailPanel({
             value={nextStatus}
             onChange={(e) => setNextStatus(e.target.value)}
           >
-            {[
-              "PENDING_PAYMENT",
-              "PAID",
-              "PROCESSING",
-              "SHIPPED",
-              "DELIVERED",
-              "CANCELLED",
-              "REFUNDED",
-              "RETURN_REQUESTED",
-              "RETURNED",
-            ].map((s) => (
+            {ORDER_STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {orderStatusLabel(s)}
               </option>
             ))}
           </select>
@@ -119,7 +110,7 @@ export function OrderDetailPanel({
         <ul className="mt-1 space-y-1 text-xs text-gray-600">
           {events.map((e) => (
             <li key={e.id}>
-              {e.toStatus} {e.note ? `— ${e.note}` : ""}
+              {orderStatusLabel(e.toStatus)} {e.note ? `— ${e.note}` : ""}
             </li>
           ))}
         </ul>

@@ -24,7 +24,10 @@ export function ListingPagination({ total, page, pageSize }: Props) {
   return (
     <nav className="flex flex-wrap items-center justify-center gap-2 text-sm" aria-label={t("store.listing.pages")}>
       {page > 1 && (
-        <Link className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 hover:border-[var(--color-primary)]" href={href(page - 1)}>
+        <Link
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm shadow-sm transition duration-150 hover:bg-gray-50 hover:border-[var(--color-primary)] active:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          href={href(page - 1)}
+        >
           {t("store.listing.prev")}
         </Link>
       )}
@@ -32,7 +35,10 @@ export function ListingPagination({ total, page, pageSize }: Props) {
         {t("store.listing.pageOf", { page: String(page), pages: String(pages) })}
       </span>
       {page < pages && (
-        <Link className="rounded border border-gray-200 px-3 py-1" href={href(page + 1)}>
+        <Link
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm shadow-sm transition duration-150 hover:bg-gray-50 hover:border-[var(--color-primary)] active:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          href={href(page + 1)}
+        >
           {t("store.listing.next")}
         </Link>
       )}

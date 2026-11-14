@@ -30,7 +30,7 @@ export function Modal({ open, onClose, title, children, closeLabel }: Props) {
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="w-full max-w-lg rounded-[var(--radius)] bg-white p-4 shadow-lg ring-1 ring-gray-200">
+      <div className="w-full max-w-lg rounded-xl bg-white p-4 shadow-lg ring-1 ring-gray-200">
         <div className="flex items-start justify-between gap-3">
           <h2 id="modal-title" className="text-lg font-semibold text-gray-900">
             {title}

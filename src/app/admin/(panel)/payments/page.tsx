@@ -1,4 +1,5 @@
 import { prisma } from "@/server/db/prisma";
+import { paymentStatusLabel } from "@/lib/admin/status-labels";
 import { formatToman } from "@/lib/money/format-price";
 import { t } from "@/lib/i18n";
 
@@ -15,7 +16,7 @@ export default async function AdminPaymentsPage() {
         {items.map((p) => (
           <li key={p.id} className="flex flex-wrap justify-between gap-2 px-3 py-2">
             <span>
-              {p.order.number} — {p.provider} — {p.status}
+              {p.order.number} — {p.provider} — {paymentStatusLabel(p.status)}
             </span>
             <span>{formatToman(p.amount)}</span>
           </li>

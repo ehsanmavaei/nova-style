@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/server/db/prisma";
+import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { formatToman } from "@/lib/money/format-price";
 import { t } from "@/lib/i18n";
 
@@ -49,7 +50,9 @@ export default async function AdminOrdersPage() {
                 <td className="px-3 py-2" dir="ltr">
                   {o.phone}
                 </td>
-                <td className="px-3 py-2">{o.status}</td>
+                <td className="px-3 py-2">
+                  <OrderStatusBadge status={o.status} />
+                </td>
                 <td className="px-3 py-2">{formatToman(o.grandTotal)}</td>
               </tr>
             ))}

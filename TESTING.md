@@ -30,7 +30,7 @@ npm run demo
 ## مسیر مالک (~۷ دقیقه)
 
 1. **ورود** — `/admin/login` با ادمین `.env`.
-2. **محصول جدید** — `/admin/products/new`؛ یک واریانت و قیمت؛ انتشار.
+2. **محصول جدید** — `/admin/products/new`؛ یک تنوع و قیمت؛ انتشار.
 3. **موجودی** — `/admin/inventory`؛ کم/زیاد کردن `on_hand`؛ مشاهده لاگ.
 4. **سفارش** — `/admin/orders`؛ سفارش‌های `DEMO-*`؛ تغییر وضعیت (مثلاً PAID → PROCESSING).
 5. **تم** — `/admin/settings/theme`؛ رنگ اصلی و گوشه‌ها.
