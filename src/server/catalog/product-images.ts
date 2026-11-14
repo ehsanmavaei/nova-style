@@ -44,6 +44,7 @@ async function deleteImageObjects(keys: ImageKeys): Promise<void> {
     deleteObject(keys.keyThumb).catch(() => undefined),
     deleteObject(keys.keyMd).catch(() => undefined),
     deleteObject(keys.keyLg).catch(() => undefined),
+    deleteObject(keys.keyLg.replace(/lg\.webp$/, "xl.webp")).catch(() => undefined),
   ]);
 }
 

@@ -76,7 +76,7 @@ export function CsvImportForm() {
           <span>{t("catalog.import.zip")}</span>
           <input type="file" accept=".zip,application/zip" onChange={(e) => setZip(e.target.files?.[0] ?? null)} />
         </label>
-        <Button type="submit" disabled={loading || !csv}>
+        <Button type="submit" loading={loading} disabled={!csv}>
           {t("catalog.import.submit")}
         </Button>
       </form>

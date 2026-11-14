@@ -21,6 +21,7 @@ export function AdminBannersForm() {
   const [imageKey, setImageKey] = useState("");
   const [link, setLink] = useState("");
   const [placement, setPlacement] = useState("HERO");
+  const [saving, setSaving] = useState(false);
 
   async function load() {
     const res = await fetch("/api/admin/banners");
@@ -34,6 +35,8 @@ export function AdminBannersForm() {
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
+    setSaving(true);
+    try {
     await fetch("/api/admin/banners", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -43,6 +46,9 @@ export function AdminBannersForm() {
     setImageKey("");
     setLink("");
     await load();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function remove(id: string) {
@@ -60,7 +66,7 @@ export function AdminBannersForm() {
           <option value="HERO">HERO</option>
           <option value="MID">MID</option>
         </select>
-        <Button type="submit" className="sm:col-span-2">
+        <Button type="submit" className="sm:col-span-2" loading={saving}>
           {t("admin.content.banners.add")}
         </Button>
       </form>

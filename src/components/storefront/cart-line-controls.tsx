@@ -23,7 +23,7 @@ export function CartLineControls({ itemId, quantity }: { itemId: string; quantit
   }
 
   return (
-    <div className="flex items-center gap-2" dir="ltr">
+    <div className={`flex items-center gap-2 ${busy ? "opacity-60" : ""}`} dir="ltr" aria-busy={busy || undefined}>
       <button type="button" disabled={busy || quantity <= 1} className="rounded border px-2" onClick={() => void patch(quantity - 1)}>
         −
       </button>

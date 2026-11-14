@@ -115,7 +115,8 @@ export function ProductBuyPanel({
       <Button
         type="button"
         className="w-full rounded-2xl md:w-auto"
-        disabled={!canBuy || busy}
+        loading={busy}
+        disabled={!canBuy}
         onClick={() => void addToCart()}
       >
         {t("store.product.addToCart")}
@@ -147,7 +148,7 @@ function ProductStickyInline({
           <p className="truncate text-xs text-gray-500">{productName}</p>
           <p className="text-base font-semibold">{formatToman(selected.unitPrice)}</p>
         </div>
-        <Button type="button" disabled={!canBuy || busy} onClick={onAdd}>
+        <Button type="button" loading={busy} disabled={!canBuy} onClick={onAdd}>
           {t("store.product.addToCart")}
         </Button>
       </div>

@@ -316,6 +316,9 @@ model Category {
   slug          String     @unique
   description   String?
   imageKey      String?
+  iconName      String?
+  showInHomeStripWhenEmpty Boolean @default(false)
+  showInHomeCards        Boolean @default(false)
   seoTitle      String?
   seoDescription String?
   sortOrder     Int        @default(0)
@@ -886,6 +889,7 @@ model MenuItem {
   href       String
   categoryId String?  @db.Uuid
   sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
 }
 
 model Page {

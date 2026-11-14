@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { JalaliDate } from "@/components/ui/jalali-date";
 import { t } from "@/lib/i18n";
+import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
+import { SkeletonTextLines } from "@/components/ui/skeletons";
 
 type ReviewRow = {
   id: string;
@@ -75,26 +77,28 @@ export function ProductReviewsBlock({ productSlug }: { productSlug: string }) {
   return (
     <section className="mt-10 space-y-4 border-t border-gray-200 pt-8">
       <h2 className="text-lg font-semibold">{t("reviews.title")}</h2>
-      {loading ? (
-        <p className="text-sm text-gray-500">{t("errors.loading")}</p>
-      ) : items.length === 0 ? (
-        <p className="text-sm text-gray-600">{t("reviews.empty")}</p>
-      ) : (
-        <ul className="space-y-3">
-          {items.map((r) => (
-            <li key={r.id} className="rounded border border-gray-100 p-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{r.authorLabel}</span>
-                <span aria-hidden>{"★".repeat(r.rating)}</span>
-                {r.verifiedPurchase && <Badge variant="success">{t("reviews.verifiedBadge")}</Badge>}
-              </div>
-              {r.title && <p className="mt-1 font-semibold">{r.title}</p>}
-              {r.body && <p className="mt-1 text-gray-700">{r.body}</p>}
-              <JalaliDate date={new Date(r.createdAt)} withTime className="mt-2 block text-xs text-gray-500" />
-            </li>
-          ))}
-        </ul>
-      )}
+      <StaleWhileLoading loading={loading}>
+        {loading && items.length === 0 ? (
+          <SkeletonTextLines lines={4} />
+        ) : items.length === 0 ? (
+          <p className="text-sm text-gray-600">{t("reviews.empty")}</p>
+        ) : (
+          <ul className="space-y-3">
+            {items.map((r) => (
+              <li key={r.id} className="rounded border border-gray-100 p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{r.authorLabel}</span>
+                  <span aria-hidden>{"★".repeat(r.rating)}</span>
+                  {r.verifiedPurchase && <Badge variant="success">{t("reviews.verifiedBadge")}</Badge>}
+                </div>
+                {r.title && <p className="mt-1 font-semibold">{r.title}</p>}
+                {r.body && <p className="mt-1 text-gray-700">{r.body}</p>}
+                <JalaliDate date={new Date(r.createdAt)} withTime className="mt-2 block text-xs text-gray-500" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </StaleWhileLoading>
       <form onSubmit={(e) => void submit(e)} className="space-y-2 rounded border border-gray-200 p-4 text-sm">
         <p className="font-medium">{t("reviews.writeTitle")}</p>
         <label className="flex items-center gap-2">
@@ -129,7 +133,7 @@ export function ProductReviewsBlock({ productSlug }: { productSlug: string }) {
             }}
           />
         </label>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" loading={busy}>
           {t("reviews.submit")}
         </Button>
         {message && <p className="text-green-700">{message}</p>}

@@ -628,7 +628,7 @@ export function ProductForm({ categories, brands, initial }: Props) {
             <span className="text-sm text-gray-500">{t("catalog.products.allSaved")}</span>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" form="product-form" disabled={loading}>
+            <Button type="submit" form="product-form" loading={loading}>
               {t("catalog.products.save")}
             </Button>
             {isEdit ? (

@@ -1,0 +1,84 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireStaff } from "@/server/auth/require-staff";
+import { prisma } from "@/server/db/prisma";
+import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
+import { isValidMenuHref, menuHrefErrorKey } from "@/lib/admin/menu-href";
+import { t } from "@/lib/i18n";
+
+const patchSchema = z.object({
+  label: z.string().min(1).max(120).optional(),
+  href: z.string().min(1).max(500).optional(),
+  parentId: z.string().uuid().optional().nullable(),
+  categoryId: z.string().uuid().optional().nullable(),
+  sortOrder: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+});
+
+type Ctx = { params: Promise<{ itemId: string }> };
+
+export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
+  const guard = await requireStaff("content.manage");
+  if (!guard.ok) return guard.response;
+  const { itemId } = await ctx.params;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+  }
+  const parsed = patchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+  }
+  const existing = await prisma.menuItem.findUnique({ where: { id: itemId } });
+  if (!existing) {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+
+  if (parsed.data.href !== undefined && !isValidMenuHref(parsed.data.href)) {
+    return NextResponse.json({ error: t(menuHrefErrorKey()) }, { status: 400 });
+  }
+
+  if (parsed.data.parentId) {
+    if (parsed.data.parentId === itemId) {
+      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    }
+    const parent = await prisma.menuItem.findFirst({
+      where: { id: parsed.data.parentId, menuId: existing.menuId },
+    });
+    if (!parent) {
+      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    }
+  }
+
+  const item = await prisma.menuItem.update({
+    where: { id: itemId },
+    data: {
+      ...(parsed.data.label !== undefined ? { label: parsed.data.label.trim() } : {}),
+      ...(parsed.data.href !== undefined ? { href: parsed.data.href.trim() } : {}),
+      ...(parsed.data.parentId !== undefined ? { parentId: parsed.data.parentId } : {}),
+      ...(parsed.data.categoryId !== undefined ? { categoryId: parsed.data.categoryId } : {}),
+      ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
+      ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
+    },
+  });
+  revalidateStoreShell();
+  return NextResponse.json({ item });
+}
+
+export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
+  const guard = await requireStaff("content.manage");
+  if (!guard.ok) return guard.response;
+  const { itemId } = await ctx.params;
+  const existing = await prisma.menuItem.findUnique({ where: { id: itemId } });
+  if (!existing) {
+    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+  }
+  await prisma.$transaction([
+    prisma.menuItem.deleteMany({ where: { parentId: itemId } }),
+    prisma.menuItem.delete({ where: { id: itemId } }),
+  ]);
+  revalidateStoreShell();
+  return NextResponse.json({ ok: true });
+}

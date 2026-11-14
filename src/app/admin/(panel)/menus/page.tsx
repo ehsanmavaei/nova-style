@@ -1,47 +1,91 @@
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
+import { PageHeader } from "@/components/ui/page-header";
+import { MenusAdminPanel, type MenuItemRow, type MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
+
+function mapItem(
+  item: {
+    id: string;
+    label: string;
+    href: string;
+    parentId: string | null;
+    sortOrder: number;
+    isActive: boolean;
+    children: Array<{
+      id: string;
+      label: string;
+      href: string;
+      parentId: string | null;
+      sortOrder: number;
+      isActive: boolean;
+    }>;
+  },
+): MenuItemRow {
+  return {
+    id: item.id,
+    label: item.label,
+    href: item.href,
+    parentId: item.parentId,
+    sortOrder: item.sortOrder,
+    isActive: item.isActive,
+    children: item.children.map((c) => ({ ...c, children: [] })),
+  };
+}
 
 export default async function AdminMenusPage() {
-  const menus = await prisma.menu.findMany({
-    orderBy: { name: "asc" },
-    include: {
-      items: {
-        where: { parentId: null },
-        orderBy: { sortOrder: "asc" },
-        include: { children: { orderBy: { sortOrder: "asc" } } },
+  const [menus, categories, pages] = await Promise.all([
+    prisma.menu.findMany({
+      orderBy: { location: "asc" },
+      include: {
+        items: {
+          where: { parentId: null },
+          orderBy: { sortOrder: "asc" },
+          include: { children: { orderBy: { sortOrder: "asc" } } },
+        },
       },
-    },
+    }),
+    prisma.category.findMany({
+      where: { deletedAt: null, isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { name: true, slug: true },
+    }),
+    prisma.page.findMany({
+      where: { isPublished: true },
+      orderBy: { title: "asc" },
+      select: { title: true, slug: true },
+    }),
+  ]);
+
+  const linkOptions: MenuLinkOption[] = [
+    ...categories.map((c) => ({
+      value: `/c/${c.slug}`,
+      label: `${c.name} (/c/${c.slug})`,
+      group: "category" as const,
+    })),
+    ...pages.map((p) => ({
+      value: `/page/${p.slug}`,
+      label: `${p.title} (/page/${p.slug})`,
+      group: "page" as const,
+    })),
+  ];
+
+  const sortedMenus = [...menus].sort((a, b) => {
+    const order = { HEADER: 0, FOOTER: 1 };
+    return order[a.location] - order[b.location];
   });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("admin.content.menus.title")}</h1>
-      <p className="text-sm text-gray-600">{t("admin.content.menus.hint")}</p>
-      <ul className="space-y-4 text-sm">
-        {menus.map((m) => (
-          <li key={m.id} className="rounded border border-gray-200 bg-white p-3">
-            <p className="font-semibold">
-              {m.name} ({m.location})
-            </p>
-            <ul className="mt-2 space-y-1 ps-3">
-              {m.items.map((item) => (
-                <li key={item.id}>
-                  {item.label} → {item.href}
-                  {item.children.length > 0 && (
-                    <ul className="ps-3 text-gray-600">
-                      {item.children.map((c) => (
-                        <li key={c.id}>
-                          {c.label} → {c.href}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-6">
+      <PageHeader title={t("admin.content.menus.title")} description={t("admin.content.menus.description")} />
+      <MenusAdminPanel
+        linkOptions={linkOptions}
+        initialMenus={sortedMenus.map((m) => ({
+          id: m.id,
+          name: m.name,
+          location: m.location as "HEADER" | "FOOTER",
+          items: m.items.map(mapItem),
+        }))}
+      />
     </div>
   );
 }

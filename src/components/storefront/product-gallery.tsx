@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { mediaUrlFromKey } from "@/lib/media";
 import { t } from "@/lib/i18n";
+import { StorefrontImage } from "@/components/storefront/storefront-image";
 
-type Slide = { keyLg: string; alt: string };
+type Slide = { keyThumb: string; keyLg: string; alt: string };
 
 export function ProductGallery({ slides, productName }: { slides: Slide[]; productName: string }) {
   const [index, setIndex] = useState(0);
@@ -44,12 +44,12 @@ export function ProductGallery({ slides, productName }: { slides: Slide[]; produ
         }}
       >
         <button type="button" className="relative h-full w-full" onClick={() => setZoomOpen(true)} aria-label={t("store.product.zoom")}>
-          <Image
+          <StorefrontImage
             src={mediaUrlFromKey(current.keyLg)}
             alt={current.alt || productName}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, 480px"
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 480px, 560px"
             priority
           />
         </button>
@@ -77,8 +77,8 @@ export function ProductGallery({ slides, productName }: { slides: Slide[]; produ
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--surface-muted)] ${i === index ? "border-[var(--color-primary)]" : "border-transparent"}`}
               aria-label={t("store.product.slide", { n: String(i + 1) })}
             >
-              <Image
-                src={mediaUrlFromKey(s.keyLg)}
+              <StorefrontImage
+                src={mediaUrlFromKey(s.keyThumb)}
                 alt=""
                 fill
                 sizes="64px"
@@ -95,8 +95,8 @@ export function ProductGallery({ slides, productName }: { slides: Slide[]; produ
           aria-modal="true"
           onClick={() => setZoomOpen(false)}
         >
-          <div className="relative h-[80vh] w-full max-w-3xl">
-            <Image
+          <div className="relative h-[80vh] w-full max-w-5xl">
+            <StorefrontImage
               src={mediaUrlFromKey(current.keyLg)}
               alt={current.alt || productName}
               fill

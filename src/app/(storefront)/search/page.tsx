@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/storefront/product-card";
 import { SearchBox } from "@/components/storefront/search-box";
+import { SearchCategoryFilter } from "@/components/storefront/search-category-filter";
+import { ListingPagination } from "@/components/storefront/listing-pagination";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
 import { t } from "@/lib/i18n";
+import { browsePublishedProducts, type BrowseSort } from "@/server/search/browse";
+import { loadStoreShellData } from "@/server/storefront/nav";
 import { searchProductsForStore } from "@/server/search/suggest";
 
 export const metadata: Metadata = {
@@ -11,20 +15,43 @@ export const metadata: Metadata = {
 };
 
 type Props = {
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; category?: string; sort?: string }>;
 };
+
+function parseBrowseSort(raw?: string): BrowseSort {
+  return raw === "sale" ? "sale" : "new";
+}
 
 export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
   const page = Number.parseInt(sp.page ?? "1", 10) || 1;
-  const { items, total } = q.length >= 2 ? await searchProductsForStore(q, page) : { items: [], total: 0 };
+  const categorySlug = sp.category?.trim() || undefined;
+  const sort = parseBrowseSort(sp.sort);
+
+  const isSearch = q.length >= 2;
+
+  let items: Awaited<ReturnType<typeof browsePublishedProducts>>["items"];
+  let total: number;
+  let navCategories: Awaited<ReturnType<typeof loadStoreShellData>>["navCategories"] = [];
+
+  if (isSearch) {
+    ({ items, total } = await searchProductsForStore(q, page));
+  } else {
+    const [browse, shell] = await Promise.all([
+      browsePublishedProducts({ page, categorySlug, sort }),
+      loadStoreShellData(),
+    ]);
+    ({ items, total } = browse);
+    navCategories = shell.navCategories;
+  }
 
   return (
     <main className={`${novaStorefrontMain} overflow-x-hidden space-y-6`}>
       <h1 className="text-xl font-bold text-gray-900 md:text-2xl">{t("store.search.title")}</h1>
       <SearchBox initialQ={q} />
-      {q.length >= 2 && total === 0 && (
+      {!isSearch ? <SearchCategoryFilter categories={navCategories} activeSlug={categorySlug} sort={sort} /> : null}
+      {isSearch && total === 0 ? (
         <div className="rounded-2xl border border-gray-100 bg-[var(--surface-muted)] p-6 text-sm text-gray-700">
           <p className="font-medium text-gray-900">{t("store.search.noResultsTitle")}</p>
           <p className="mt-2">{t("store.search.noResultsBody")}</p>
@@ -33,17 +60,24 @@ export default async function SearchPage({ searchParams }: Props) {
             <li>{t("store.search.noResultsTipCategory")}</li>
           </ul>
         </div>
-      )}
-      {q.length >= 2 && total > 0 && (
+      ) : null}
+      {!isSearch && total === 0 ? (
+        <div className="rounded-2xl border border-gray-100 bg-[var(--surface-muted)] p-6 text-sm text-gray-700">
+          <p className="font-medium text-gray-900">{t("store.search.emptyCatalogTitle")}</p>
+          <p className="mt-2">{t("store.search.emptyCatalogBody")}</p>
+        </div>
+      ) : null}
+      {total > 0 ? (
         <>
           <p className="text-sm text-gray-500">{t("store.listing.count", { count: String(total) })}</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {items.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard key={p.id} product={p} showDiscountBadge={!isSearch && sort === "sale"} />
             ))}
           </div>
+          <ListingPagination total={total} page={page} pageSize={24} />
         </>
-      )}
+      ) : null}
     </main>
   );
 }

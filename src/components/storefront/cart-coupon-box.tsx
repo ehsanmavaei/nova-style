@@ -50,7 +50,7 @@ export function CartCouponBox({ couponCode, discountTotal, couponError, onChange
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span dir="ltr">{couponCode}</span>
           <span className="text-green-700">−{formatToman(discountTotal)}</span>
-          <Button type="button" variant="secondary" className="min-h-9 px-3 py-1 text-xs" disabled={loading} onClick={() => void remove()}>
+          <Button type="button" variant="secondary" className="min-h-9 px-3 py-1 text-xs" loading={loading} onClick={() => void remove()}>
             {t("coupon.remove")}
           </Button>
         </div>
@@ -63,7 +63,7 @@ export function CartCouponBox({ couponCode, discountTotal, couponError, onChange
             onChange={(e) => setCode(e.target.value)}
             dir="ltr"
           />
-          <Button type="button" disabled={loading || code.trim().length < 2} onClick={() => void apply()}>
+          <Button type="button" loading={loading} disabled={code.trim().length < 2} onClick={() => void apply()}>
             {t("coupon.apply")}
           </Button>
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { StorefrontImage } from "@/components/storefront/storefront-image";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { mediaUrlFromKey } from "@/lib/media";
@@ -33,7 +33,7 @@ export default async function AccountWishlistPage() {
               <li key={row.id} className="flex gap-3 rounded border border-gray-200 p-3 text-sm">
                 {img && (
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded bg-gray-100">
-                    <Image src={mediaUrlFromKey(img.keyThumb)} alt={row.product.name} fill className="object-cover" sizes="80px" />
+                    <StorefrontImage src={mediaUrlFromKey(img.keyThumb)} alt={row.product.name} fill className="object-cover" sizes="80px" />
                   </div>
                 )}
                 <div>

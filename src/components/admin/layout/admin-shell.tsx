@@ -54,6 +54,8 @@ export function AdminShell({ links, staffName, staffPhone, children }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pageTitle = useMemo(() => resolvePageTitle(pathname), [pathname]);
+  const showInventorySearch =
+    pathname === "/admin/inventory" || pathname.startsWith("/admin/inventory/");
   const marginEnd = adminSidebarWidth(collapsed);
 
   return (
@@ -94,6 +96,7 @@ export function AdminShell({ links, staffName, staffPhone, children }: Props) {
           staffPhone={staffPhone}
           pageTitle={pageTitle}
           onOpenMobileNav={() => setMobileOpen(true)}
+          showInventorySearch={showInventorySearch}
         />
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
       </div>

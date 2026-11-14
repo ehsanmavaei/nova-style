@@ -106,7 +106,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <div className="grid gap-8 md:grid-cols-2">
         <ProductGallery
           productName={product.name}
-          slides={product.images.map((img) => ({ keyLg: img.keyLg, alt: img.alt || product.name }))}
+          slides={product.images.map((img) => ({
+            keyThumb: img.keyThumb,
+            keyLg: img.keyLg,
+            alt: img.alt || product.name,
+          }))}
         />
         <div className="space-y-4">
           <h1 className="text-2xl font-bold text-gray-900">{product.name}</h1>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SkeletonTextLines } from "@/components/ui/skeletons";
 import { t } from "@/lib/i18n";
 
 type Address = {
@@ -49,7 +50,14 @@ export function AccountAddressList() {
     await load();
   }
 
-  if (loading) return <p className="text-sm text-gray-500">{t("errors.loading")}</p>;
+  if (loading && items.length === 0) {
+    return (
+      <div role="status" aria-live="polite">
+        <span className="sr-only">{t("errors.loading")}</span>
+        <SkeletonTextLines lines={5} />
+      </div>
+    );
+  }
   if (items.length === 0) {
     return (
       <p className="text-sm text-gray-600">

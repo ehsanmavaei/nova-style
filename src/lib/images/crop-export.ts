@@ -58,7 +58,7 @@ export type ExportOptions = {
   flipHorizontal: boolean;
   outputWidth: number;
   outputHeight: number;
-  mime: "image/webp" | "image/jpeg";
+  mime: "image/webp" | "image/jpeg" | "image/png";
   quality: number;
 };
 

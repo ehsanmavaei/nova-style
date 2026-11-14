@@ -14,11 +14,18 @@ type Section = {
 export function AdminHomepageSections() {
   const [items, setItems] = useState<Section[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   async function load() {
-    const res = await fetch("/api/admin/homepage-sections");
-    const j = (await res.json()) as { items?: Section[] };
-    setItems(j.items ?? []);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/homepage-sections");
+      const j = (await res.json()) as { items?: Section[] };
+      setItems(j.items ?? []);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -41,6 +48,8 @@ export function AdminHomepageSections() {
   }
 
   async function save() {
+    setSaving(true);
+    try {
     const res = await fetch("/api/admin/homepage-sections", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -51,6 +60,9 @@ export function AdminHomepageSections() {
     if (res.ok) {
       setMessage(t("admin.content.homepage.saved"));
       await load();
+    }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -73,7 +85,7 @@ export function AdminHomepageSections() {
           </li>
         ))}
       </ul>
-      <Button type="button" onClick={() => void save()}>
+      <Button type="button" loading={saving} onClick={() => void save()}>
         {t("admin.content.homepage.save")}
       </Button>
       {message && <p className="text-green-700">{message}</p>}

@@ -5,6 +5,7 @@ export const MEDIA_KEY_PREFIXES = [
   "nova-stock/",
   "nova-seed/",
   "products/",
+  "categories/",
   "reviews/",
   "seed/",
 ] as const;

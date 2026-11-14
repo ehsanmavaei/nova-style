@@ -234,7 +234,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
               {t("checkout.addressBook.cancel")}
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" loading={loading}>
               {editingId ? t("catalog.products.save") : labels.add}
             </Button>
           </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 
 type ActivityItem = {
   id: string;
@@ -40,6 +41,7 @@ export function ActivityPanel() {
 
   return (
     <div className="space-y-4">
+      <StaleWhileLoading loading={loading}>
       <ul className="divide-y divide-gray-100 rounded border border-gray-200 bg-white text-sm">
         {items.map((item) => (
           <li key={item.id} className="space-y-1 px-3 py-3">
@@ -60,6 +62,7 @@ export function ActivityPanel() {
           <li className="px-3 py-6 text-center text-gray-500">{t("admin.activity.empty")}</li>
         ) : null}
       </ul>
+      </StaleWhileLoading>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
           {t("admin.activity.prev")}

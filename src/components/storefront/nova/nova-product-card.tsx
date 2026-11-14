@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { StorefrontImage } from "@/components/storefront/storefront-image";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { formatToman, toPersianDigits } from "@/lib/money/format-price";
 import { effectiveUnitPriceToman, isSalePriceActive } from "@/lib/catalog/sale-price";
@@ -35,11 +35,11 @@ export function NovaProductCard({ product, showDiscountBadge, className = "" }: 
           </span>
         ) : null}
         {image ? (
-          <Image
+          <StorefrontImage
             src={mediaUrlFromKey(image.keyMd)}
             alt={image.alt || product.name}
             fill
-            sizes="(max-width: 640px) 42vw, 220px"
+            sizes="(max-width: 640px) 45vw, (max-width: 1280px) 220px, 240px"
             className="object-cover transition group-hover:scale-[1.02]"
           />
         ) : (

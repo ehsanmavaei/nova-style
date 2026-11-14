@@ -14,7 +14,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:fix-menu": "tsx --env-file=.env scripts/fix-menu-links.ts",
     "build:seed": "esbuild prisma/seed.ts --bundle --platform=node --target=node22 --outfile=prisma/seed.prod.cjs --format=cjs --packages=external --tsconfig=tsconfig.json",
+    "build:fix-menu": "esbuild scripts/fix-menu-links.ts --bundle --platform=node --target=node22 --outfile=scripts/fix-menu-links.prod.cjs --format=cjs --packages=external --tsconfig=tsconfig.json",
     "build:worker": "esbuild src/jobs/worker.ts --bundle --platform=node --target=node22 --outfile=dist/worker.prod.cjs --format=cjs --packages=external --tsconfig=tsconfig.json",
     "db:push": "prisma db push",
     "test": "npm run services:up && vitest run",
@@ -30,6 +32,7 @@
     "s3:ensure-bucket": "tsx --env-file=.env scripts/ensure-s3-bucket.ts",
     "s3:migrate": "tsx --env-file=.env scripts/migrate-images-to-s3.ts",
     "s3:sync-dev": "tsx --env-file=.env scripts/sync-dev-from-s3.ts",
+    "images:reprocess": "tsx --env-file=.env scripts/reprocess-images.ts",
     "start:prod-stack": "concurrently -k -n web,worker -c blue,green \"next start -p 3000\" \"npm run worker\""
   },
   "overrides": {

@@ -1,7 +1,7 @@
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
 import { PageHeader } from "@/components/ui/page-header";
-import { CatalogEntityAdminPanel } from "@/components/admin/catalog/catalog-entity-admin-panel";
+import { CategoriesAdminPanel } from "@/components/admin/catalog/categories-admin-panel";
 
 export default async function AdminCategoriesPage() {
   const categories = await prisma.category.findMany({
@@ -13,15 +13,20 @@ export default async function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("catalog.categories.title")} />
-      <CatalogEntityAdminPanel
-        kind="category"
+      <CategoriesAdminPanel
         parentOptions={categories.map((c) => ({ id: c.id, name: c.name }))}
-        rows={categories.map((c) => ({
+        initialRows={categories.map((c) => ({
           id: c.id,
           name: c.name,
           slug: c.slug,
           parentId: c.parentId,
           parentName: c.parent?.name ?? null,
+          sortOrder: c.sortOrder,
+          imageKey: c.imageKey,
+          iconName: c.iconName,
+          showInHomeStripWhenEmpty: c.showInHomeStripWhenEmpty,
+          showInHomeCards: c.showInHomeCards,
+          isActive: c.isActive,
         }))}
       />
     </div>

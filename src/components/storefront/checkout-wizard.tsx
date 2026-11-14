@@ -65,6 +65,7 @@ export function CheckoutWizard() {
     postalCode: "",
   });
   const [addrSaveError, setAddrSaveError] = useState<string | null>(null);
+  const [addrSaving, setAddrSaving] = useState(false);
 
   const [cartCoupon, setCartCoupon] = useState<{
     couponCode: string | null;
@@ -186,20 +187,25 @@ export function CheckoutWizard() {
 
   async function saveAddress() {
     setAddrSaveError(null);
-    const payload = { ...form, postalCode: form.postalCode || undefined };
-    const isNew = editing === "new";
-    const res = await fetch(isNew ? "/api/account/addresses" : `/api/account/addresses/${editing}`, {
-      method: isNew ? "POST" : "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const j = (await res.json()) as { error?: string };
-    if (!res.ok) {
-      setAddrSaveError(j.error ?? t("errors.generic"));
-      return;
+    setAddrSaving(true);
+    try {
+      const payload = { ...form, postalCode: form.postalCode || undefined };
+      const isNew = editing === "new";
+      const res = await fetch(isNew ? "/api/account/addresses" : `/api/account/addresses/${editing}`, {
+        method: isNew ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const j = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setAddrSaveError(j.error ?? t("errors.generic"));
+        return;
+      }
+      setEditing(null);
+      await loadAddresses();
+    } finally {
+      setAddrSaving(false);
     }
-    setEditing(null);
-    await loadAddresses();
   }
 
   async function deleteAddress(id: string) {
@@ -221,6 +227,7 @@ export function CheckoutWizard() {
     if (!quote || !addressId || !shippingMethodId) return;
     setPlacing(true);
     setPlaceError(null);
+    try {
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: {
@@ -234,12 +241,12 @@ export function CheckoutWizard() {
       }),
     });
     const j = (await res.json()) as { error?: string; order?: { orderId: string; orderNumber: string; reused?: boolean } };
-    setPlacing(false);
     if (!res.ok) {
       setPlaceError(j.error ?? t("errors.generic"));
       if (res.status === 409) {
         void loadQuote(addressId, shippingMethodId);
       }
+      setPlacing(false);
       return;
     }
     const pay = await fetch("/api/payments/start", {
@@ -252,9 +259,13 @@ export function CheckoutWizard() {
       window.location.href = pj.paymentUrl;
       return;
     }
+    setPlacing(false);
     router.push(
       `/checkout/success?number=${encodeURIComponent(j.order?.orderNumber ?? "")}&orderId=${encodeURIComponent(j.order?.orderId ?? "")}`,
     );
+    } catch {
+      setPlacing(false);
+    }
   }
 
   const stepLabels = useMemo(
@@ -283,7 +294,13 @@ export function CheckoutWizard() {
       {step === "phone" && loggedIn === false && (
         <CustomerLoginForm onVerified={() => void loadMe()} />
       )}
-      {step === "phone" && loggedIn === null && <p className="text-sm text-gray-500">{t("errors.loading")}</p>}
+      {step === "phone" && loggedIn === null ? (
+        <div className="space-y-3" role="status" aria-live="polite">
+          <p className="sr-only">{t("errors.loading")}</p>
+          <div className="h-6 w-48 animate-pulse rounded-xl bg-[var(--surface-muted)]" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-[var(--surface-muted)]" />
+        </div>
+      ) : null}
 
       {step === "address" && loggedIn && (
         <div className="space-y-4">
@@ -393,7 +410,7 @@ export function CheckoutWizard() {
               />
               {addrSaveError && <p className="text-red-600">{addrSaveError}</p>}
               <div className="flex gap-2">
-                <Button type="button" onClick={() => void saveAddress()}>
+                <Button type="button" loading={addrSaving} onClick={() => void saveAddress()}>
                   {t("checkout.addressBook.save")}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setEditing(null)}>
@@ -483,7 +500,7 @@ export function CheckoutWizard() {
             <Button type="button" variant="secondary" onClick={() => setStep("shipping")}>
               {t("checkout.back")}
             </Button>
-            <Button type="button" className="flex-1" disabled={placing} onClick={() => void placeOrder()}>
+            <Button type="button" className="flex-1" loading={placing} onClick={() => void placeOrder()}>
               {t("checkout.placeOrder")}
             </Button>
           </div>

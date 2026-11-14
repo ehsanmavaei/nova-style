@@ -41,7 +41,7 @@ export function BackInStockForm({ variantId }: { variantId: string }) {
         dir="ltr"
         required
       />
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" loading={busy}>
         {t("reviews.backInStock.submit")}
       </Button>
       {message && <p className="text-green-700">{message}</p>}

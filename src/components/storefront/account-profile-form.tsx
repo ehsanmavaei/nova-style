@@ -48,7 +48,7 @@ export function AccountProfileForm({ phone, initialFirstName, initialLastName }:
       </div>
       <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={t("account.profile.firstName")} />
       <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder={t("account.profile.lastName")} />
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" loading={busy}>
         {t("account.profile.save")}
       </Button>
       {message && <p className="text-sm text-green-700">{message}</p>}

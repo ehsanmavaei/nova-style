@@ -73,7 +73,7 @@ export function StaffLoginForm() {
           />
         </label>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" loading={loading}>
           {t("auth.staff.submit")}
         </Button>
       </form>

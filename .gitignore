@@ -21,6 +21,7 @@
 /build/
 /dist/
 /prisma/seed.prod.cjs
+/scripts/fix-menu-links.prod.cjs
 
 # uploads / local media (repo root only — not src/server/storage)
 /storage/

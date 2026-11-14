@@ -1,27 +1,27 @@
-import { StoreFooter } from "@/components/storefront/store-footer";
-import { MobileBottomNav } from "@/components/storefront/mobile-bottom-nav";
-import { StoreHeaderStatic } from "@/components/storefront/store-header-static";
-import { loadStoreShellData } from "@/server/storefront/nav";
+import { Suspense } from "react";
+import {
+  MobileBottomNavSkeleton,
+  StoreFooterSkeleton,
+  StoreHeaderSkeleton,
+} from "@/components/storefront/store-chrome-skeleton";
+import { StorefrontFooter, StorefrontHeader, StorefrontMobileNav } from "@/components/storefront/storefront-chrome";
 
-/** Header/footer/menus load from Postgres — render at request time; ISR via unstable_cache inside loaders. */
+/** Header/footer stream in — chrome skeleton shows immediately (no blank top). */
 export const dynamic = "force-dynamic";
 
-export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const { settings, headerLinks, footerGroups, navCategories } = await loadStoreShellData();
-  const storeName = settings?.storeName ?? "فروشگاه";
-  const categoryHref = navCategories[0]?.href ?? "/search";
-
+export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--page-bg)] pb-20 md:pb-0">
-      <StoreHeaderStatic
-        storeName={storeName}
-        logoKey={settings?.logoKey}
-        headerLinks={headerLinks}
-        categories={navCategories}
-      />
+      <Suspense fallback={<StoreHeaderSkeleton />}>
+        <StorefrontHeader />
+      </Suspense>
       {children}
-      <StoreFooter settings={settings} groups={footerGroups} />
-      <MobileBottomNav categoryHref={categoryHref} />
+      <Suspense fallback={<StoreFooterSkeleton />}>
+        <StorefrontFooter />
+      </Suspense>
+      <Suspense fallback={<MobileBottomNavSkeleton />}>
+        <StorefrontMobileNav />
+      </Suspense>
     </div>
   );
 }

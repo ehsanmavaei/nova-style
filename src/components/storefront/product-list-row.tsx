@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { StorefrontImage } from "@/components/storefront/storefront-image";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { formatToman } from "@/lib/money/format-price";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
@@ -17,7 +17,7 @@ export function ProductListRow({ product }: Props) {
     <Link href={`/p/${product.slug}`} className="flex gap-3 rounded-[var(--radius)] border border-gray-100 bg-white p-3">
       <div className="relative h-24 w-24 shrink-0 bg-gray-50">
         {image ? (
-          <Image src={mediaUrlFromKey(image.keyThumb)} alt={product.name} fill className="object-cover" sizes="96px" />
+          <StorefrontImage src={mediaUrlFromKey(image.keyThumb)} alt={product.name} fill className="object-cover" sizes="96px" />
         ) : null}
       </div>
       <div className="min-w-0 flex-1">

@@ -33,7 +33,7 @@ export function CheckoutSuccessActions() {
 
   return (
     <div className="space-y-2">
-      <Button type="button" disabled={loading} onClick={() => void retryPay()}>
+      <Button type="button" loading={loading} onClick={() => void retryPay()}>
         {t("payment.retry")}
       </Button>
       {error && <p className="text-sm text-red-600">{error}</p>}

@@ -40,7 +40,8 @@ type Props = {
   onApply: (blob: Blob, fileName: string) => Promise<void>;
 };
 
-const MAX_LONG_EDGE_OPTIONS = [800, 1200, 2000] as const;
+const MAX_LONG_EDGE_OPTIONS = [1200, 1600, 2000, 2400] as const;
+const SOURCE_SMALL_PX = 1200;
 
 export function ProductImageCropModal({
   open,
@@ -58,11 +59,11 @@ export function ProductImageCropModal({
   const [aspectPreset, setAspectPreset] = useState<AspectPresetId>("1:1");
   const [mediaSize, setMediaSize] = useState<MediaSize | null>(null);
   const [croppedPixels, setCroppedPixels] = useState<Area | null>(null);
-  const [maxLongEdge, setMaxLongEdge] = useState<number>(1200);
+  const [maxLongEdge, setMaxLongEdge] = useState<number>(2400);
   const [outputWidth, setOutputWidth] = useState(1200);
   const [outputHeight, setOutputHeight] = useState(1200);
-  const [quality, setQuality] = useState(0.82);
-  const [mime, setMime] = useState<"image/webp" | "image/jpeg">("image/webp");
+  const [quality, setQuality] = useState(0.92);
+  const [mime, setMime] = useState<"image/webp" | "image/jpeg" | "image/png">("image/webp");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
   const [applying, setApplying] = useState(false);
@@ -81,8 +82,8 @@ export function ProductImageCropModal({
     setRotation(0);
     setFlipH(false);
     setAspectPreset("1:1");
-    setMaxLongEdge(1200);
-    setQuality(0.82);
+    setMaxLongEdge(2400);
+    setQuality(0.92);
     setMime("image/webp");
     setError(null);
   }, []);
@@ -161,8 +162,12 @@ export function ProductImageCropModal({
 
   const fileName =
     item.mode === "upload"
-      ? item.file.name.replace(/\.[^.]+$/, "") + (mime === "image/webp" ? ".webp" : ".jpg")
+      ? item.file.name.replace(/\.[^.]+$/, "") +
+        (mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg")
       : item.fileName;
+
+  const sourceTooSmall =
+    mediaSize != null && Math.max(mediaSize.naturalWidth, mediaSize.naturalHeight) < SOURCE_SMALL_PX;
 
   const originalSize =
     item.mode === "upload"
@@ -260,9 +265,15 @@ export function ProductImageCropModal({
                 onCropComplete={(_, pixels) => setCroppedPixels(pixels)}
                 onMediaLoaded={(size) => {
                   setMediaSize(size);
-                  if (size.naturalWidth > 2000 || size.naturalHeight > 2000) {
-                    setMaxLongEdge(2000);
+                  if (item.mode === "upload" && item.file.type === "image/png") {
+                    setMime("image/png");
+                  } else if (item.mode === "upload" && (item.file.type === "image/jpeg" || item.file.type === "image/jpg")) {
+                    setMime("image/jpeg");
+                  } else {
+                    setMime("image/webp");
                   }
+                  const long = Math.max(size.naturalWidth, size.naturalHeight);
+                  setMaxLongEdge(Math.min(2400, Math.max(long, 1200)));
                 }}
               />
             </div>
@@ -317,13 +328,18 @@ export function ProductImageCropModal({
 
           <aside className="space-y-4">
             {mediaSize ? (
-              <p className="text-sm text-gray-600">
-                {t("catalog.products.imageOriginalMeta", {
-                  w: formatCount(mediaSize.naturalWidth),
-                  h: formatCount(mediaSize.naturalHeight),
-                  size: originalSize != null ? formatBytesFa(originalSize) : "—",
-                })}
-              </p>
+              <div className="space-y-1 text-sm text-gray-600">
+                <p>
+                  {t("catalog.products.imageOriginalMeta", {
+                    w: formatCount(mediaSize.naturalWidth),
+                    h: formatCount(mediaSize.naturalHeight),
+                    size: originalSize != null ? formatBytesFa(originalSize) : "—",
+                  })}
+                </p>
+                {sourceTooSmall ? (
+                  <p className="rounded-lg bg-amber-50 px-2 py-1.5 text-amber-900">{t("catalog.products.imageSourceSmall")}</p>
+                ) : null}
+              </div>
             ) : null}
 
             <FieldGroup title={t("catalog.products.imagePreviewStore")}>
@@ -378,24 +394,33 @@ export function ProductImageCropModal({
                 <span>{t("catalog.products.outputFormat")}</span>
                 <Select
                   value={mime}
-                  onChange={(e) => setMime(e.target.value as "image/webp" | "image/jpeg")}
+                  onChange={(e) => setMime(e.target.value as "image/webp" | "image/jpeg" | "image/png")}
                 >
                   <option value="image/webp">WebP</option>
                   <option value="image/jpeg">JPEG</option>
+                  <option value="image/png">PNG</option>
                 </Select>
               </label>
-              <label className="block text-sm">
-                {t("catalog.products.outputQuality")} ({Math.round(quality * 100)}٪)
-                <input
-                  type="range"
-                  min={0.5}
-                  max={0.95}
-                  step={0.01}
-                  value={quality}
-                  className="mt-1 w-full"
-                  onChange={(e) => setQuality(Number(e.target.value))}
-                />
-              </label>
+              {mime !== "image/png" ? (
+                <label className="block text-sm">
+                  {t("catalog.products.outputQuality")} ({Math.round(quality * 100)}٪)
+                  <input
+                    type="range"
+                    min={0.85}
+                    max={0.98}
+                    step={0.01}
+                    value={quality}
+                    className="mt-1 w-full"
+                    onChange={(e) => setQuality(Number(e.target.value))}
+                  />
+                </label>
+              ) : null}
+              <p className="text-sm font-medium text-gray-800">
+                {t("catalog.products.outputDimensions", {
+                  w: formatCount(outputWidth),
+                  h: formatCount(outputHeight),
+                })}
+              </p>
               {estimatedBytes != null ? (
                 <p
                   className={`text-sm ${
@@ -425,15 +450,8 @@ export function ProductImageCropModal({
             <Button type="button" variant="secondary" onClick={onSkip} disabled={applying}>
               {t("catalog.products.imageSkipEdit")}
             </Button>
-            <Button type="button" className="gap-2" onClick={() => void handleApply()} disabled={applying}>
-              {applying ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  <span>{t("catalog.products.imageApplying")}</span>
-                </>
-              ) : (
-                t("catalog.products.imageApplyUpload")
-              )}
+            <Button type="button" loading={applying} onClick={() => void handleApply()}>
+              {t("catalog.products.imageApplyUpload")}
             </Button>
           </div>
         </footer>

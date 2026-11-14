@@ -10,7 +10,8 @@ import {
   NovaSectionViewAllMobile,
   NovaTitleIcon,
 } from "@/components/storefront/nova/section-heading";
-import type { StoreNavCategory } from "@/lib/storefront/nav-types";
+import type { HomeCategoryCardItem } from "@/server/storefront/home-category-cards";
+
 type Section = { type: HomepageSectionType; sortOrder: number };
 
 type ProductRow = Awaited<ReturnType<typeof import("@/server/storefront/nav").loadNewArrivals>>[number];
@@ -18,34 +19,20 @@ type ProductRow = Awaited<ReturnType<typeof import("@/server/storefront/nav").lo
 type Props = {
   sections: Section[];
   heroBanners: Awaited<ReturnType<typeof import("@/server/storefront/load-banners").loadActiveBanners>>;
-  navCategories: StoreNavCategory[];
+  homeCategoryCards: HomeCategoryCardItem[];
   newest: ProductRow[];
   discounted: ProductRow[];
   instagramHandle?: string | null;
-  categoryImageBySlug?: Record<string, string | null | undefined>;
 };
-
-const GENDER_SLUGS = ["lebas-zanane", "lebas-mardane", "lebas-bachegane"];
 
 export function HomepageSections({
   sections,
   heroBanners,
-  navCategories,
+  homeCategoryCards,
   newest,
   discounted,
   instagramHandle,
-  categoryImageBySlug = {},
 }: Props) {
-  const genderCards = GENDER_SLUGS.map((slug) => {
-    const cat = navCategories.find((c) => c.slug === slug);
-    return {
-      name: cat?.name ?? slug,
-      slug,
-      href: cat?.href ?? `/c/${slug}`,
-      imageKey: categoryImageBySlug[slug],
-    };
-  });
-
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-10 px-4 py-6 md:gap-14 md:px-8 md:py-10">
       {sections.map((section) => {
@@ -56,7 +43,7 @@ export function HomepageSections({
             return (
               <div key={section.type} className="space-y-8 md:space-y-10">
                 <NovaCategoryIconStrip />
-                <NovaGenderCategoryCards cards={genderCards} />
+                <NovaGenderCategoryCards cards={homeCategoryCards} />
               </div>
             );
           case HomepageSectionType.TRUST:

@@ -1,0 +1,1 @@
+export const MAX_HOME_CATEGORY_CARDS = 4;

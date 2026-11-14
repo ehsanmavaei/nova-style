@@ -60,7 +60,7 @@ export function SimpleEntityForm({ title, nameLabel, slugLabel, addLabel, apiPat
         <Input value={slug} onChange={(e) => setSlug(e.target.value)} />
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <Button type="submit" disabled={loading}>
+      <Button type="submit" loading={loading}>
         {addLabel}
       </Button>
     </form>

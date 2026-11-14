@@ -79,7 +79,7 @@ export function ThemeSettingsForm({ initialPrimary, initialAccent, initialRadius
         </label>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" loading={loading}>
           {t("admin.theme.save")}
         </Button>
       </form>

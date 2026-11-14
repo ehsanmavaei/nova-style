@@ -155,6 +155,15 @@ export async function headObject(key: string): Promise<StoredObjectHead> {
   }
 }
 
+export async function getObjectBuffer(key: string): Promise<Buffer> {
+  const object = await getObject(key);
+  const chunks: Buffer[] = [];
+  for await (const chunk of object.body) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
 export async function getObject(key: string): Promise<StoredObjectBody> {
   const client = getS3Client();
   try {

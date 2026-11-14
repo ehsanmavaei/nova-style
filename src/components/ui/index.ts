@@ -17,6 +17,8 @@ export { QuantityInput } from "./quantity-input";
 export { Radio } from "./radio";
 export { Select } from "./select";
 export { Skeleton } from "./skeleton";
+export { StaleWhileLoading } from "./stale-while-loading";
+export { RouteProgressRoot } from "./route-progress-root";
 export { Switch } from "./switch";
 export { Table, TBody, Td, Th, THead, Tr } from "./table";
 export { Tabs } from "./tabs";

@@ -267,8 +267,22 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
     const keys = await storeGenderCutoutImage(GENDER_CUTOUTS[g.slug]!);
     const row = await prisma.category.upsert({
       where: { slug: g.slug },
-      create: { name: g.name, slug: g.slug, sortOrder: g.sort, isActive: true, imageKey: keys.keyMd },
-      update: { name: g.name, imageKey: keys.keyMd, deletedAt: null, isActive: true, parentId: null },
+      create: {
+        name: g.name,
+        slug: g.slug,
+        sortOrder: g.sort,
+        isActive: true,
+        showInHomeCards: true,
+        imageKey: keys.keyMd,
+      },
+      update: {
+        name: g.name,
+        imageKey: keys.keyMd,
+        deletedAt: null,
+        isActive: true,
+        showInHomeCards: true,
+        parentId: null,
+      },
     });
     categories[g.slug] = row.id;
   }
@@ -662,6 +676,49 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
     },
     update: { isPublished: true, body: "مرجوعی فقط برای پوشاک سالم و بدون استفاده تا ۷ روز امکان‌پذیر است." },
   });
+  await prisma.page.upsert({
+    where: { slug: "contact" },
+    create: {
+      slug: "contact",
+      title: "تماس با ما",
+      body: "برای پشتیبانی سفارش و ارسال با تیم نوا استایل از طریق فرم تماس یا تلفن فروشگاه در اصفهان در تماس باشید.",
+      isPublished: true,
+      seoTitle: "تماس با نوا استایل",
+    },
+    update: {
+      title: "تماس با ما",
+      body: "برای پشتیبانی سفارش و ارسال با تیم نوا استایل از طریق فرم تماس یا تلفن فروشگاه در اصفهان در تماس باشید.",
+      isPublished: true,
+    },
+  });
+  await prisma.page.upsert({
+    where: { slug: "shopping-guide" },
+    create: {
+      slug: "shopping-guide",
+      title: "راهنمای خرید",
+      body: "برای انتخاب سایز، ثبت سفارش و پیگیری ارسال پوشاک، مراحل راهنمای خرید نوا استایل را دنبال کنید.",
+      isPublished: true,
+    },
+    update: {
+      title: "راهنمای خرید",
+      body: "برای انتخاب سایز، ثبت سفارش و پیگیری ارسال پوشاک، مراحل راهنمای خرید نوا استایل را دنبال کنید.",
+      isPublished: true,
+    },
+  });
+  await prisma.page.upsert({
+    where: { slug: "product-report" },
+    create: {
+      slug: "product-report",
+      title: "گزارش ایراد در محصول",
+      body: "در صورت مشاهده ایراد در دوخت، رنگ یا سایز پوشاک، شماره سفارش و توضیح کوتاه را برای پشتیبانی ارسال کنید.",
+      isPublished: true,
+    },
+    update: {
+      title: "گزارش ایراد در محصول",
+      body: "در صورت مشاهده ایراد در دوخت، رنگ یا سایز پوشاک، شماره سفارش و توضیح کوتاه را برای پشتیبانی ارسال کنید.",
+      isPublished: true,
+    },
+  });
 
   const zanane = categories["lebas-zanane"]!;
   const existingNovaDiscount = await prisma.discount.findFirst({ where: { code: "NOVA10" } });
@@ -697,8 +754,8 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   await prisma.menuItem.createMany({
     data: [
       { menuId: headerMenu.id, label: "کالکشن‌ها", href: "/search", sortOrder: 0 },
-      { menuId: headerMenu.id, label: "راهنمای خرید", href: "/faq", sortOrder: 1 },
-      { menuId: headerMenu.id, label: "تماس با ما", href: "/page/about", sortOrder: 2 },
+      { menuId: headerMenu.id, label: "راهنمای خرید", href: "/page/shopping-guide", sortOrder: 1 },
+      { menuId: headerMenu.id, label: "تماس با ما", href: "/page/contact", sortOrder: 2 },
     ],
   });
 
@@ -710,9 +767,9 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   });
   await prisma.menuItem.createMany({
     data: [
-      { menuId: footerMenu.id, parentId: services.id, label: "راهنمای خرید", href: "/faq", sortOrder: 0 },
+      { menuId: footerMenu.id, parentId: services.id, label: "راهنمای خرید", href: "/page/shopping-guide", sortOrder: 0 },
       { menuId: footerMenu.id, parentId: services.id, label: "سوالات متداول", href: "/faq", sortOrder: 1 },
-      { menuId: footerMenu.id, parentId: services.id, label: "گزارش ایراد در محصول", href: "/page/about", sortOrder: 2 },
+      { menuId: footerMenu.id, parentId: services.id, label: "گزارش ایراد در محصول", href: "/page/product-report", sortOrder: 2 },
       { menuId: footerMenu.id, parentId: services.id, label: "شرایط بازگرداندن محصول", href: "/page/terms", sortOrder: 3 },
     ],
   });
@@ -722,9 +779,9 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   await prisma.menuItem.createMany({
     data: [
       { menuId: footerMenu.id, parentId: popular.id, label: "لباس نوزاد", href: "/c/lebas-bachegane", sortOrder: 0 },
-      { menuId: footerMenu.id, parentId: popular.id, label: "شلوار زنانه", href: "/c/lebas-zanane", sortOrder: 1 },
+      { menuId: footerMenu.id, parentId: popular.id, label: "شلوار زنانه", href: "/c/pants", sortOrder: 1 },
       { menuId: footerMenu.id, parentId: popular.id, label: "پیراهن مردانه", href: "/c/lebas-mardane", sortOrder: 2 },
-      { menuId: footerMenu.id, parentId: popular.id, label: "مانتو و شومیز", href: "/c/lebas-zanane", sortOrder: 3 },
+      { menuId: footerMenu.id, parentId: popular.id, label: "مانتو و شومیز", href: "/c/jacket", sortOrder: 3 },
     ],
   });
 

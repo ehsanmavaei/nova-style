@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { RouteProgressRoot } from "@/components/ui/route-progress-root";
 import { getStoreTheme } from "@/server/settings/store-settings";
 import fa from "../../messages/fa.json";
 
@@ -54,7 +55,10 @@ export default async function RootLayout({
         } as React.CSSProperties
       }
     >
-      <body className={`${vazirmatn.className} min-h-dvh antialiased`}>{children}</body>
+      <body className={`${vazirmatn.className} min-h-dvh antialiased`}>
+        <RouteProgressRoot />
+        {children}
+      </body>
     </html>
   );
 }

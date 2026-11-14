@@ -39,31 +39,22 @@ async function loadStoreShellDataUncached() {
         deletedAt: null,
         isActive: true,
         parentId: null,
-        slug: {
-          in: [
-            "lebas-zanane",
-            "lebas-mardane",
-            "lebas-bachegane",
-            "tshirt",
-            "shirt",
-            "pants",
-            "jacket",
-            "skirt",
-            "accessory",
-          ],
-        },
       },
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { name: true, slug: true },
     }),
   ]);
 
   const headerLinks =
-    menu?.items.map((item) => ({
-      label: item.label,
-      href: item.href,
-      children: item.children.map((c) => ({ label: c.label, href: c.href })),
-    })) ?? [];
+    menu?.items
+      .filter((item) => item.isActive)
+      .map((item) => ({
+        label: item.label,
+        href: item.href,
+        children: item.children
+          .filter((c) => c.isActive)
+          .map((c) => ({ label: c.label, href: c.href })),
+      })) ?? [];
 
   const navCategories: StoreNavCategory[] = categories.map((c) => ({
     name: c.name,
@@ -72,26 +63,33 @@ async function loadStoreShellDataUncached() {
   }));
 
   const footerLinks =
-    footerMenu?.items.flatMap((item) =>
-      item.children?.length
-        ? item.children.map((c) => ({ label: c.label, href: c.href }))
-        : [{ label: item.label, href: item.href }],
-    ) ?? [];
+    footerMenu?.items
+      .filter((item) => item.isActive)
+      .flatMap((item) =>
+        item.children?.length
+          ? item.children
+              .filter((c) => c.isActive)
+              .map((c) => ({ label: c.label, href: c.href }))
+          : [{ label: item.label, href: item.href }],
+      ) ?? [];
 
   const footerGroups: StoreFooterGroup[] =
     footerMenu?.items
-      .filter((item) => item.children.length > 0)
+      .filter((item) => item.isActive && item.children.length > 0)
       .map((item) => ({
         title: item.label,
-        links: item.children.map((c) => ({ label: c.label, href: c.href })),
-      })) ?? [];
+        links: item.children
+          .filter((c) => c.isActive)
+          .map((c) => ({ label: c.label, href: c.href })),
+      }))
+      .filter((g) => g.links.length > 0) ?? [];
 
   return { settings, headerLinks, footerLinks, footerGroups, navCategories };
 }
 
 export function loadStoreShellData() {
   if (!storefrontCacheEnabled()) return loadStoreShellDataUncached();
-  return unstable_cache(loadStoreShellDataUncached, ["store-shell-v1"], {
+  return unstable_cache(loadStoreShellDataUncached, ["store-shell-v2"], {
     revalidate: STOREFRONT_CACHE_SEC,
     tags: ["store-shell"],
   })();

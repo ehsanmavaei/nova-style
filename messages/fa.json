@@ -50,7 +50,11 @@
       "noResultsTitle": "نتیجه‌ای پیدا نشد",
       "noResultsBody": "عبارت جستجو را تغییر دهید یا از دسته‌بندی‌ها انتخاب کنید.",
       "noResultsTipSpell": "املای فارسی/عربی (ی/ي، ک/ك) و اعداد را یکسان کنید.",
-      "noResultsTipCategory": "از منوی دسته‌ها یا صفحه اصلی وارد شوید."
+      "noResultsTipCategory": "از منوی دسته‌ها یا صفحه اصلی وارد شوید.",
+      "filterCategory": "دسته‌بندی",
+      "allCategories": "همه دسته‌ها",
+      "emptyCatalogTitle": "محصولی برای نمایش نیست",
+      "emptyCatalogBody": "فیلتر دسته را عوض کنید یا بعداً دوباره سر بزنید."
     },
     "listing": {
       "count": "{count} محصول",
@@ -310,7 +314,43 @@
       },
       "menus": {
         "title": "منوها",
-        "hint": "برای ویرایش آیتم‌ها از API مدیریت منو استفاده کنید."
+        "description": "لینک‌های سربرگ و پاورقی فروشگاه را مدیریت کنید.",
+        "header": "سربرگ",
+        "footer": "پاورقی",
+        "sectionHint": "با کشیدن یا دکمه‌های بالا/پایین ترتیب را تغییر دهید.",
+        "addLink": "افزودن لینک",
+        "addGroup": "افزودن سرتیتر گروه",
+        "addChild": "زیرلینک",
+        "edit": "ویرایش",
+        "empty": "هنوز آیتمی ثبت نشده است.",
+        "fieldTitle": "عنوان",
+        "fieldUrl": "نشانی",
+        "fieldActive": "نمایش در فروشگاه",
+        "urlCustom": "نشانی دلخواه…",
+        "urlGroup": "سرتیتر بدون لینک (#)",
+        "groupHint": "این آیتم فقط عنوان گروه است و لینک مستقیم ندارد.",
+        "visible": "فعال",
+        "hidden": "مخفی",
+        "hide": "مخفی کردن",
+        "show": "نمایش دادن",
+        "moveUp": "بالا",
+        "moveDown": "پایین",
+        "saved": "منو ذخیره شد.",
+        "deleted": "آیتم حذف شد.",
+        "orderSaved": "ترتیب ذخیره شد.",
+        "confirmDelete": "«{name}» حذف شود؟",
+        "confirmDeleteGroup": "«{name}» و {count} زیرلینک حذف شوند؟",
+        "errors": {
+          "titleRequired": "عنوان الزامی است.",
+          "invalidHref": "نشانی معتبر نیست. با / یا # شروع شود یا http(s) باشد."
+        },
+        "links": {
+          "search": "جستجوی محصولات (/search)",
+          "faq": "سوالات متداول (/faq)",
+          "fixedGroup": "مسیرهای ثابت",
+          "categoriesGroup": "دسته‌ها",
+          "pagesGroup": "صفحات"
+        }
       },
       "homepage": {
         "title": "بخش‌های صفحه اصلی",
@@ -531,7 +571,8 @@
     "errors": {
       "notFound": "مورد یافت نشد.",
       "duplicateSlug": "نامک تکراری است.",
-      "invalidParent": "دسته والد نامعتبر است."
+      "invalidParent": "دسته والد نامعتبر است.",
+      "homeCardsLimit": "حداکثر ۴ دسته می‌تواند در کارت‌های صفحه اصلی نمایش داده شود."
     },
     "upload": {
       "tooLarge": "حجم تصویر بیش از حد مجاز است.",
@@ -670,6 +711,8 @@
       "rotateRight": "۹۰° راست",
       "flipH": "قرینه افقی",
       "imageOriginalMeta": "اصلی: {w}×{h} پیکسل — {size}",
+      "imageSourceSmall": "تصویر کوچک است و ممکن است در نمایش بزرگ تار دیده شود.",
+      "outputDimensions": "ابعاد خروجی: {w}×{h} پیکسل",
       "imagePreviewStore": "پیش‌نمایش فروشگاه",
       "imagePreviewPdp": "پیش‌نمایش صفحه محصول",
       "previewCard": "کارت محصول",
@@ -695,7 +738,24 @@
       "empty": "هنوز دسته‌ای ثبت نشده است.",
       "saved": "دسته ذخیره شد.",
       "deleted": "دسته حذف شد.",
-      "confirmDelete": "دسته «{name}» حذف شود؟"
+      "confirmDelete": "دسته «{name}» حذف شود؟",
+      "image": "تصویر دسته",
+      "uploadImage": "بارگذاری تصویر",
+      "replaceImage": "جایگزینی تصویر",
+      "removeImage": "حذف تصویر",
+      "removeImageConfirm": "تصویر این دسته حذف شود؟",
+      "saveBeforeImage": "ابتدا دسته را ذخیره کنید، سپس تصویر بارگذاری کنید.",
+      "icon": "آیکن (جایگزین)",
+      "iconAuto": "خودکار بر اساس نامک",
+      "showWhenEmpty": "نمایش در نوار صفحه اصلی حتی بدون محصول منتشرشده",
+      "showInHomeCards": "نمایش در کارت‌های صفحه اصلی",
+      "isActive": "فعال (نمایش در فروشگاه)",
+      "thumb": "تصویر",
+      "sortOrder": "ترتیب",
+      "stripOrderHint": "ردیف‌ها را بکشید تا ترتیب نوار دسته‌بندی صفحه اصلی را تنظیم کنید.",
+      "orderSaved": "ترتیب دسته‌ها ذخیره شد.",
+      "slugHint": "فقط حروف انگلیسی کوچک، اعداد و خط تیره (مثال: shoes)",
+      "imageCropHint": "پس از انتخاب فایل، تصویر را مربعی برش دهید؛ در فروشگاه به‌صورت thumbnail نمایش داده می‌شود."
     },
     "brands": {
       "title": "برندها",

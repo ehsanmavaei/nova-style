@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 export function Table({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -16,11 +16,11 @@ export function TBody({ children }: { children: ReactNode }) {
   return <tbody className="divide-y divide-gray-100 bg-white">{children}</tbody>;
 }
 
-export function Tr({ children }: { children: ReactNode }) {
-  return <tr>{children}</tr>;
+export function Tr({ children, ...rest }: ComponentProps<"tr">) {
+  return <tr {...rest}>{children}</tr>;
 }
 
-export function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Th({ children, className = "" }: { children?: ReactNode; className?: string }) {
   return (
     <th scope="col" className={`px-4 py-3 text-start font-medium text-gray-700 ${className}`}>
       {children}

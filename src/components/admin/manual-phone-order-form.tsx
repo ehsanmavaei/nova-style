@@ -15,9 +15,12 @@ export function ManualPhoneOrderForm() {
   const [quantity, setQuantity] = useState("1");
   const [shippingTotal, setShippingTotal] = useState("0");
   const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setLoading(true);
+    try {
     const res = await fetch("/api/admin/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -33,6 +36,9 @@ export function ManualPhoneOrderForm() {
     });
     const j = (await res.json()) as { order?: { orderNumber: string }; error?: string };
     setMessage(res.ok ? t("admin.orders.manualCreated", { number: j.order?.orderNumber ?? "" }) : j.error ?? t("errors.generic"));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -45,7 +51,7 @@ export function ManualPhoneOrderForm() {
       <Input value={variantId} onChange={(e) => setVariantId(e.target.value)} placeholder="variantId (uuid)" dir="ltr" required />
       <Input value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder={t("admin.orders.qty")} dir="ltr" />
       <Input value={shippingTotal} onChange={(e) => setShippingTotal(e.target.value)} placeholder={t("checkout.shipping")} dir="ltr" />
-      <Button type="submit">{t("admin.orders.manualSubmit")}</Button>
+      <Button type="submit" loading={loading}>{t("admin.orders.manualSubmit")}</Button>
       {message && <p>{message}</p>}
     </form>
   );

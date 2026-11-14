@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
+import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 import { t } from "@/lib/i18n";
 
 const createSchema = z.object({
@@ -45,5 +46,6 @@ export async function POST(req: Request): Promise<NextResponse> {
       location: parsed.data.location,
     },
   });
+  revalidateStoreShell();
   return NextResponse.json({ item }, { status: 201 });
 }

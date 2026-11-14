@@ -77,7 +77,7 @@ export function ProductQuestionsBlock({ productSlug }: { productSlug: string }) 
         <p className="font-medium">{t("questions.askTitle")}</p>
         <Input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder={t("questions.author")} required />
         <Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("questions.fieldBody")} rows={3} required />
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" loading={busy}>
           {t("questions.submit")}
         </Button>
         {message && <p className="text-green-700">{message}</p>}

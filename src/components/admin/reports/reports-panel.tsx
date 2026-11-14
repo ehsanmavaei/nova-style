@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { Input } from "@/components/ui/input";
 import { formatToman } from "@/lib/money/format-price";
 
@@ -102,8 +103,8 @@ export function ReportsPanel() {
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void load()} disabled={loading}>
-            {loading ? t("admin.reports.loading") : t("admin.reports.refresh")}
+          <Button type="button" onClick={() => void load()} loading={loading}>
+            {t("admin.reports.refresh")}
           </Button>
           <a
             href={exportHref}
@@ -114,6 +115,7 @@ export function ReportsPanel() {
         </div>
       </div>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <StaleWhileLoading loading={loading}>
       <div className="overflow-x-auto rounded border border-gray-200 bg-white">
         <table className="min-w-full text-start text-sm">
           <thead className="bg-gray-50 text-gray-600">
@@ -145,6 +147,7 @@ export function ReportsPanel() {
           </tbody>
         </table>
       </div>
+      </StaleWhileLoading>
     </div>
   );
 }

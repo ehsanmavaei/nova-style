@@ -13,9 +13,16 @@ type Props = {
   staffPhone: string;
   pageTitle: string;
   onOpenMobileNav: () => void;
+  showInventorySearch?: boolean;
 };
 
-export function AdminTopbar({ staffName, staffPhone, pageTitle, onOpenMobileNav }: Props) {
+export function AdminTopbar({
+  staffName,
+  staffPhone,
+  pageTitle,
+  onOpenMobileNav,
+  showInventorySearch = false,
+}: Props) {
   const router = useRouter();
   const [q, setQ] = useState("");
 
@@ -35,29 +42,31 @@ export function AdminTopbar({ staffName, staffPhone, pageTitle, onOpenMobileNav 
             <h1 className="truncate text-lg font-bold text-gray-900 md:text-xl">{pageTitle}</h1>
             <AdminBreadcrumbs />
           </div>
-          <form
-            className="order-last flex w-full min-w-[12rem] flex-1 items-center gap-2 sm:order-none sm:max-w-xs lg:max-w-sm"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const trimmed = q.trim();
-              if (!trimmed) return;
-              router.push(`/admin/inventory?q=${encodeURIComponent(trimmed)}`);
-            }}
-          >
-            <div className="relative w-full">
-              <Search
-                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-                aria-hidden
-              />
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={t("admin.shell.searchPlaceholder")}
-                className="ps-9"
-                aria-label={t("admin.shell.searchPlaceholder")}
-              />
-            </div>
-          </form>
+          {showInventorySearch ? (
+            <form
+              className="order-last flex w-full min-w-[12rem] flex-1 items-center gap-2 sm:order-none sm:max-w-xs lg:max-w-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const trimmed = q.trim();
+                if (!trimmed) return;
+                router.push(`/admin/inventory?q=${encodeURIComponent(trimmed)}`);
+              }}
+            >
+              <div className="relative w-full">
+                <Search
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  aria-hidden
+                />
+                <Input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t("admin.shell.searchPlaceholder")}
+                  className="ps-9"
+                  aria-label={t("admin.shell.searchPlaceholder")}
+                />
+              </div>
+            </form>
+          ) : null}
           <AdminUserMenu name={staffName} phone={staffPhone} />
         </div>
       </div>

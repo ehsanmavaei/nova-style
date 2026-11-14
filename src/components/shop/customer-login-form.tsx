@@ -84,7 +84,7 @@ export function CustomerLoginForm({ onVerified, redirectTo }: Props) {
           />
         </label>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" loading={loading}>
           {t("auth.customer.sendCode")}
         </Button>
       </form>
@@ -109,7 +109,7 @@ export function CustomerLoginForm({ onVerified, redirectTo }: Props) {
       </label>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" loading={loading}>
           {t("auth.customer.verify")}
         </Button>
         <Button type="button" variant="secondary" onClick={() => setStep("phone")}>

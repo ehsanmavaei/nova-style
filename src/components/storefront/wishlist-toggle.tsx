@@ -43,7 +43,7 @@ export function WishlistToggle({ variantId }: { variantId: string }) {
   }
 
   return (
-    <Button type="button" variant="secondary" disabled={busy} onClick={() => void toggle()}>
+    <Button type="button" variant="secondary" loading={busy} onClick={() => void toggle()}>
       {inWishlist ? t("account.wishlist.remove") : t("account.wishlist.add")}
     </Button>
   );

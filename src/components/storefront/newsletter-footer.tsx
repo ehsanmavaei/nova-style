@@ -46,7 +46,7 @@ export function NewsletterFooter() {
             className="flex-1"
             required
           />
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" loading={busy}>
             {t("newsletter.submit")}
           </Button>
         </form>

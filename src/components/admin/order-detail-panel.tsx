@@ -27,8 +27,13 @@ export function OrderDetailPanel({
   const [note, setNote] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [noteBusy, setNoteBusy] = useState(false);
+  const [refundBusy, setRefundBusy] = useState(false);
 
   async function saveStatus() {
+    setStatusBusy(true);
+    try {
     const res = await fetch(`/api/admin/orders/${orderId}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -36,18 +41,28 @@ export function OrderDetailPanel({
     });
     setMsg(res.ok ? t("admin.orders.saved") : t("errors.generic"));
     if (res.ok) window.location.reload();
+    } finally {
+      setStatusBusy(false);
+    }
   }
 
   async function addNote() {
+    setNoteBusy(true);
+    try {
     const res = await fetch(`/api/admin/orders/${orderId}/notes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body: note }),
     });
     if (res.ok) window.location.reload();
+    } finally {
+      setNoteBusy(false);
+    }
   }
 
   async function refund(kind: "FULL" | "PARTIAL") {
+  setRefundBusy(true);
+  try {
     const amount = Number(refundAmount);
     const res = await fetch(`/api/admin/orders/${orderId}/refund`, {
       method: "POST",
@@ -55,6 +70,9 @@ export function OrderDetailPanel({
       body: JSON.stringify({ amount, kind, restock: true }),
     });
     setMsg(res.ok ? t("admin.orders.refundDone") : t("errors.generic"));
+  } finally {
+    setRefundBusy(false);
+  }
   }
 
   return (
@@ -80,12 +98,12 @@ export function OrderDetailPanel({
           <Input value={tracking} onChange={(e) => setTracking(e.target.value)} dir="ltr" />
         </label>
       </div>
-      <Button type="button" onClick={() => void saveStatus()}>
+      <Button type="button" loading={statusBusy} onClick={() => void saveStatus()}>
         {t("admin.orders.saveStatus")}
       </Button>
       <div className="space-y-2">
         <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("admin.orders.notePlaceholder")} />
-        <Button type="button" variant="secondary" onClick={() => void addNote()}>
+        <Button type="button" variant="secondary" loading={noteBusy} onClick={() => void addNote()}>
           {t("admin.orders.addNote")}
         </Button>
       </div>
@@ -97,10 +115,10 @@ export function OrderDetailPanel({
           placeholder={t("admin.orders.refundAmount")}
           dir="ltr"
         />
-        <Button type="button" variant="secondary" onClick={() => void refund("PARTIAL")}>
+        <Button type="button" variant="secondary" loading={refundBusy} onClick={() => void refund("PARTIAL")}>
           {t("admin.orders.partialRefund")}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => void refund("FULL")}>
+        <Button type="button" variant="secondary" loading={refundBusy} disabled={refundBusy} onClick={() => void refund("FULL")}>
           {t("admin.orders.fullRefund")}
         </Button>
       </div>

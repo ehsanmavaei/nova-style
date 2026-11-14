@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
+import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 import { t } from "@/lib/i18n";
 
 const schema = z.object({
@@ -32,5 +33,6 @@ export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
       }),
     ),
   );
+  revalidateStoreShell();
   return NextResponse.json({ ok: true });
 }
