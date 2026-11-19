@@ -3,10 +3,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
+import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
+import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { t } from "@/lib/i18n";
 
 const upsertSchema = z.object({
   title: z.string().min(1).max(200),
+  subtitle: z.string().max(300).optional().nullable(),
+  ctaLabel: z.string().max(80).optional().nullable(),
   imageKey: z.string().min(1).max(500),
   mobileImageKey: z.string().max(500).optional(),
   link: z.string().max(500).optional(),
@@ -37,12 +41,18 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!parsed.success) {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
+  const link = parsed.data.link?.trim() || null;
+  if (link && !isValidMenuHref(link)) {
+    return NextResponse.json({ error: t("admin.content.menus.errors.invalidHref") }, { status: 400 });
+  }
   const item = await prisma.banner.create({
     data: {
       title: parsed.data.title.trim(),
+      subtitle: parsed.data.subtitle?.trim() || null,
+      ctaLabel: parsed.data.ctaLabel?.trim() || null,
       imageKey: parsed.data.imageKey.trim(),
       mobileImageKey: parsed.data.mobileImageKey?.trim() || null,
-      link: parsed.data.link?.trim() || null,
+      link,
       sortOrder: parsed.data.sortOrder ?? 0,
       startsAt: parsed.data.startsAt ? new Date(parsed.data.startsAt) : null,
       endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null,
@@ -50,5 +60,6 @@ export async function POST(req: Request): Promise<NextResponse> {
       placement: parsed.data.placement,
     },
   });
+  revalidateBannersStorefront();
   return NextResponse.json({ item }, { status: 201 });
 }

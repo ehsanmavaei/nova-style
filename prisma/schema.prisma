@@ -137,7 +137,6 @@ enum HomepageSectionType {
   NEW_ARRIVALS
   BRANDS
   TRUST
-  NEWSLETTER
   SOCIAL
 }
 
@@ -859,16 +858,18 @@ model BackInStockSubscription {
 }
 
 model Banner {
-  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title        String
-  imageKey     String
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title          String
+  subtitle       String?
+  ctaLabel       String?
+  imageKey       String
   mobileImageKey String?
-  link         String?
-  sortOrder    Int             @default(0)
-  startsAt     DateTime?
-  endsAt       DateTime?
-  isActive     Boolean         @default(true)
-  placement    BannerPlacement
+  link           String?
+  sortOrder      Int             @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean         @default(true)
+  placement      BannerPlacement
 }
 
 model Menu {

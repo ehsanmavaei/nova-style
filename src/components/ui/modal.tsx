@@ -10,8 +10,8 @@ type Props = {
   title: string;
   children: ReactNode;
   closeLabel: string;
-  /** Default `max-w-lg`; use `wide` (~880px) for dense admin forms. */
-  size?: "default" | "wide";
+  /** Default `max-w-lg`; `wide` (~880px); `xl` (~896px) for two-column admin forms. */
+  size?: "default" | "wide" | "xl";
   /** Icon X in the header instead of a text cancel button. */
   closeAsIcon?: boolean;
   footer?: ReactNode;
@@ -20,6 +20,7 @@ type Props = {
 const PANEL_MAX = {
   default: "max-w-lg",
   wide: "max-w-[880px]",
+  xl: "max-w-4xl",
 } as const;
 
 export function Modal({
@@ -51,7 +52,7 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className={`flex w-full ${PANEL_MAX[size]} max-h-[min(42rem,calc(100vh-2rem))] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-gray-200`}
+        className={`flex w-full ${PANEL_MAX[size]} max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-gray-200`}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-100 px-4 pb-3 pt-4">
           <h2 id="modal-title" className="text-lg font-semibold text-gray-900">

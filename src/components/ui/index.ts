@@ -8,6 +8,7 @@ export { Drawer } from "./drawer";
 export { EmptyState } from "./empty-state";
 export { IconButton } from "./icon-button";
 export { Input } from "./input";
+export { FaDate } from "./fa-date";
 export { JalaliDate } from "./jalali-date";
 export { Modal } from "./modal";
 export { PageHeader } from "./page-header";

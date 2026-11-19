@@ -1,3 +1,4 @@
+import { FaDate } from "@/components/ui/fa-date";
 import { prisma } from "@/server/db/prisma";
 import { paymentStatusLabel } from "@/lib/admin/status-labels";
 import { formatToman } from "@/lib/money/format-price";
@@ -18,7 +19,10 @@ export default async function AdminPaymentsPage() {
             <span>
               {p.order.number} — {p.provider} — {paymentStatusLabel(p.status)}
             </span>
-            <span>{formatToman(p.amount)}</span>
+            <span className="flex flex-wrap items-center gap-2">
+              <FaDate value={p.createdAt} withTime className="text-gray-500" />
+              <span>{formatToman(p.amount)}</span>
+            </span>
           </li>
         ))}
       </ul>

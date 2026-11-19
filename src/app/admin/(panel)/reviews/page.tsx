@@ -1,3 +1,4 @@
+import { FaDate } from "@/components/ui/fa-date";
 import { ReviewModerateButtons } from "@/components/admin/review-moderate-buttons";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/server/db/prisma";
@@ -26,6 +27,7 @@ export default async function AdminReviewsPage() {
             <p dir="ltr">{r.customer.phone}</p>
             {r.title && <p>{r.title}</p>}
             {r.body && <p className="text-gray-700">{r.body}</p>}
+            <FaDate value={r.createdAt} withTime className="mt-1 block text-xs text-gray-500" />
             {r.orderItemId && <Badge variant="success">{t("reviews.verifiedBadge")}</Badge>}
             <ReviewModerateButtons reviewId={r.id} />
           </li>

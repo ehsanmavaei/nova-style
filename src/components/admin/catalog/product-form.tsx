@@ -5,6 +5,7 @@ import { ProductStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -307,7 +308,7 @@ export function ProductForm({ categories, brands, initial }: Props) {
       });
       const j = (await res.json()) as { error?: string; item?: { id: string } };
       if (!res.ok) {
-        setError(j.error ?? t("errors.generic"));
+        setError(adminErrorText(j, t("errors.generic")));
         return;
       }
       setMessage(t("catalog.products.saved"));
@@ -331,13 +332,15 @@ export function ProductForm({ categories, brands, initial }: Props) {
     if (!window.confirm(t("catalog.products.delete"))) return;
     const res = await fetch(`/api/admin/products/${initial.id}`, { method: "DELETE" });
     if (res.ok) router.push("/admin/products");
+    else setError(await readAdminError(res, t("errors.generic")));
   }
 
   async function onDuplicate() {
     if (!initial.id) return;
     const res = await fetch(`/api/admin/products/${initial.id}/duplicate`, { method: "POST" });
-    const j = (await res.json()) as { item?: { id: string } };
+    const j = (await res.json()) as { item?: { id: string }; error?: string; message?: string };
     if (res.ok && j.item?.id) router.push(`/admin/products/${j.item.id}`);
+    else if (!res.ok) setError(adminErrorText(j, t("errors.generic")));
   }
 
   function onNavLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {

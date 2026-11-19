@@ -1,15 +1,12 @@
-import { formatJalaliDateTime } from "@/lib/dates/jalali";
+import { FaDate } from "@/components/ui/fa-date";
 
 type Props = {
-  date: Date;
+  date: Date | string;
   withTime?: boolean;
   className?: string;
 };
 
+/** @deprecated Prefer `<FaDate value={...} />`. */
 export function JalaliDate({ date, withTime, className = "" }: Props) {
-  return (
-    <time dateTime={date.toISOString()} className={className} lang="fa">
-      {formatJalaliDateTime(date, { withTime })}
-    </time>
-  );
+  return <FaDate value={date} withTime={withTime} className={className} />;
 }

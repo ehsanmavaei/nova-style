@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
@@ -30,7 +30,7 @@ export default async function AccountReturnsPage() {
               </p>
               <p>{t(`account.returns.status.${r.status}` as "account.returns.status.PENDING")}</p>
               {r.reason && <p className="text-gray-600">{r.reason}</p>}
-              <JalaliDate date={r.createdAt} withTime className="mt-2 block text-xs text-gray-500" />
+              <FaDate value={r.createdAt} withTime className="mt-2 block text-xs text-gray-500" />
             </li>
           ))}
         </ul>

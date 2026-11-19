@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { FaDate } from "@/components/ui/fa-date";
 import { PrintButton } from "@/components/admin/print-button";
 import { formatToman } from "@/lib/money/format-price";
 import { prisma } from "@/server/db/prisma";
@@ -32,7 +33,9 @@ export default async function OrderInvoicePage({ params, searchParams }: Props) 
         <PrintButton />
       </div>
       <h1>{settings?.storeName ?? t("app.name")}</h1>
-      <p>{t("admin.orders.invoiceTitle")} {order.number}</p>
+      <p>
+        {t("admin.orders.invoiceTitle")} {order.number} — <FaDate value={order.createdAt} withTime />
+      </p>
       <p>
         {address.recipientName} — {address.province}، {address.city}
         <br />

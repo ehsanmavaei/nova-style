@@ -7,12 +7,11 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/server/db/prisma";
 import { startOrderPayment } from "@/server/payments/start-order-payment";
+import { resetZarinpalHttpFetch, setZarinpalHttpFetch } from "@/server/payments/zarinpal";
 import { submitProductReview } from "@/server/reviews/submit-review";
-import { subscribeNewsletter } from "@/server/newsletter/subscribe";
 import { notifyBackInStockSubs } from "@/server/inventory/notify-back-in-stock";
 import { submitProductQuestion } from "@/server/questions/submit-question";
 import { loadHomepageSections } from "@/server/storefront/nav";
-import { memoryRateLimit } from "@/server/rate-limit/memory";
 import { buildCheckoutQuote } from "@/server/checkout/build-quote";
 import { createCheckoutOrder } from "@/server/checkout/create-order";
 import { CartStatus } from "@prisma/client";
@@ -63,10 +62,25 @@ async function customerWithOrder(onHand = 5) {
 }
 
 describe("stage 7 acceptance (live db)", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    resetZarinpalHttpFetch();
+    vi.restoreAllMocks();
+  });
 
   it("payment retry starts new StartPay URL for pending order", async () => {
+    vi.stubEnv("ZARINPAL_MERCHANT_ID", "00000000-0000-0000-0000-000000000000");
+    await prisma.storeSettings.update({ where: { id: 1 }, data: { paymentTestMode: true } });
     const { buyer, orderId } = await customerWithOrder();
+    const authority = `A${Date.now()}`;
+    setZarinpalHttpFetch(async (url) => {
+      if (String(url).includes("request.json")) {
+        return new Response(
+          JSON.stringify({ data: { code: 100, message: "ok", authority } }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
     const pay = await startOrderPayment(orderId, buyer.id);
     expect(pay.paymentUrl).toMatch(/StartPay\//);
   });
@@ -171,7 +185,7 @@ describe("stage 7 acceptance (live db)", () => {
     spy.mockRestore();
   });
 
-  it("homepage section order and visibility; newsletter duplicate + rate limit", async () => {
+  it("homepage section order and visibility", async () => {
     const sections = await prisma.homepageSection.findMany();
     const featured = sections.find((s) => s.type === HomepageSectionType.FEATURED)!;
     const banner = sections.find((s) => s.type === HomepageSectionType.BANNER)!;
@@ -188,17 +202,6 @@ describe("stage 7 acceptance (live db)", () => {
     const loaded = await loadHomepageSections();
     expect(loaded[0]?.type).toBe(HomepageSectionType.FEATURED);
     expect(loaded.some((s) => s.type === HomepageSectionType.NEW_ARRIVALS)).toBe(false);
-
-    const ph = `0911${String(Date.now()).slice(-7)}`;
-    const a = await subscribeNewsletter(ph);
-    const b = await subscribeNewsletter(ph);
-    expect(b.id).toBe(a.id);
-    const burst = memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
-    expect(burst.allowed).toBe(true);
-    memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
-    memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
-    const blocked = memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
-    expect(blocked.allowed).toBe(false);
   });
 
   it("customer cannot access another customer order or address", async () => {

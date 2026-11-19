@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { contentTypeFromKey, putObject } from "@/lib/storage";
+import { contentTypeFromKey, putObject, validateStorageEnv } from "@/lib/storage";
 
 export const VARIANT_LONG_EDGE = {
   thumb: 320,
@@ -29,6 +30,25 @@ export type ProcessedImageKeys = {
 /** GitHub Actions CI: seed DB rows only; real uploads use server `.env` S3 on VPS. */
 export function ciSeedSkipsS3Upload(): boolean {
   return process.env.CI === "1" && process.env.CI_SEED_SKIP_S3_UPLOAD === "1";
+}
+
+/** Write seed assets to `./storage` when S3 is absent or seed explicitly skips remote upload. */
+export function seedUsesLocalDiskStorage(): boolean {
+  if (process.env.SEED_LOCAL_STORAGE === "1") return true;
+  if (ciSeedSkipsS3Upload()) return true;
+  try {
+    validateStorageEnv();
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+async function writeLocalObject(key: string, body: Buffer): Promise<void> {
+  const normalized = key.replace(/^\/+/, "").replace(/\\/g, "/");
+  const file = path.join(process.cwd(), "storage", ...normalized.split("/"));
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, body);
 }
 
 export function imageVariantPaths(relDir: string) {
@@ -61,8 +81,11 @@ async function encodeWebpVariant(buffer: Buffer, longEdge: number, quality: numb
 }
 
 async function writeVariant(buffer: Buffer, longEdge: number, key: string, quality: number): Promise<void> {
-  if (ciSeedSkipsS3Upload()) return;
   const out = await encodeWebpVariant(buffer, longEdge, quality);
+  if (seedUsesLocalDiskStorage()) {
+    await writeLocalObject(key, out);
+    return;
+  }
   await putObject(key, out, contentTypeFromKey(key));
 }
 

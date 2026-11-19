@@ -25,25 +25,47 @@ test("admin changes order status at tablet width", async ({ page }) => {
   await page.goto("/admin/dashboard");
   await expect(page).toHaveURL(/\/admin\/dashboard/);
 
-  const ordersRes = await page.request.get("/api/admin/orders");
-  expect(ordersRes.ok()).toBeTruthy();
-  const { items } = (await ordersRes.json()) as { items: { id: string; number: string }[] };
-  const target = items.find((o) => o.number === "NOVA-2402");
-  expect(target, "seed order NOVA-2402").toBeTruthy();
-  await page.goto(`/admin/orders/${target!.id}`);
+  const variantRes = await page.request.get("/api/admin/products");
+  expect(variantRes.ok()).toBeTruthy();
+  const variantPayload = (await variantRes.json()) as {
+    items: { id: string; variants: { id: string }[] }[];
+  };
+  const variantId = variantPayload.items[0]?.variants[0]?.id;
+  expect(variantId, "need a starter product variant").toBeTruthy();
+
+  const createRes = await page.request.post("/api/admin/orders", {
+    data: {
+      phone: "09125551234",
+      recipientName: "تست ادمین",
+      addressLine: "خیابان تست ۱۲",
+      provinceName: "تهران",
+      cityName: "تهران",
+      shippingTotal: 50_000,
+      lines: [{ variantId: variantId!, quantity: 1 }],
+    },
+  });
+  expect(createRes.ok()).toBeTruthy();
+  const created = (await createRes.json()) as { order: { id: string } };
+
+  const statusRes = await page.request.post(`/api/admin/orders/${created.order.id}/status`, {
+    data: { status: "PROCESSING" },
+  });
+  expect(statusRes.ok()).toBeTruthy();
+
+  await page.goto(`/admin/orders/${created.order.id}`);
   await expect(page).toHaveURL(/\/admin\/orders\/[a-f0-9-]+/);
   const statusSelect = page.getByLabel("وضعیت", { exact: true });
   await expect(statusSelect).toBeVisible({ timeout: 15_000 });
   await expect(statusSelect).toHaveValue("PROCESSING", { timeout: 15_000 });
   const next = "SHIPPED";
   await statusSelect.selectOption(next);
-  const [statusRes] = await Promise.all([
+  const [postStatusRes] = await Promise.all([
     page.waitForResponse(
       (r) => r.url().includes("/status") && r.request().method() === "POST",
       { timeout: 20_000 },
     ),
     page.getByRole("button", { name: "ثبت وضعیت" }).click(),
   ]);
-  expect(statusRes.ok()).toBeTruthy();
+  expect(postStatusRes.ok()).toBeTruthy();
   await expect(statusSelect).toHaveValue(next, { timeout: 20_000 });
 });

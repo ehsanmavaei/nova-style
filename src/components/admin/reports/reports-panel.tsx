@@ -5,7 +5,9 @@ import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { Input } from "@/components/ui/input";
+import { formatFaDateKey, formatFaDateTime, formatFaMonthKey } from "@/lib/date/format-fa";
 import { formatToman } from "@/lib/money/format-price";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 
 const REPORT_TYPES = [
   { key: "by_day", labelKey: "admin.reports.types.byDay" },
@@ -44,7 +46,7 @@ export function ReportsPanel() {
       const res = await fetch(`/api/admin/reports/sales?${qs}`);
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t("errors.generic"));
+        setError(adminErrorText(data, t("errors.generic")));
         setRows([]);
         return;
       }
@@ -67,12 +69,22 @@ export function ReportsPanel() {
 
   function formatCell(key: string, value: unknown): string {
     if (value == null) return "—";
+    if (key === "day" && typeof value === "string") return formatFaDateKey(value);
+    if (key === "month" && typeof value === "string") return formatFaMonthKey(value);
+    if (key === "dayFa" || key === "monthFa") return String(value);
     if (typeof value === "boolean") return value ? t("admin.reports.yes") : t("admin.reports.no");
     if (
       typeof value === "number" &&
       (key.includes("total") || key.includes("revenue") || key.includes("valuation") || key === "unitPrice")
     ) {
       return formatToman(value);
+    }
+    if (
+      typeof value === "string" &&
+      (key === "createdAt" || key === "paidAt" || key.endsWith("At")) &&
+      !Number.isNaN(Date.parse(value))
+    ) {
+      return formatFaDateTime(value);
     }
     return String(value);
   }

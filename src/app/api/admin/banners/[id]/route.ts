@@ -3,10 +3,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
+import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
+import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { t } from "@/lib/i18n";
 
 const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
+  subtitle: z.string().max(300).optional().nullable(),
+  ctaLabel: z.string().max(80).optional().nullable(),
   imageKey: z.string().min(1).max(500).optional(),
   mobileImageKey: z.string().max(500).optional().nullable(),
   link: z.string().max(500).optional().nullable(),
@@ -33,11 +37,19 @@ export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
   if (!parsed.success) {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
+  if (parsed.data.link !== undefined && parsed.data.link) {
+    const href = parsed.data.link.trim();
+    if (!isValidMenuHref(href)) {
+      return NextResponse.json({ error: t("admin.content.menus.errors.invalidHref") }, { status: 400 });
+    }
+  }
   try {
     const item = await prisma.banner.update({
       where: { id },
       data: {
         ...(parsed.data.title !== undefined ? { title: parsed.data.title.trim() } : {}),
+        ...(parsed.data.subtitle !== undefined ? { subtitle: parsed.data.subtitle?.trim() || null } : {}),
+        ...(parsed.data.ctaLabel !== undefined ? { ctaLabel: parsed.data.ctaLabel?.trim() || null } : {}),
         ...(parsed.data.imageKey !== undefined ? { imageKey: parsed.data.imageKey.trim() } : {}),
         ...(parsed.data.mobileImageKey !== undefined
           ? { mobileImageKey: parsed.data.mobileImageKey?.trim() || null }
@@ -54,6 +66,7 @@ export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
         ...(parsed.data.placement !== undefined ? { placement: parsed.data.placement } : {}),
       },
     });
+    revalidateBannersStorefront();
     return NextResponse.json({ item });
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
@@ -66,6 +79,7 @@ export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
   const { id } = await ctx.params;
   try {
     await prisma.banner.delete({ where: { id } });
+    revalidateBannersStorefront();
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });

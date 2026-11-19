@@ -5,6 +5,7 @@ import { addWishlistItem, removeWishlistItem } from "@/server/wishlist/toggle-wi
 import { submitProductReview } from "@/server/reviews/submit-review";
 import { notifyBackInStockSubs } from "@/server/inventory/notify-back-in-stock";
 import { subscribeNewsletter } from "@/server/newsletter/subscribe";
+import { memoryRateLimit } from "@/server/rate-limit/memory";
 import { adjustVariantStock } from "@/server/inventory/adjust-stock";
 
 async function seedProductVariant(onHand = 0) {
@@ -116,5 +117,18 @@ describe("stage 7 account & content (live db)", () => {
     expect(second.id).toBe(first.id);
     const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { phone } });
     expect(row.unsubscribedAt).toBeNull();
+  });
+
+  it("newsletter subscribe rate limit", async () => {
+    const ph = `0911${String(Date.now()).slice(-7)}`;
+    const a = await subscribeNewsletter(ph);
+    const b = await subscribeNewsletter(ph);
+    expect(b.id).toBe(a.id);
+    const burst = memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
+    expect(burst.allowed).toBe(true);
+    memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
+    memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
+    const blocked = memoryRateLimit(`newsletter:${ph}`, 3, 60_000);
+    expect(blocked.allowed).toBe(false);
   });
 });

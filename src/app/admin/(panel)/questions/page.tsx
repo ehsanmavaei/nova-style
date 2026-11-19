@@ -1,3 +1,4 @@
+import { FaDate } from "@/components/ui/fa-date";
 import { QuestionModeratePanel } from "@/components/admin/question-moderate-panel";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
@@ -20,6 +21,7 @@ export default async function AdminQuestionsPage() {
             <p>
               {q.authorName}: {q.body}
             </p>
+            <FaDate value={q.createdAt} withTime className="mt-1 block text-xs text-gray-500" />
             <QuestionModeratePanel questionId={q.id} />
           </li>
         ))}

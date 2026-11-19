@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -113,7 +114,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
     });
     try {
       if (!res.ok) {
-        toast.show(t("errors.generic"), "error");
+        toast.show(await readAdminError(res, t("errors.generic")), "error");
         return false;
       }
       toast.show(t("admin.content.menus.orderSaved"), "success");
@@ -181,7 +182,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
         });
         if (!res.ok) {
           const j = (await res.json()) as { error?: string };
-          setFormError(j.error ?? t("errors.generic"));
+          setFormError(adminErrorText(j, t("errors.generic")));
           return;
         }
         toast.show(t("admin.content.menus.saved"), "success");
@@ -198,7 +199,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
         });
         if (!res.ok) {
           const j = (await res.json()) as { error?: string };
-          setFormError(j.error ?? t("errors.generic"));
+          setFormError(adminErrorText(j, t("errors.generic")));
           return;
         }
         toast.show(t("admin.content.menus.saved"), "success");
@@ -220,7 +221,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
         body: JSON.stringify({ isActive: !item.isActive }),
       });
       if (!res.ok) {
-        toast.show(t("errors.generic"), "error");
+        toast.show(await readAdminError(res, t("errors.generic")), "error");
         return;
       }
       toast.show(t("admin.content.menus.saved"), "success");
@@ -239,7 +240,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
     try {
       const res = await fetch(`/api/admin/menus/items/${item.id}`, { method: "DELETE" });
       if (!res.ok) {
-        toast.show(t("errors.generic"), "error");
+        toast.show(await readAdminError(res, t("errors.generic")), "error");
         return;
       }
       toast.show(t("admin.content.menus.deleted"), "success");

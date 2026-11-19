@@ -15,7 +15,7 @@ set -a
 set +a
 
 export DATABASE_URL REDIS_URL SESSION_SECRET WEBHOOK_ENCRYPTION_KEY
-export ADMIN_PHONE ADMIN_PASSWORD NODE_ENV=production
+export ADMIN_PHONE ADMIN_PASSWORD
 
 echo "ci-prep: prisma migrate deploy"
 npx prisma migrate deploy
@@ -25,8 +25,11 @@ if [ "${CI_SEED_SKIP_S3_UPLOAD:-}" != "1" ]; then
   npm run s3:ensure-bucket
 fi
 
-echo "ci-prep: db seed"
-npm run db:seed
+echo "ci-prep: db seed (bootstrap)"
+NODE_ENV=development npm run db:seed
+
+echo "ci-prep: db seed (starter catalog)"
+NODE_ENV=development npm run db:seed:starter
 
 echo "ci-prep: verify seed"
 node "$ROOT/scripts/ci-verify-seed.mjs"

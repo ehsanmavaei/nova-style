@@ -9,6 +9,9 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { createReadStream, existsSync } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
 import { Readable } from "node:stream";
 
 const REQUIRED_ENV = ["S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET", "S3_REGION"] as const;
@@ -136,6 +139,15 @@ export async function putObject(key: string, body: Buffer | Uint8Array, contentT
 }
 
 export async function headObject(key: string): Promise<StoredObjectHead> {
+  const localPath = localStorageFilePath(key);
+  if (existsSync(localPath)) {
+    const info = await stat(localPath);
+    return {
+      contentType: contentTypeFromKey(key),
+      etag: undefined,
+      contentLength: info.size,
+    };
+  }
   const client = getS3Client();
   try {
     const res = await client.send(
@@ -164,7 +176,22 @@ export async function getObjectBuffer(key: string): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
+function localStorageFilePath(dbKey: string): string {
+  const normalized = resolveObjectKey(dbKey).replace(/^\/+/, "").replace(/\\/g, "/");
+  return path.join(process.cwd(), "storage", ...normalized.split("/"));
+}
+
 export async function getObject(key: string): Promise<StoredObjectBody> {
+  const localPath = localStorageFilePath(key);
+  if (existsSync(localPath)) {
+    const info = await stat(localPath);
+    return {
+      body: createReadStream(localPath),
+      contentType: contentTypeFromKey(key),
+      etag: undefined,
+      contentLength: info.size,
+    };
+  }
   const client = getS3Client();
   try {
     const res = await client.send(

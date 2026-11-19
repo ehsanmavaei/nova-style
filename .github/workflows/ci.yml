@@ -76,7 +76,8 @@ jobs:
       - run: npm ci
       - run: npm run audit:prod
       - run: npx prisma migrate deploy
-      - run: npm run db:seed
+      - run: NODE_ENV=development npm run db:seed
+      - run: NODE_ENV=development npm run db:seed:starter
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:ci

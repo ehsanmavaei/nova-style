@@ -11,6 +11,10 @@ import {
   NovaTitleIcon,
 } from "@/components/storefront/nova/section-heading";
 import type { HomeCategoryCardItem } from "@/server/storefront/home-category-cards";
+import {
+  filterProductsForHomeCarousel,
+  hasHomeCarouselProducts,
+} from "@/lib/homepage/carousel-products";
 
 type Section = { type: HomepageSectionType; sortOrder: number };
 
@@ -49,22 +53,22 @@ export function HomepageSections({
           case HomepageSectionType.TRUST:
             return <NovaTrustSection key={section.type} />;
           case HomepageSectionType.NEW_ARRIVALS:
-            return newest.length > 0 ? (
+            return hasHomeCarouselProducts(newest) ? (
               <section key={section.type} className="space-y-5">
                 <NovaSectionHeading title="محصولات جدید" icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
-                <NovaProductCarousel products={newest} />
+                <NovaProductCarousel products={filterProductsForHomeCarousel(newest)} />
                 <NovaSectionViewAllMobile href="/search?sort=new" />
               </section>
             ) : null;
           case HomepageSectionType.DISCOUNTED:
-            return discounted.length > 0 ? (
+            return hasHomeCarouselProducts(discounted) ? (
               <section key={section.type} className="space-y-5">
                 <NovaSectionHeading
                   title="محصولات دارای تخفیف"
                   icon={<NovaTitleIcon />}
                   viewAllHref="/search?sort=sale"
                 />
-                <NovaProductCarousel products={discounted} showDiscountBadge />
+                <NovaProductCarousel products={filterProductsForHomeCarousel(discounted)} showDiscountBadge />
                 <NovaSectionViewAllMobile href="/search?sort=sale" />
               </section>
             ) : null;
@@ -73,7 +77,6 @@ export function HomepageSections({
           case HomepageSectionType.FEATURED:
           case HomepageSectionType.BESTSELLERS:
           case HomepageSectionType.BRANDS:
-          case HomepageSectionType.NEWSLETTER:
             return null;
           default:
             return null;

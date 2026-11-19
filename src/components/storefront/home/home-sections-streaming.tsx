@@ -1,5 +1,8 @@
+import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BannerPlacement, HomepageSectionType } from "@prisma/client";
+import { mediaUrlFromKey } from "@/lib/media";
 import { NovaHomeHeroSlider } from "@/components/storefront/nova/home-hero-slider";
 import { NovaGenderCategoryCards } from "@/components/storefront/nova/gender-category-cards";
 import { NovaTrustSection } from "@/components/storefront/nova/trust-section";
@@ -20,16 +23,27 @@ import {
   HomeGenderCardsSkeleton,
 } from "@/components/storefront/storefront-page-skeletons";
 import { CategoryStripSkeleton } from "@/components/storefront/nova/category-strip-scroller";
-import { loadDiscountedProducts, loadNewArrivals, loadStoreShellData } from "@/server/storefront/nav";
+import {
+  loadBestsellers,
+  loadDiscountedProducts,
+  loadFeaturedProducts,
+  loadHomeBrands,
+  loadNewArrivals,
+  loadStoreShellData,
+} from "@/server/storefront/nav";
 import { loadActiveBanners } from "@/server/storefront/load-banners";
 import { loadHomeCategoryCards } from "@/server/storefront/home-category-cards";
+import {
+  filterProductsForHomeCarousel,
+  hasHomeCarouselProducts,
+} from "@/lib/homepage/carousel-products";
 
 type Section = { type: HomepageSectionType; sortOrder: number };
 
 async function HomeBannerSection() {
   const heroBanners = await loadActiveBanners(BannerPlacement.HERO);
   if (heroBanners.length === 0) {
-    return <div className="h-0 overflow-hidden" aria-hidden />;
+    return null;
   }
   return <NovaHomeHeroSlider banners={heroBanners} />;
 }
@@ -43,24 +57,26 @@ async function HomeGenderCardsSection() {
 }
 
 async function HomeNewArrivalsSection() {
-  const newest = await loadNewArrivals(12);
-  if (newest.length === 0) {
+  const newest = await loadNewArrivals(24);
+  if (!hasHomeCarouselProducts(newest)) {
     return null;
   }
+  const products = filterProductsForHomeCarousel(newest);
   return (
     <section className="space-y-5">
       <NovaSectionHeading title="محصولات جدید" icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
-      <NovaProductCarousel products={newest} />
+      <NovaProductCarousel products={products} />
       <NovaSectionViewAllMobile href="/search?sort=new" />
     </section>
   );
 }
 
 async function HomeDiscountedSection() {
-  const discounted = await loadDiscountedProducts(12);
-  if (discounted.length === 0) {
+  const discounted = await loadDiscountedProducts(24);
+  if (!hasHomeCarouselProducts(discounted)) {
     return null;
   }
+  const products = filterProductsForHomeCarousel(discounted);
   return (
     <section className="space-y-5">
       <NovaSectionHeading
@@ -68,7 +84,7 @@ async function HomeDiscountedSection() {
         icon={<NovaTitleIcon />}
         viewAllHref="/search?sort=sale"
       />
-      <NovaProductCarousel products={discounted} showDiscountBadge />
+      <NovaProductCarousel products={products} showDiscountBadge />
       <NovaSectionViewAllMobile href="/search?sort=sale" />
     </section>
   );
@@ -77,6 +93,73 @@ async function HomeDiscountedSection() {
 async function HomeSocialSection() {
   const { settings } = await loadStoreShellData();
   return <NovaInstagramStrip handle={settings?.instagram} />;
+}
+
+async function HomeTrustSection() {
+  const { settings } = await loadStoreShellData();
+  return <NovaTrustSection title={settings?.storeName} body={settings?.defaultSeoDescription} />;
+}
+
+async function HomeFeaturedSection() {
+  const featured = await loadFeaturedProducts(24);
+  if (!hasHomeCarouselProducts(featured)) {
+    return null;
+  }
+  const products = filterProductsForHomeCarousel(featured);
+  return (
+    <section className="space-y-5">
+      <NovaSectionHeading title="منتخب‌ها" icon={<NovaTitleIcon />} />
+      <NovaProductCarousel products={products} />
+    </section>
+  );
+}
+
+async function HomeBestsellersSection() {
+  const bestsellers = await loadBestsellers(24);
+  if (!hasHomeCarouselProducts(bestsellers)) {
+    return null;
+  }
+  const products = filterProductsForHomeCarousel(bestsellers);
+  return (
+    <section className="space-y-5">
+      <NovaSectionHeading title="پرفروش‌ترین‌ها" icon={<NovaTitleIcon />} />
+      <NovaProductCarousel products={products} />
+    </section>
+  );
+}
+
+async function HomeBrandsSection() {
+  const brands = await loadHomeBrands();
+  if (!brands.length) {
+    return null;
+  }
+  return (
+    <section className="space-y-5">
+      <NovaSectionHeading title="برندها" icon={<NovaTitleIcon />} />
+      <div className="flex gap-3 overflow-x-auto pb-2 md:gap-4">
+        {brands.map((brand) => (
+          <Link
+            key={brand.slug}
+            href={`/brand/${brand.slug}`}
+            className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-muted)] px-3 ring-1 ring-gray-100 transition hover:ring-[var(--color-primary)] md:h-24 md:w-32"
+          >
+            {brand.logoKey ? (
+              <Image
+                src={mediaUrlFromKey(brand.logoKey)}
+                alt={brand.name}
+                width={112}
+                height={56}
+                unoptimized
+                className="max-h-14 w-auto object-contain"
+              />
+            ) : (
+              <span className="text-center text-sm font-medium text-gray-800">{brand.name}</span>
+            )}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function HomeSectionBlock({ section }: { section: Section }) {
@@ -99,7 +182,11 @@ function HomeSectionBlock({ section }: { section: Section }) {
         </div>
       );
     case HomepageSectionType.TRUST:
-      return <NovaTrustSection />;
+      return (
+        <Suspense fallback={<HomeTrustSectionSkeleton />}>
+          <HomeTrustSection />
+        </Suspense>
+      );
     case HomepageSectionType.NEW_ARRIVALS:
       return (
         <Suspense fallback={<HomeProductCarouselSectionSkeleton />}>
@@ -119,10 +206,23 @@ function HomeSectionBlock({ section }: { section: Section }) {
         </Suspense>
       );
     case HomepageSectionType.FEATURED:
+      return (
+        <Suspense fallback={<HomeProductCarouselSectionSkeleton />}>
+          <HomeFeaturedSection />
+        </Suspense>
+      );
     case HomepageSectionType.BESTSELLERS:
+      return (
+        <Suspense fallback={<HomeProductCarouselSectionSkeleton />}>
+          <HomeBestsellersSection />
+        </Suspense>
+      );
     case HomepageSectionType.BRANDS:
-    case HomepageSectionType.NEWSLETTER:
-      return null;
+      return (
+        <Suspense fallback={<HomeProductCarouselSectionSkeleton />}>
+          <HomeBrandsSection />
+        </Suspense>
+      );
     default:
       return null;
   }
@@ -144,6 +244,10 @@ export function HomepageConfigSkeleton() {
     <div className={HOME_PAGE_INNER_CLASS}>
       <HomeHeroSkeleton />
       <HomeCategoriesSectionSkeleton />
+      <HomeProductCarouselSectionSkeleton />
+      <HomeProductCarouselSectionSkeleton />
+      <HomeProductCarouselSectionSkeleton />
+      <HomeProductCarouselSectionSkeleton />
       <HomeTrustSectionSkeleton />
       <HomeProductCarouselSectionSkeleton />
       <HomeProductCarouselSectionSkeleton />

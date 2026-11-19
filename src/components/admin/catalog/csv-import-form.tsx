@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { t } from "@/lib/i18n";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -36,7 +37,7 @@ export function CsvImportForm() {
         importedProducts?: number;
       };
       if (!res.ok) {
-        setErrors(j.errors ?? [{ line: 0, message: j.error ?? t("errors.generic") }]);
+        setErrors(j.errors ?? [{ line: 0, message: adminErrorText(j, t("errors.generic")) }]);
         return;
       }
       setSuccess(

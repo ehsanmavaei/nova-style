@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { t } from "@/lib/i18n";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export function ThemeSettingsForm({ initialPrimary, initialAccent, initialRadius
       });
       if (!res.ok) {
         const j = (await res.json()) as { error?: string };
-        setError(j.error ?? t("errors.generic"));
+        setError(adminErrorText(j, t("errors.generic")));
         return;
       }
       setMessage(t("admin.theme.saved"));

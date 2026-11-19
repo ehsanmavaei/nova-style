@@ -176,7 +176,7 @@ describe.sequential("stage 6 acceptance (live db)", () => {
   it("manual order, returns and refunds respect restock stock logs", async () => {
     const staff = await prisma.staffUser.findFirstOrThrow();
     const variant = await prisma.productVariant.findFirstOrThrow({
-      where: { product: { slug: "pirahan-astin-boland-mardane" } },
+      where: { product: { slug: "pirahan-mardane-sefid" } },
     });
     await prisma.productVariant.update({
       where: { id: variant.id },

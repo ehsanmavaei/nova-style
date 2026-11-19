@@ -8,20 +8,34 @@ type Props = {
   groups: StoreFooterGroup[];
 };
 
-const ABOUT_COPY =
-  "از سال ۱۴۰۰ در نوا استایل پوشاک با دوخت اصل، پارچه باکیفیت و مشاوره طراحی لباس عرضه می‌شود؛ هدف ما استایل روزمره شماست.";
-const SOCIAL_LINE = "از طریق شبکه‌های اجتماعی روبه‌رو در هر ساعت از شبانه‌روز با ما در ارتباط باشید:";
-const COPYRIGHT = "تمامی حقوق مادی و معنوی این وب‌سایت برای مجموعه نوا استایل محفوظ است.";
+function text(value: string | null | undefined): string {
+  return value?.trim() ?? "";
+}
 
 export function StoreFooter({ settings, groups }: Props) {
-  const storeName = settings?.storeName ?? "فروشگاه نوا استایل | Nova Style";
-  const address = settings?.address?.split("|")[0]?.trim() ?? "اصفهان - میدان انقلاب";
-  const hours = settings?.address?.includes("|")
-    ? settings.address.split("|")[1]?.trim()
-    : "شنبه تا پنجشنبه از ساعت ۹ صبح الی ۱۷";
-  const phone = settings?.supportPhone ?? settings?.ownerPhone ?? "031-6193030";
-  const instagram = settings?.instagram ?? "Nova.style.shop";
-  const telegram = settings?.telegram;
+  const storeName = text(settings?.storeName);
+  const about = text(settings?.defaultSeoDescription);
+  const addressParts = (settings?.address ?? "").split("|");
+  const address = text(addressParts[0]);
+  const hours = text(addressParts[1]);
+  const phone = text(settings?.supportPhone) || text(settings?.ownerPhone);
+  const instagram = text(settings?.instagram);
+  const telegram = text(settings?.telegram);
+
+  const showAbout = Boolean(storeName || about);
+  const showContact = Boolean(address || phone || hours);
+  const instagramHref = instagram
+    ? instagram.startsWith("http")
+      ? instagram
+      : `https://instagram.com/${instagram.replace(/^@/, "")}`
+    : "";
+  const telegramHref = telegram
+    ? telegram.startsWith("http")
+      ? telegram
+      : `https://t.me/${telegram.replace(/^@/, "")}`
+    : "";
+  const whatsappHref = phone ? `https://wa.me/${phone.replace(/\D/g, "")}` : "";
+  const showSocial = Boolean(instagramHref || telegramHref || whatsappHref);
 
   const serviceGroup = groups.find((g) => /خدمات/.test(g.title)) ?? groups[0];
   const popularGroup = groups.find((g) => /محبوب/.test(g.title)) ?? groups[1];
@@ -30,61 +44,62 @@ export function StoreFooter({ settings, groups }: Props) {
     <footer className="mt-10 overflow-hidden rounded-b-[1.75rem] bg-[var(--surface-muted)]">
       <div className="mx-auto max-w-[1320px] px-4 py-10 md:px-8 md:py-12">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
-          <div className="space-y-3 md:col-span-2 lg:col-span-1">
-            <p className="text-base font-semibold text-gray-900">{storeName}</p>
-            <p className="text-sm leading-7 text-gray-600">{ABOUT_COPY}</p>
-          </div>
+          {showAbout ? (
+            <div className="space-y-3 md:col-span-2 lg:col-span-1">
+              {storeName ? <p className="text-base font-semibold text-gray-900">{storeName}</p> : null}
+              {about ? <p className="text-sm leading-7 text-gray-600">{about}</p> : null}
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 gap-8 md:col-span-2 lg:col-span-2 lg:grid-cols-2 lg:gap-10">
             {serviceGroup ? (
               <FooterLinkColumn title={serviceGroup.title} links={serviceGroup.links} />
             ) : null}
-            {popularGroup ? (
+            {popularGroup && popularGroup !== serviceGroup ? (
               <FooterLinkColumn title={popularGroup.title} links={popularGroup.links} />
             ) : null}
           </div>
-          <div className="space-y-3 md:col-span-2 lg:col-span-1">
-            <p className="text-sm font-semibold text-gray-900">اطلاعات تماس</p>
-            <ul className="space-y-2.5 text-sm leading-7 text-gray-600">
-              <BulletItem>{address}</BulletItem>
-              <BulletItem>
-                <a href={`tel:${phone.replace(/\s/g, "")}`} className="hover:text-[var(--color-primary)]">
-                  {phone}
-                </a>
-              </BulletItem>
-              <BulletItem>{hours}</BulletItem>
-            </ul>
-          </div>
+          {showContact ? (
+            <div className="space-y-3 md:col-span-2 lg:col-span-1">
+              <p className="text-sm font-semibold text-gray-900">اطلاعات تماس</p>
+              <ul className="space-y-2.5 text-sm leading-7 text-gray-600">
+                {address ? <BulletItem>{address}</BulletItem> : null}
+                {phone ? (
+                  <BulletItem>
+                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="hover:text-[var(--color-primary)]">
+                      {phone}
+                    </a>
+                  </BulletItem>
+                ) : null}
+                {hours ? <BulletItem>{hours}</BulletItem> : null}
+              </ul>
+            </div>
+          ) : null}
         </div>
-        <div className="mt-8 flex flex-col gap-4 border-t border-gray-200/80 pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-gray-600">{SOCIAL_LINE}</p>
-          <div className="flex items-center gap-3">
-            <SocialLink
-              href={instagram.startsWith("http") ? instagram : `https://instagram.com/${instagram.replace(/^@/, "")}`}
-              label="Instagram"
-            >
-              <SocialIcon kind="instagram" />
-            </SocialLink>
-            <SocialLink href={`https://wa.me/${phone.replace(/\D/g, "")}`} label="WhatsApp">
-              <SocialIcon kind="whatsapp" />
-            </SocialLink>
-            {telegram ? (
-              <SocialLink
-                href={telegram.startsWith("http") ? telegram : `https://t.me/${telegram.replace(/^@/, "")}`}
-                label="Telegram"
-              >
+        {showSocial ? (
+          <div className="mt-8 flex items-center gap-3 border-t border-gray-200/80 pt-6">
+            {instagramHref ? (
+              <SocialLink href={instagramHref} label="Instagram">
+                <SocialIcon kind="instagram" />
+              </SocialLink>
+            ) : null}
+            {whatsappHref ? (
+              <SocialLink href={whatsappHref} label="WhatsApp">
+                <SocialIcon kind="whatsapp" />
+              </SocialLink>
+            ) : null}
+            {telegramHref ? (
+              <SocialLink href={telegramHref} label="Telegram">
                 <SocialIcon kind="telegram" />
               </SocialLink>
-            ) : (
-              <SocialLink href="https://t.me/NovaStyleShop" label="Telegram">
-                <SocialIcon kind="telegram" />
-              </SocialLink>
-            )}
+            ) : null}
           </div>
+        ) : null}
+      </div>
+      {storeName ? (
+        <div className="bg-[var(--color-primary)] px-4 py-4 text-center text-sm leading-7 text-white">
+          <p>{storeName}</p>
         </div>
-      </div>
-      <div className="bg-[var(--color-primary)] px-4 py-4 text-center text-sm leading-7 text-white">
-        <p>{COPYRIGHT}</p>
-      </div>
+      ) : null}
     </footer>
   );
 }

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { t } from "@/lib/i18n";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { SkeletonTextLines } from "@/components/ui/skeletons";
@@ -93,7 +93,7 @@ export function ProductReviewsBlock({ productSlug }: { productSlug: string }) {
                 </div>
                 {r.title && <p className="mt-1 font-semibold">{r.title}</p>}
                 {r.body && <p className="mt-1 text-gray-700">{r.body}</p>}
-                <JalaliDate date={new Date(r.createdAt)} withTime className="mt-2 block text-xs text-gray-500" />
+                <FaDate value={r.createdAt} withTime className="mt-2 block text-xs text-gray-500" />
               </li>
             ))}
           </ul>

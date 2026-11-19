@@ -1,6 +1,8 @@
-import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
+import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
+import { stockLogReasonLabel } from "@/lib/inventory/stock-log-reason-labels";
+import { t } from "@/lib/i18n";
+import { prisma } from "@/server/db/prisma";
 
 export default async function AdminInventoryLogPage() {
   const rows = await prisma.stockLog.findMany({
@@ -31,8 +33,8 @@ export default async function AdminInventoryLogPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-gray-50">
-                <td className="p-3" dir="ltr">
-                  {r.createdAt.toISOString()}
+                <td className="p-3">
+                  <FaDate value={r.createdAt} withTime />
                 </td>
                 <td className="p-3">{r.variant.product.name}</td>
                 <td className="p-3" dir="ltr">
@@ -41,7 +43,7 @@ export default async function AdminInventoryLogPage() {
                 <td className="p-3" dir="ltr">
                   {r.oldOnHand} → {r.newOnHand}
                 </td>
-                <td className="p-3">{r.reason}</td>
+                <td className="p-3">{stockLogReasonLabel(r.reason)}</td>
                 <td className="p-3">{r.note ?? ""}</td>
                 <td className="p-3">{r.staff?.name ?? "—"}</td>
               </tr>

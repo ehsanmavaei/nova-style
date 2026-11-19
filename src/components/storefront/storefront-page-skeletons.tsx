@@ -25,9 +25,18 @@ export function HomeGenderCardsSkeleton() {
         <Skeleton className="h-6 w-6 rounded-full" />
         <Skeleton className="h-6 w-40" />
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="min-h-[220px] rounded-2xl md:min-h-[300px]" />
+          <div
+            key={i}
+            className={`rounded-3xl bg-[var(--surface-muted)] p-2.5 ${i === 0 ? "col-span-2 md:col-span-1" : ""}`}
+          >
+            <Skeleton className="aspect-[4/5] w-full rounded-xl" />
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -54,10 +63,10 @@ export function HomeProductCarouselSectionSkeleton() {
         <span className="hidden h-px min-w-[2rem] flex-1 bg-gray-200 md:block" aria-hidden />
       </div>
       <div className="flex gap-4 overflow-hidden pb-2">
-        {Array.from({ length: 4 }, (_, i) => (
+        {Array.from({ length: 5 }, (_, i) => (
           <div
             key={i}
-            className="w-[44vw] shrink-0 sm:w-[11.75rem] md:w-[calc((100%-3.75rem)/4)] md:max-w-[15rem]"
+            className="w-[44vw] shrink-0 sm:w-[11.75rem] md:w-[calc((100%-4rem)/5)] md:max-w-[15rem]"
           >
             <SkeletonProductCard />
           </div>
@@ -91,6 +100,10 @@ export function StoreHomePageSkeleton() {
       <div className={HOME_PAGE_INNER_CLASS}>
         <HomeHeroSkeleton />
         <HomeCategoriesSectionSkeleton />
+        <HomeProductCarouselSectionSkeleton />
+        <HomeProductCarouselSectionSkeleton />
+        <HomeProductCarouselSectionSkeleton />
+        <HomeProductCarouselSectionSkeleton />
         <HomeTrustSectionSkeleton />
         <HomeProductCarouselSectionSkeleton />
         <HomeProductCarouselSectionSkeleton />

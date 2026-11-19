@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { applyDefaultHomepageSectionOrder } from "@/lib/homepage/default-section-order";
 import { t } from "@/lib/i18n";
+import { readAdminError } from "@/lib/permissions/permission-labels";
 
 type Section = {
   id: string;
@@ -14,6 +16,7 @@ type Section = {
 export function AdminHomepageSections() {
   const [items, setItems] = useState<Section[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -47,8 +50,17 @@ export function AdminHomepageSections() {
     setItems((prev) => prev.map((s) => (s.id === id ? { ...s, isVisible: !s.isVisible } : s)));
   }
 
+  function resetToDefault() {
+    if (!window.confirm(t("admin.content.homepage.resetConfirm"))) {
+      return;
+    }
+    setItems((prev) => applyDefaultHomepageSectionOrder(prev));
+    setMessage(null);
+  }
+
   async function save() {
     setSaving(true);
+    setError(null);
     try {
     const res = await fetch("/api/admin/homepage-sections", {
       method: "PATCH",
@@ -60,6 +72,8 @@ export function AdminHomepageSections() {
     if (res.ok) {
       setMessage(t("admin.content.homepage.saved"));
       await load();
+    } else {
+      setError(await readAdminError(res, t("errors.generic")));
     }
     } finally {
       setSaving(false);
@@ -85,9 +99,15 @@ export function AdminHomepageSections() {
           </li>
         ))}
       </ul>
-      <Button type="button" loading={saving} onClick={() => void save()}>
-        {t("admin.content.homepage.save")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" loading={saving} onClick={() => void save()}>
+          {t("admin.content.homepage.save")}
+        </Button>
+        <Button type="button" variant="secondary" disabled={loading || saving} onClick={resetToDefault}>
+          {t("admin.content.homepage.reset")}
+        </Button>
+      </div>
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {message && <p className="text-green-700">{message}</p>}
     </div>
   );

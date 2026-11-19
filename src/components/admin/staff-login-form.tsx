@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { t } from "@/lib/i18n";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -26,11 +27,11 @@ export function StaffLoginForm() {
       if (!res.ok) {
         let message = t("errors.generic");
         try {
-          const j = (await res.json()) as { error?: string };
-          if (j.error) message = j.error;
+          const j = (await res.json()) as { error?: string; message?: string };
+          message = adminErrorText(j, t("errors.generic"));
         } catch {
           if (res.status === 403) {
-            message = t("errors.generic");
+            message = t("errors.permissionDenied");
           }
         }
         setError(message);

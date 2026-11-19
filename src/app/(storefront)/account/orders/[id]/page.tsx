@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { formatToman } from "@/lib/money/format-price";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -41,6 +41,9 @@ export default async function AccountOrderDetailPage({ params }: Props) {
         <p>
           {t("account.orders.total")}: {formatToman(order.grandTotal)}
         </p>
+        <p className="text-gray-600">
+          <FaDate value={order.createdAt} withTime />
+        </p>
         <ul className="mt-4 divide-y divide-gray-100">
           {order.items.map((line) => (
             <li key={line.id} className="flex justify-between py-2">
@@ -59,7 +62,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
             <li key={ev.id}>
               <p className="font-medium">{statusLabel(ev.toStatus)}</p>
               {ev.note && <p className="text-gray-600">{ev.note}</p>}
-              <JalaliDate date={ev.createdAt} withTime className="text-xs text-gray-500" />
+              <FaDate value={ev.createdAt} withTime className="text-xs text-gray-500" />
             </li>
           ))}
         </ol>

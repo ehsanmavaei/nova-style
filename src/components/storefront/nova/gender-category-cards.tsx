@@ -5,71 +5,68 @@ import { CategoryFallbackIcon } from "@/components/storefront/nova/category-fall
 import { categoryImageLgUrl } from "@/lib/catalog/category-image-url";
 import type { HomeCategoryCardItem } from "@/server/storefront/home-category-cards";
 
-const GRID_COLS: Record<number, string> = {
-  1: "md:grid-cols-1",
-  2: "md:grid-cols-2",
-  3: "md:grid-cols-3",
-  4: "md:grid-cols-4",
-};
+function desktopGridClass(count: number): string {
+  if (count === 1) return "md:grid-cols-1";
+  if (count === 3) return "md:grid-cols-3";
+  return "md:grid-cols-2";
+}
 
 export function NovaGenderCategoryCards({ cards }: { cards: HomeCategoryCardItem[] }) {
   if (!cards.length) {
     return null;
   }
 
-  const gridClass = GRID_COLS[Math.min(cards.length, 4)] ?? "md:grid-cols-3";
+  const gridClass = desktopGridClass(cards.length);
+  const threeOnMobile = cards.length === 3;
 
   return (
     <section className="space-y-5">
       <NovaSectionHeading title="دسته‌بندی محصولات" icon={<NovaTitleIcon />} viewAllHref="/search" />
-      <div className={`grid gap-4 ${gridClass}`}>
-        {cards.map((c, index) => (
-          <div
-            key={c.slug}
-            className="relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl bg-white p-5 md:min-h-[300px] md:p-6"
-          >
-            <CategoryHalo />
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[1] relative h-44 w-36 md:bottom-3 md:start-4 md:h-52 md:w-40">
-              {c.imageKey ? (
-                <StorefrontImage
-                  src={categoryImageLgUrl(c.imageKey)!}
-                  alt={c.name}
-                  fill
-                  priority={index === 0}
-                  className="object-contain object-bottom mix-blend-multiply"
-                  sizes="(max-width: 768px) 144px, 208px"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <CategoryFallbackIcon slug={c.slug} iconName={c.iconName} />
-                </div>
-              )}
-            </div>
-            <div className="relative z-10 ms-auto max-w-[52%] space-y-3 text-start">
-              <h3 className="text-lg font-semibold text-gray-900">{c.name}</h3>
-              <Link
-                href={c.href}
-                className="inline-flex items-center gap-1 rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-800 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-              >
-                مشاهده
-                <span aria-hidden className="text-xs">
+      <div className={`grid grid-cols-2 gap-3 ${gridClass} md:gap-4`}>
+        {cards.map((c, index) => {
+          const imageUrl = categoryImageLgUrl(c.imageKey);
+          const mobileSpanClass =
+            threeOnMobile && index === 0 ? "col-span-2 md:col-span-1" : "";
+          return (
+            <Link
+              key={c.slug}
+              href={c.href}
+              className={`group flex flex-col gap-2.5 rounded-3xl bg-[var(--surface-muted)] p-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${mobileSpanClass}`}
+            >
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[var(--color-primary)]/8">
+                {imageUrl ? (
+                  <StorefrontImage
+                    src={imageUrl}
+                    alt={c.name}
+                    fill
+                    priority={index === 0}
+                    className="object-cover object-center transition-transform duration-300 ease-out motion-reduce:transition-none group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
+                    sizes={
+                      threeOnMobile && index === 0
+                        ? "(max-width: 768px) 92vw, 300px"
+                        : "(max-width: 768px) 44vw, 300px"
+                    }
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <CategoryFallbackIcon slug={c.slug} iconName={c.iconName} />
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <h3 className="min-w-0 flex-1 text-base font-medium leading-snug text-gray-900">{c.name}</h3>
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm text-white"
+                  aria-hidden
+                >
                   ‹
                 </span>
-              </Link>
-            </div>
-          </div>
-        ))}
+              </div>
+            </Link>
+          );
+        })}
       </div>
       <NovaSectionViewAllMobile href="/search" />
     </section>
-  );
-}
-
-function CategoryHalo() {
-  return (
-    <span
-      className="pointer-events-none absolute bottom-8 start-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-[var(--surface-muted)] opacity-90 md:h-44 md:w-44"
-      aria-hidden
-    />
   );
 }

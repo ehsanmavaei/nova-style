@@ -6,16 +6,15 @@ type Props = {
 };
 
 export function NovaInstagramStrip({ handle, instagramUrl }: Props) {
-  const display = handle?.replace(/^@/, "") ?? "Nova.style.shop";
-  const href = instagramUrl ?? `https://instagram.com/${display}`;
+  const display = handle?.replace(/^@/, "").trim() ?? "";
+  const explicitUrl = instagramUrl?.trim() ?? "";
+  if (!display && !explicitUrl) return null;
+  const href = explicitUrl || `https://instagram.com/${display}`;
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-[var(--surface-muted)] px-4 py-8 md:px-10 md:py-10">
       <WavyBg />
       <div className="relative z-10 flex flex-col items-center gap-5 md:flex-row md:items-center md:justify-between">
-        <p className="max-w-xl text-center text-base leading-8 text-gray-800 md:text-start md:text-lg">
-          یه عالمه استایل ترند و جدید تو پیجمون منتظرته!
-        </p>
         <Link
           href={href}
           target="_blank"
@@ -23,7 +22,7 @@ export function NovaInstagramStrip({ handle, instagramUrl }: Props) {
           className="inline-flex items-center gap-2.5 rounded-2xl bg-white px-5 py-3 text-sm font-medium text-[var(--color-primary)] shadow-sm ring-1 ring-gray-100 transition hover:ring-[var(--color-primary)]"
         >
           <InstagramIcon />
-          <span dir="ltr">{display}</span>
+          <span dir="ltr">{display || href}</span>
         </Link>
       </div>
     </section>

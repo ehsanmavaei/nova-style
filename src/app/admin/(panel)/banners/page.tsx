@@ -1,11 +1,56 @@
-import { AdminBannersForm } from "@/components/admin/admin-banners-form";
+import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
+import { PageHeader } from "@/components/ui/page-header";
+import { BannersAdminPanel, type BannerRow } from "@/components/admin/banners/banners-admin-panel";
+import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
 
-export default function AdminBannersPage() {
+export default async function AdminBannersPage() {
+  const [banners, categories, pages] = await Promise.all([
+    prisma.banner.findMany({ orderBy: [{ placement: "asc" }, { sortOrder: "asc" }] }),
+    prisma.category.findMany({
+      where: { deletedAt: null, isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { name: true, slug: true },
+    }),
+    prisma.page.findMany({
+      where: { isPublished: true },
+      orderBy: { title: "asc" },
+      select: { title: true, slug: true },
+    }),
+  ]);
+
+  const linkOptions: MenuLinkOption[] = [
+    ...categories.map((c) => ({
+      value: `/c/${c.slug}`,
+      label: `${c.name} (/c/${c.slug})`,
+      group: "category" as const,
+    })),
+    ...pages.map((p) => ({
+      value: `/page/${p.slug}`,
+      label: `${p.title} (/page/${p.slug})`,
+      group: "page" as const,
+    })),
+  ];
+
+  const initialBanners: BannerRow[] = banners.map((b) => ({
+    id: b.id,
+    title: b.title,
+    subtitle: b.subtitle,
+    ctaLabel: b.ctaLabel,
+    imageKey: b.imageKey,
+    mobileImageKey: b.mobileImageKey,
+    link: b.link,
+    placement: b.placement,
+    isActive: b.isActive,
+    sortOrder: b.sortOrder,
+    startsAt: b.startsAt?.toISOString() ?? null,
+    endsAt: b.endsAt?.toISOString() ?? null,
+  }));
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("admin.content.banners.title")}</h1>
-      <AdminBannersForm />
+    <div className="space-y-6">
+      <PageHeader title={t("admin.content.banners.title")} description={t("admin.content.banners.description")} />
+      <BannersAdminPanel initialBanners={initialBanners} linkOptions={linkOptions} />
     </div>
   );
 }

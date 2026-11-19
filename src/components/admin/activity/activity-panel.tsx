@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FaDate } from "@/components/ui/fa-date";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
@@ -49,7 +50,7 @@ export function ActivityPanel() {
               <span className="font-medium text-gray-900">
                 {item.action} · {item.entityType} · {item.entityId.slice(0, 8)}
               </span>
-              <time className="text-gray-500">{new Date(item.createdAt).toLocaleString("fa-IR")}</time>
+              <FaDate value={item.createdAt} withTime className="text-gray-500" />
             </div>
             <p className="text-gray-600">
               {item.staff

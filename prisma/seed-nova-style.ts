@@ -1,8 +1,8 @@
+import { upsertHomepageSectionsToDefault } from "../src/lib/homepage/default-section-order";
 import {
   BannerPlacement,
   DiscountAppliesTo,
   DiscountKind,
-  HomepageSectionType,
   MenuLocation,
   OrderStatus,
   PrismaClient,
@@ -173,30 +173,7 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
     await prisma.smsTemplate.updateMany({ where: { event }, data: { body } });
   }
 
-  const orderTypes: HomepageSectionType[] = [
-    HomepageSectionType.BANNER,
-    HomepageSectionType.CATEGORIES,
-    HomepageSectionType.TRUST,
-    HomepageSectionType.NEW_ARRIVALS,
-    HomepageSectionType.DISCOUNTED,
-    HomepageSectionType.SOCIAL,
-  ];
-  const hidden: HomepageSectionType[] = [
-    HomepageSectionType.FEATURED,
-    HomepageSectionType.BESTSELLERS,
-    HomepageSectionType.BRANDS,
-    HomepageSectionType.NEWSLETTER,
-  ];
-  for (let i = 0; i < orderTypes.length; i++) {
-    const type = orderTypes[i]!;
-    const row = await prisma.homepageSection.findFirst({ where: { type } });
-    if (row) await prisma.homepageSection.update({ where: { id: row.id }, data: { sortOrder: i, isVisible: true } });
-    else await prisma.homepageSection.create({ data: { type, sortOrder: i, isVisible: true, config: {} } });
-  }
-  for (const type of hidden) {
-    const row = await prisma.homepageSection.findFirst({ where: { type } });
-    if (row) await prisma.homepageSection.update({ where: { id: row.id }, data: { isVisible: false } });
-  }
+  await upsertHomepageSectionsToDefault(prisma);
 
   const brands: Record<string, string> = {};
   for (const [slug, name] of [
@@ -630,6 +607,8 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   await prisma.banner.create({
     data: {
       title: "انواع پیراهن خنک زنانه",
+      subtitle: "در کالکشن بهار نوا استایل",
+      ctaLabel: "مشاهده محصولات",
       imageKey: heroKeys.keyLg,
       mobileImageKey: heroKeys.keyMd,
       link: "/c/lebas-zanane",

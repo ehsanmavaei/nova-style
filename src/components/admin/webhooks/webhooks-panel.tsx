@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -51,12 +52,17 @@ export function WebhooksPanel() {
       await load();
       setMessage(t("admin.webhooks.created"));
     } else {
-      setMessage(t("errors.generic"));
+      setMessage(adminErrorText(data, t("errors.generic")));
     }
   }
 
   async function remove(id: string) {
-    await fetch(`/api/admin/webhooks?id=${id}`, { method: "DELETE" });
+    setMessage(null);
+    const res = await fetch(`/api/admin/webhooks?id=${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      setMessage(await readAdminError(res, t("errors.generic")));
+      return;
+    }
     await load();
   }
 

@@ -7,6 +7,7 @@ import {
   PackageMinus,
   TrendingUp,
 } from "lucide-react";
+import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
@@ -157,6 +158,7 @@ export default async function AdminDashboardPage() {
                 <Th>{t("admin.orders.number")}</Th>
                 <Th>{t("auth.customer.phoneLabel")}</Th>
                 <Th>{t("admin.orders.status")}</Th>
+                <Th>{t("inventory.logWhen")}</Th>
                 <Th>{t("checkout.grandTotal")}</Th>
               </Tr>
             </THead>
@@ -176,6 +178,9 @@ export default async function AdminDashboardPage() {
                   </Td>
                   <Td>
                     <OrderStatusBadge status={o.status} />
+                  </Td>
+                  <Td>
+                    <FaDate value={o.createdAt} withTime />
                   </Td>
                   <Td>{formatToman(o.grandTotal)}</Td>
                 </Tr>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { OrderDetailPanel } from "@/components/admin/order-detail-panel";
 import { formatToman } from "@/lib/money/format-price";
@@ -48,6 +49,12 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             <dt>{t("checkout.grandTotal")}</dt>
             <dd>{formatToman(item.grandTotal)}</dd>
           </div>
+          <div>
+            <dt>{t("inventory.logWhen")}</dt>
+            <dd>
+              <FaDate value={item.createdAt} withTime />
+            </dd>
+          </div>
           <div className="sm:col-span-2">
             <dt>{t("checkout.address")}</dt>
             <dd>
@@ -84,8 +91,11 @@ export default async function AdminOrderDetailPage({ params }: Props) {
         <h2 className="font-semibold">{t("admin.payments.title")}</h2>
         <ul className="text-sm">
           {item.payments.map((p) => (
-            <li key={p.id}>
-              {p.provider} — {paymentStatusLabel(p.status)} — {formatToman(p.amount)}
+            <li key={p.id} className="flex flex-wrap gap-2">
+              <FaDate value={p.createdAt} withTime className="text-gray-500" />
+              <span>
+                {p.provider} — {paymentStatusLabel(p.status)} — {formatToman(p.amount)}
+              </span>
             </li>
           ))}
         </ul>

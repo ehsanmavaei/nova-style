@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { MenuLocation, ProductStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
+import { PAID_ORDER_STATUSES } from "@/server/orders/paid-statuses";
 import type { StoreFooterGroup, StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
 
 export type { StoreFooterGroup, StoreHeaderLink, StoreNavCategory };
@@ -188,4 +189,85 @@ export function loadDiscountedProducts(limit = 8) {
     ["discounted-products-v1", String(limit)],
     { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
   )();
+}
+
+const homeProductCarouselInclude = {
+  variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" as const }, take: 1 },
+  images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
+};
+
+async function loadBestsellersUncached(limit = 12) {
+  const since = new Date();
+  since.setDate(since.getDate() - 90);
+
+  const aggregates = await prisma.orderItem.groupBy({
+    by: ["productId"],
+    where: {
+      productId: { not: null },
+      order: {
+        status: { in: PAID_ORDER_STATUSES },
+        createdAt: { gte: since },
+      },
+    },
+    _sum: { quantity: true },
+    orderBy: { _sum: { quantity: "desc" } },
+    take: limit * 10,
+  });
+
+  const orderedIds = aggregates.map((a) => a.productId).filter((id): id is string => id != null);
+  if (orderedIds.length === 0) {
+    return [];
+  }
+
+  const products = await prisma.product.findMany({
+    where: {
+      id: { in: orderedIds },
+      deletedAt: null,
+      status: ProductStatus.PUBLISHED,
+    },
+    include: homeProductCarouselInclude,
+  });
+
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const ordered: typeof products = [];
+  for (const id of orderedIds) {
+    const product = byId.get(id);
+    if (product && product.images.length > 0) {
+      ordered.push(product);
+      if (ordered.length >= limit) break;
+    }
+  }
+  return ordered;
+}
+
+export function loadBestsellers(limit = 12) {
+  if (!storefrontCacheEnabled()) return loadBestsellersUncached(limit);
+  return unstable_cache(
+    () => loadBestsellersUncached(limit),
+    ["bestsellers-v1", String(limit)],
+    { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
+  )();
+}
+
+export type HomeBrandItem = {
+  name: string;
+  slug: string;
+  logoKey: string | null;
+};
+
+async function loadHomeBrandsUncached(): Promise<HomeBrandItem[]> {
+  return prisma.brand.findMany({
+    where: { deletedAt: null, isActive: true },
+    orderBy: { name: "asc" },
+    take: 12,
+    select: { name: true, slug: true, logoKey: true },
+  });
+}
+
+export function loadHomeBrands() {
+  if (!storefrontCacheEnabled()) return loadHomeBrandsUncached();
+  return unstable_cache(loadHomeBrandsUncached, ["home-brands-v1"], {
+    revalidate: STOREFRONT_CACHE_SEC,
+    tags: ["homepage", "products"],
+  })();
 }

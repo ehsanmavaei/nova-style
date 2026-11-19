@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { t } from "@/lib/i18n";
 
 type QuestionRow = {
@@ -68,7 +68,7 @@ export function ProductQuestionsBlock({ productSlug }: { productSlug: string }) 
                 {q.authorName}: {q.body}
               </p>
               {q.answer && <p className="mt-2 text-gray-700">{t("questions.answer")}: {q.answer}</p>}
-              <JalaliDate date={new Date(q.createdAt)} className="mt-2 block text-xs text-gray-500" />
+              <FaDate value={q.createdAt} className="mt-2 block text-xs text-gray-500" />
             </li>
           ))}
         </ul>

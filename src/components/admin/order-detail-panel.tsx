@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FaDate } from "@/components/ui/fa-date";
 import { ORDER_STATUS_OPTIONS, orderStatusLabel } from "@/lib/admin/status-labels";
 import { t } from "@/lib/i18n";
+import { readAdminError } from "@/lib/permissions/permission-labels";
 
 type Event = { id: string; toStatus: string; note: string | null; createdAt: string };
 type Note = { id: string; body: string; staff: { name: string } };
@@ -39,7 +41,7 @@ export function OrderDetailPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus, trackingCode: tracking || undefined }),
     });
-    setMsg(res.ok ? t("admin.orders.saved") : t("errors.generic"));
+    setMsg(res.ok ? t("admin.orders.saved") : await readAdminError(res, t("errors.generic")));
     if (res.ok) window.location.reload();
     } finally {
       setStatusBusy(false);
@@ -54,7 +56,11 @@ export function OrderDetailPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body: note }),
     });
-    if (res.ok) window.location.reload();
+    if (!res.ok) {
+      setMsg(await readAdminError(res, t("errors.generic")));
+      return;
+    }
+    window.location.reload();
     } finally {
       setNoteBusy(false);
     }
@@ -69,7 +75,7 @@ export function OrderDetailPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount, kind, restock: true }),
     });
-    setMsg(res.ok ? t("admin.orders.refundDone") : t("errors.generic"));
+    setMsg(res.ok ? t("admin.orders.refundDone") : await readAdminError(res, t("errors.generic")));
   } finally {
     setRefundBusy(false);
   }
@@ -128,6 +134,7 @@ export function OrderDetailPanel({
         <ul className="mt-1 space-y-1 text-xs text-gray-600">
           {events.map((e) => (
             <li key={e.id}>
+              <FaDate value={e.createdAt} withTime className="text-gray-500" /> —{" "}
               {orderStatusLabel(e.toStatus)} {e.note ? `— ${e.note}` : ""}
             </li>
           ))}

@@ -1,4 +1,5 @@
 import { OrderStatus, Prisma } from "@prisma/client";
+import { formatFaDateKey, formatFaMonthKey } from "@/lib/date/format-fa";
 import { availableToSell, isLowStock } from "@/lib/inventory/availability";
 import { prisma } from "@/server/db/prisma";
 import { PAID_ORDER_STATUSES } from "@/server/orders/paid-statuses";
@@ -231,16 +232,29 @@ export async function runSalesReport(type: ReportType, from: Date, to: Date): Pr
   }
 }
 
+function withPersianDateColumns(type: ReportType, rows: unknown[]): Record<string, unknown>[] {
+  return rows.map((row) => {
+    const r = { ...(row as Record<string, unknown>) };
+    if (type === "by_day" && typeof r.day === "string") {
+      r.dayFa = formatFaDateKey(r.day);
+    }
+    if (type === "by_month" && typeof r.month === "string") {
+      r.monthFa = formatFaMonthKey(r.month);
+    }
+    return r;
+  });
+}
+
 export function reportRowsToCsv(type: ReportType, rows: unknown[]): string {
   if (!rows.length) {
     return "";
   }
-  const first = rows[0] as Record<string, unknown>;
+  const enriched = withPersianDateColumns(type, rows);
+  const first = enriched[0]!;
   const headers = Object.keys(first);
   const lines = [headers.join(",")];
-  for (const row of rows) {
-    const r = row as Record<string, unknown>;
-    lines.push(headers.map((h) => csvEscape(String(r[h] ?? ""))).join(","));
+  for (const row of enriched) {
+    lines.push(headers.map((h) => csvEscape(String(row[h] ?? ""))).join(","));
   }
   return lines.join("\n");
 }

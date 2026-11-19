@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { StaffRole } from "@prisma/client";
 import { t } from "@/lib/i18n";
+import { FaDate } from "@/components/ui/fa-date";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { readAdminError } from "@/lib/permissions/permission-labels";
+import { RolePermissionsEditor } from "@/components/admin/staff/role-permissions-editor";
 
 type StaffRow = {
   id: string;
@@ -12,6 +15,7 @@ type StaffRow = {
   name: string;
   role: StaffRole;
   isActive: boolean;
+  createdAt: string;
 };
 
 const ROLES: StaffRole[] = ["OWNER", "MANAGER", "ORDER_HANDLER", "CONTENT_EDITOR"];
@@ -26,6 +30,12 @@ export function StaffPanel() {
   const [password, setPassword] = useState("");
   const [newRole, setNewRole] = useState<StaffRole>(StaffRole.CONTENT_EDITOR);
   const [message, setMessage] = useState<string | null>(null);
+  const [messageError, setMessageError] = useState(false);
+
+  function notify(text: string, isError = false) {
+    setMessage(text);
+    setMessageError(isError);
+  }
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/staff");
@@ -44,10 +54,24 @@ export function StaffPanel() {
   const checked = new Set(rolePermissions[selectedRole] ?? []);
 
   function togglePerm(key: string) {
-    const next = new Set(checked);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    setRolePermissions((prev) => ({ ...prev, [selectedRole]: [...next] }));
+    setRolePermissions((prev) => {
+      const next = new Set(prev[selectedRole] ?? []);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return { ...prev, [selectedRole]: [...next] };
+    });
+  }
+
+  function toggleGroup(keys: string[]) {
+    setRolePermissions((prev) => {
+      const next = new Set(prev[selectedRole] ?? []);
+      const allOn = keys.every((key) => next.has(key));
+      for (const key of keys) {
+        if (allOn) next.delete(key);
+        else next.add(key);
+      }
+      return { ...prev, [selectedRole]: [...next] };
+    });
   }
 
   async function saveRolePermissions() {
@@ -60,7 +84,10 @@ export function StaffPanel() {
         permissionKeys: rolePermissions[selectedRole] ?? [],
       }),
     });
-    setMessage(res.ok ? t("admin.staff.permissionsSaved") : t("errors.generic"));
+    notify(
+      res.ok ? t("admin.staff.permissionsSaved") : await readAdminError(res, t("errors.generic")),
+      !res.ok,
+    );
   }
 
   async function createStaff(e: React.FormEvent) {
@@ -75,25 +102,32 @@ export function StaffPanel() {
       setPhone("");
       setName("");
       setPassword("");
-      setMessage(t("admin.staff.created"));
+      notify(t("admin.staff.created"));
       await load();
     } else {
-      setMessage(t("errors.generic"));
+      notify(await readAdminError(res, t("errors.generic")), true);
     }
   }
 
   async function toggleActive(row: StaffRow) {
-    await fetch(`/api/admin/staff/${row.id}`, {
+    setMessage(null);
+    const res = await fetch(`/api/admin/staff/${row.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isActive: !row.isActive }),
     });
+    if (!res.ok) {
+      notify(await readAdminError(res, t("errors.generic")), true);
+      return;
+    }
     await load();
   }
 
   return (
     <div className="space-y-6">
-      {message ? <p className="text-sm text-[var(--color-primary)]">{message}</p> : null}
+      {message ? (
+        <p className={`text-sm ${messageError ? "text-red-600" : "text-[var(--color-primary)]"}`}>{message}</p>
+      ) : null}
       <section className="space-y-3 rounded border border-gray-200 bg-white p-4">
         <h2 className="font-semibold">{t("admin.staff.createTitle")}</h2>
         <form className="grid gap-3 md:grid-cols-2" onSubmit={createStaff}>
@@ -133,6 +167,7 @@ export function StaffPanel() {
                   {s.phone} · {t(`admin.staff.roles.${s.role}`)}
                   {!s.isActive ? ` · ${t("admin.staff.inactive")}` : ""}
                 </p>
+                <FaDate value={s.createdAt} withTime className="text-xs text-gray-500" />
               </div>
               <Button type="button" variant="secondary" onClick={() => void toggleActive(s)}>
                 {s.isActive ? t("admin.staff.deactivate") : t("admin.staff.activate")}
@@ -155,14 +190,12 @@ export function StaffPanel() {
             </option>
           ))}
         </select>
-        <div className="grid max-h-64 gap-2 overflow-y-auto md:grid-cols-2">
-          {permissionKeys.map((key) => (
-            <label key={key} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={checked.has(key)} onChange={() => togglePerm(key)} />
-              <span>{key}</span>
-            </label>
-          ))}
-        </div>
+        <RolePermissionsEditor
+          permissionKeys={permissionKeys}
+          selected={checked}
+          onToggle={togglePerm}
+          onToggleGroup={toggleGroup}
+        />
         <Button type="button" onClick={() => void saveRolePermissions()}>
           {t("admin.staff.savePermissions")}
         </Button>

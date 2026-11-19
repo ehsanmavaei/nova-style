@@ -8,33 +8,45 @@ import {
   type CropQueueItem,
 } from "@/components/admin/catalog/product-image-crop-modal";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { categoryImageThumbUrl } from "@/lib/catalog/category-image-url";
+import { mediaUrlFromKey } from "@/lib/media";
 import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
   PRODUCT_IMAGE_MAX_BYTES,
 } from "@/lib/catalog/product-images";
 
 type Props = {
-  categoryId: string | null;
+  categoryId?: string | null;
   imageKey: string | null;
   onImageKeyChange: (key: string | null) => void;
   layout?: "default" | "modal";
+  /** بارگذاری مستقیم برای بنر (بدون نیاز به ذخیرهٔ دسته). */
+  uploadTarget?: "category" | "banner";
+  onBannerUploaded?: (keys: { imageKey: string; mobileImageKey: string | null } | null) => void;
+  fieldLabel?: string;
 };
 
 export function CategoryImageField({
-  categoryId,
+  categoryId = null,
   imageKey,
   onImageKeyChange,
   layout = "default",
+  uploadTarget = "category",
+  onBannerUploaded,
+  fieldLabel,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [cropItem, setCropItem] = useState<CropQueueItem | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const previewUrl = categoryImageThumbUrl(imageKey);
+  const previewUrl =
+    uploadTarget === "banner" && imageKey ? mediaUrlFromKey(imageKey) : categoryImageThumbUrl(imageKey);
   const isModal = layout === "modal";
+  const isBanner = uploadTarget === "banner";
+  const canUpload = isBanner || Boolean(categoryId);
 
   function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -54,7 +66,7 @@ export function CategoryImageField({
   }
 
   async function uploadBlob(blob: Blob, fileName: string) {
-    if (!categoryId) {
+    if (!canUpload) {
       setError(t("catalog.categories.saveBeforeImage"));
       return;
     }
@@ -63,17 +75,27 @@ export function CategoryImageField({
     try {
       const form = new FormData();
       form.set("file", new File([blob], fileName, { type: blob.type }));
-      const res = await fetch(`/api/admin/categories/${categoryId}/image`, {
-        method: "POST",
-        body: form,
-      });
+      const res = await fetch(
+        isBanner ? "/api/admin/banners/upload" : `/api/admin/categories/${categoryId}/image`,
+        { method: "POST", body: form },
+      );
       if (!res.ok) {
         const j = (await res.json()) as { error?: string };
-        setError(j.error ?? t("errors.generic"));
+        setError(adminErrorText(j, t("errors.generic")));
         return;
       }
-      const j = (await res.json()) as { imageKey?: string };
-      onImageKeyChange(j.imageKey ?? null);
+      if (isBanner) {
+        const j = (await res.json()) as { imageKey?: string; mobileImageKey?: string | null };
+        if (!j.imageKey) {
+          setError(t("errors.generic"));
+          return;
+        }
+        onImageKeyChange(j.imageKey);
+        onBannerUploaded?.({ imageKey: j.imageKey, mobileImageKey: j.mobileImageKey ?? null });
+      } else {
+        const j = (await res.json()) as { imageKey?: string };
+        onImageKeyChange(j.imageKey ?? null);
+      }
       if (cropItem?.objectUrl) URL.revokeObjectURL(cropItem.objectUrl);
       setCropItem(null);
     } catch {
@@ -84,14 +106,20 @@ export function CategoryImageField({
   }
 
   async function removeImage() {
-    if (!categoryId || !imageKey) return;
+    if (!imageKey) return;
     if (!window.confirm(t("catalog.categories.removeImageConfirm"))) return;
+    if (isBanner) {
+      onImageKeyChange(null);
+      onBannerUploaded?.(null);
+      return;
+    }
+    if (!categoryId) return;
     setUploading(true);
     setError(null);
     try {
       const res = await fetch(`/api/admin/categories/${categoryId}/image`, { method: "DELETE" });
       if (!res.ok) {
-        setError(t("errors.generic"));
+        setError(await readAdminError(res, t("errors.generic")));
         return;
       }
       onImageKeyChange(null);
@@ -139,24 +167,24 @@ export function CategoryImageField({
       <Button
         type="button"
         variant="secondary"
-        disabled={!categoryId || uploading}
+        disabled={!canUpload || uploading}
         onClick={() => inputRef.current?.click()}
       >
         {imageKey ? t("catalog.categories.replaceImage") : t("catalog.categories.uploadImage")}
       </Button>
-      {imageKey && categoryId ? (
+      {imageKey && canUpload ? (
         <Button type="button" variant="secondary" disabled={uploading} onClick={() => void removeImage()}>
           <Trash2 className="h-4 w-4" aria-hidden />
           {t("catalog.categories.removeImage")}
         </Button>
       ) : null}
-      {!categoryId ? <p className="text-xs text-gray-500">{t("catalog.categories.saveBeforeImage")}</p> : null}
+      {!canUpload ? <p className="text-xs text-gray-500">{t("catalog.categories.saveBeforeImage")}</p> : null}
     </div>
   );
 
   return (
     <div className="space-y-2">
-      <span className="text-sm font-medium text-gray-700">{t("catalog.categories.image")}</span>
+      <span className="text-sm font-medium text-gray-700">{fieldLabel ?? t("catalog.categories.image")}</span>
       {isModal ? (
         <div className="flex flex-col items-center gap-3">
           {previewBox}

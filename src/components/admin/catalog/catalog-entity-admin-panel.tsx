@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -107,7 +108,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
       });
       if (!res.ok) {
         const j = (await res.json()) as { error?: string };
-        setError(j.error ?? t("errors.generic"));
+        setError(adminErrorText(j, t("errors.generic")));
         return;
       }
       toast.show(labels.saved, "success");
@@ -127,7 +128,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
     try {
       const res = await fetch(`${apiBase(kind)}/${row.id}`, { method: "DELETE" });
       if (!res.ok) {
-        toast.show(t("errors.generic"), "error");
+        toast.show(await readAdminError(res, t("errors.generic")), "error");
         return;
       }
       toast.show(labels.deleted, "success");

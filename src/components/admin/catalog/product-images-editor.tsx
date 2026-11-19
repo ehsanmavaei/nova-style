@@ -8,6 +8,7 @@ import {
   type CropQueueItem,
 } from "@/components/admin/catalog/product-image-crop-modal";
 import { t } from "@/lib/i18n";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
   PRODUCT_IMAGE_MAX_BYTES,
@@ -123,10 +124,10 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
       const res = await fetch("/api/admin/uploads", { method: "POST", body: fd });
       const j = (await res.json()) as ImagesMutationResponse;
       if (!res.ok) {
-        toast.show(j.error ?? t("errors.generic"), "error");
+        toast.show(adminErrorText(j, t("errors.generic")), "error");
         setPendingUploads((p) =>
           p.map((x) =>
-            x.id === pendingId ? { ...x, status: "error" as const, error: j.error ?? t("errors.generic") } : x,
+            x.id === pendingId ? { ...x, status: "error" as const, error: adminErrorText(j, t("errors.generic")) } : x,
           ),
         );
         return false;
@@ -157,7 +158,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
       URL.revokeObjectURL(previewUrl);
       setPendingUploads((p) => p.filter((x) => x.id !== pendingId));
       if (!res.ok) {
-        toast.show(j.error ?? t("errors.generic"), "error");
+        toast.show(adminErrorText(j, t("errors.generic")), "error");
         return false;
       }
       applyServerImages(j);
@@ -272,7 +273,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
     const res = await fetch(`/api/admin/products/${productId}/images/${image.id}`, { method: "DELETE" });
     const j = (await res.json()) as ImagesMutationResponse;
     if (!res.ok) {
-      toast.show(j.error ?? t("errors.generic"), "error");
+      toast.show(adminErrorText(j, t("errors.generic")), "error");
       setImages((prev) => sortImages([...prev, image]));
       return;
     }
@@ -304,7 +305,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
     });
     const j = (await res.json()) as ImagesMutationResponse;
     if (!res.ok) {
-      toast.show(j.error ?? t("errors.generic"), "error");
+      toast.show(adminErrorText(j, t("errors.generic")), "error");
       setImages(prev);
       return;
     }
@@ -320,7 +321,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
     });
     const j = (await res.json()) as ImagesMutationResponse;
     if (!res.ok) {
-      toast.show(j.error ?? t("errors.generic"), "error");
+      toast.show(adminErrorText(j, t("errors.generic")), "error");
       setImages(rollback);
       return;
     }

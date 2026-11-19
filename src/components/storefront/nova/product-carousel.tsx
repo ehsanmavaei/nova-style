@@ -2,6 +2,10 @@
 
 import { useCallback, useRef } from "react";
 import { NovaProductCard } from "@/components/storefront/nova/nova-product-card";
+import {
+  filterProductsForHomeCarousel,
+  MIN_HOME_CAROUSEL_PRODUCTS,
+} from "@/lib/homepage/carousel-products";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 
 type ProductRow = Product & { variants: ProductVariant[]; images: ProductImage[] };
@@ -13,6 +17,7 @@ type Props = {
 
 export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const visible = filterProductsForHomeCarousel(products);
 
   const scroll = useCallback((dir: -1 | 1) => {
     const el = scrollerRef.current;
@@ -22,7 +27,7 @@ export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   }, []);
 
-  if (!products.length) return null;
+  if (visible.length < MIN_HOME_CAROUSEL_PRODUCTS) return null;
 
   return (
     <div className="relative">
@@ -46,8 +51,8 @@ export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
         ref={scrollerRef}
         className="flex gap-4 overflow-x-auto pb-2 scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((p) => (
-          <div key={p.id} className="w-[44vw] shrink-0 sm:w-[11.75rem] md:w-[calc((100%-3.75rem)/4)] md:max-w-[15rem]">
+        {visible.map((p) => (
+          <div key={p.id} className="w-[44vw] shrink-0 sm:w-[11.75rem] md:w-[calc((100%-4rem)/5)] md:max-w-[15rem]">
             <NovaProductCard product={p} showDiscountBadge={showDiscountBadge} className="w-full" />
           </div>
         ))}

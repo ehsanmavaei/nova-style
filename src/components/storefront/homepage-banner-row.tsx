@@ -5,6 +5,8 @@ import { mediaUrlFromKey } from "@/lib/media";
 export type StoreBanner = {
   id: string;
   title: string;
+  subtitle?: string | null;
+  ctaLabel?: string | null;
   imageKey: string;
   mobileImageKey: string | null;
   link: string | null;

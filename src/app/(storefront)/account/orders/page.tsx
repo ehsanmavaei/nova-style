@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { formatToman } from "@/lib/money/format-price";
 import { t } from "@/lib/i18n";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -32,7 +32,7 @@ export default async function AccountOrdersPage() {
                   {t("account.orders.number")} {o.number}
                 </Link>
                 <p className="text-gray-600">{statusLabel(o.status)}</p>
-                <JalaliDate date={o.createdAt} withTime className="text-xs text-gray-500" />
+                <FaDate value={o.createdAt} withTime className="text-xs text-gray-500" />
               </div>
               <span>{formatToman(o.grandTotal)}</span>
             </li>

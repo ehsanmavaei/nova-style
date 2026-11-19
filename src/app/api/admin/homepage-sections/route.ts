@@ -1,4 +1,5 @@
 import { HomepageSectionType } from "@prisma/client";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -46,6 +47,8 @@ export async function PATCH(req: Request): Promise<NextResponse> {
       }),
     ),
   );
+  revalidateTag("homepage");
+  revalidatePath("/");
   const items = await prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } });
   return NextResponse.json({ items });
 }

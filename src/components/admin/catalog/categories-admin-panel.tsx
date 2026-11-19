@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { CategoryImageField } from "@/components/admin/catalog/category-image-field";
 import { t } from "@/lib/i18n";
+import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -76,7 +77,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
           body: JSON.stringify({ order: ordered.map((r) => r.id) }),
         });
         if (!res.ok) {
-          toast.show(t("errors.generic"), "error");
+          toast.show(await readAdminError(res, t("errors.generic")), "error");
           setRows(initialRows);
           return;
         }
@@ -166,7 +167,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
       });
       if (!res.ok) {
         const j = (await res.json()) as { error?: string };
-        setError(j.error ?? t("errors.generic"));
+        setError(adminErrorText(j, t("errors.generic")));
         return;
       }
       const j = (await res.json()) as { item?: { id: string } };
@@ -190,7 +191,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
     try {
       const res = await fetch(`/api/admin/categories/${row.id}`, { method: "DELETE" });
       if (!res.ok) {
-        toast.show(t("errors.generic"), "error");
+        toast.show(await readAdminError(res, t("errors.generic")), "error");
         return;
       }
       toast.show(t("catalog.categories.deleted"), "success");

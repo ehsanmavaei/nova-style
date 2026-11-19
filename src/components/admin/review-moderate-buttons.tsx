@@ -3,31 +3,41 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
+import { readAdminError } from "@/lib/permissions/permission-labels";
 
 export function ReviewModerateButtons({ reviewId }: { reviewId: string }) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function moderate(action: "approve" | "reject") {
     setBusy(true);
+    setError(null);
     try {
-    await fetch(`/api/admin/reviews/${reviewId}/moderate`, {
+    const res = await fetch(`/api/admin/reviews/${reviewId}/moderate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action }),
     });
+    if (!res.ok) {
+      setError(await readAdminError(res, t("errors.generic")));
+      return;
+    }
     window.location.reload();
     } finally {
-      setBusy(false);
+    setBusy(false);
     }
   }
   return (
-    <div className="mt-2 flex gap-2">
+    <div className="mt-2 space-y-2">
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <div className="flex gap-2">
       <Button type="button" loading={busy} onClick={() => void moderate("approve")}>
         {t("admin.content.reviews.approve")}
       </Button>
       <Button type="button" variant="secondary" loading={busy} disabled={busy} onClick={() => void moderate("reject")}>
         {t("admin.content.reviews.reject")}
       </Button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { JalaliDate } from "@/components/ui/jalali-date";
+import { FaDate } from "@/components/ui/fa-date";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
@@ -32,7 +32,7 @@ export default async function AccountReviewsPage() {
               {r.title && <p className="font-semibold">{r.title}</p>}
               {r.body && <p className="text-gray-700">{r.body}</p>}
               {r.orderItemId && <Badge variant="success">{t("reviews.verifiedBadge")}</Badge>}
-              <JalaliDate date={r.createdAt} withTime className="mt-2 block text-xs text-gray-500" />
+              <FaDate value={r.createdAt} withTime className="mt-2 block text-xs text-gray-500" />
             </li>
           ))}
         </ul>

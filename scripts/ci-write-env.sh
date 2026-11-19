@@ -40,7 +40,6 @@ else
   S3_REGION=${S3_REGION:-ir-thr-at1}
   S3_PREFIX=${S3_PREFIX:-ci/}
 fi
-DEMO_MODE=${DEMO_MODE:-true}
 EOF
 
 echo "ci-write-env: wrote $ENV_FILE"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
+import { adminErrorText } from "@/lib/permissions/permission-labels";
 
 export function ManualPhoneOrderForm() {
   const [phone, setPhone] = useState("");
@@ -35,7 +36,11 @@ export function ManualPhoneOrderForm() {
       }),
     });
     const j = (await res.json()) as { order?: { orderNumber: string }; error?: string };
-    setMessage(res.ok ? t("admin.orders.manualCreated", { number: j.order?.orderNumber ?? "" }) : j.error ?? t("errors.generic"));
+    setMessage(
+      res.ok
+        ? t("admin.orders.manualCreated", { number: j.order?.orderNumber ?? "" })
+        : adminErrorText(j, t("errors.generic")),
+    );
     } finally {
       setLoading(false);
     }
