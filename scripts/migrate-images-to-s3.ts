@@ -3,8 +3,10 @@
  * Do NOT point this at locally regenerated ./storage — use production files or an rsync copy.
  *
  * Usage:
- *   npx tsx --env-file=.env scripts/migrate-images-to-s3.ts /path/to/storage [--dry-run] [--verify-only]
+ *   npm run s3:migrate -- /path/to/storage [--dry-run] [--verify-only]
  */
+import "dotenv/config";
+
 import { createReadStream } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";

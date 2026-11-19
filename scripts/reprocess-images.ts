@@ -2,6 +2,8 @@
  * Regenerate thumb/md/lg/(xl) from the largest stored variant for each product image and category.
  * Cannot add detail that was lost when the source was downscaled — those need a fresh upload from the original file.
  */
+import "dotenv/config";
+
 import { prisma } from "../src/server/db/prisma";
 import { getObjectBuffer, headObject, ObjectNotFoundError } from "../src/lib/storage";
 import { categoryImageVariantKeys } from "../src/lib/catalog/category-image-url";

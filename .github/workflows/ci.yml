@@ -75,9 +75,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run audit:prod
-      - run: npx prisma migrate deploy
-      - run: NODE_ENV=development npm run db:seed
-      - run: NODE_ENV=development npm run db:seed:starter
+      - name: Migrate and seed database
+        env:
+          NODE_ENV: development
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          REDIS_URL: ${{ env.REDIS_URL }}
+          SESSION_SECRET: ${{ env.SESSION_SECRET }}
+          WEBHOOK_ENCRYPTION_KEY: ${{ env.WEBHOOK_ENCRYPTION_KEY }}
+          APP_URL: ${{ env.APP_URL }}
+          SMS_PROVIDER: ${{ env.SMS_PROVIDER }}
+          PAYMENT_PROVIDER: ${{ env.PAYMENT_PROVIDER }}
+          ZARINPAL_MERCHANT_ID: ${{ env.ZARINPAL_MERCHANT_ID }}
+          CI_SEED_SKIP_S3_UPLOAD: ${{ env.CI_SEED_SKIP_S3_UPLOAD }}
+          ADMIN_PHONE: ${{ env.ADMIN_PHONE }}
+          ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+        run: |
+          npx prisma migrate deploy
+          npm run db:seed
+          npm run db:seed:starter
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:ci

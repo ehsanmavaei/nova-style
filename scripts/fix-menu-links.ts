@@ -1,8 +1,10 @@
 /**
  * Idempotent menu + page fixes (safe on production; no menu deletes).
- * Run: npx tsx --env-file=.env scripts/fix-menu-links.ts
+ * Run: npm run db:fix-menu
  * Prod: node /app/scripts/fix-menu-links.prod.cjs  (inside app container)
  */
+import "dotenv/config";
+
 import { MenuLocation } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 

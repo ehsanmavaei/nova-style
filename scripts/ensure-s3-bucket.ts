@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { ensureBucket, validateStorageEnv } from "../src/lib/storage";
 
 async function main(): Promise<void> {

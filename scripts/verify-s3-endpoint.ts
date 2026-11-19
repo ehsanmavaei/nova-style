@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { HeadBucketCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { getS3Client, normalizeS3Endpoint, validateStorageEnv } from "../src/lib/storage";
 

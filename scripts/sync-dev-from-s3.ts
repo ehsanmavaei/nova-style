@@ -2,8 +2,10 @@
  * Copy production objects (unprefixed keys) into the dev prefix (S3_PREFIX, e.g. dev/).
  * Requires DATABASE_URL and S3_* with S3_PREFIX set for local dev.
  *
- * Usage: npx tsx --env-file=.env scripts/sync-dev-from-s3.ts [--dry-run]
+ * Usage: npm run s3:sync-dev -- [--dry-run]
  */
+import "dotenv/config";
+
 import { collectReferencedMediaKeys } from "../src/lib/media-keys";
 import {
   copyObjectFromUnprefixedSource,

@@ -1,6 +1,8 @@
 /**
  * Deletes transactional/junk data; keeps bootstrap + OWNER. Optional --keep-starter.
  */
+import "dotenv/config";
+
 import { PrismaClient } from "@prisma/client";
 import { requireNonProduction } from "./lib/db-guard";
 import {

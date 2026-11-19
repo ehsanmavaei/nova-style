@@ -2,6 +2,8 @@
  * Read-only database audit: row counts per table + masked samples.
  * Uses only SELECT / COUNT queries via Prisma $queryRaw.
  */
+import "dotenv/config";
+
 import { PrismaClient, StaffRole } from "@prisma/client";
 import { readFileSync } from "node:fs";
 import path from "node:path";

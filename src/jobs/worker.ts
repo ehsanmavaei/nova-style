@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { Worker, Queue } from "bullmq";
 import { createBullMqConnection } from "./bullmq-redis";
 import { runJob } from "./processors";

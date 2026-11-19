@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 process.env.SEED_LOCAL_STORAGE ??= "1";
 
 import { requireNonProduction } from "../scripts/lib/db-guard";

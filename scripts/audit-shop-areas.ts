@@ -1,6 +1,8 @@
 /**
  * Read-only shop content audit (SELECT only).
  */
+import "dotenv/config";
+
 import { PrismaClient, ProductStatus } from "@prisma/client";
 import { parseDatabaseUrl, formatDatabaseTarget } from "./lib/parse-database-url";
 

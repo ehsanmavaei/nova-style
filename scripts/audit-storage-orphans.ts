@@ -2,6 +2,8 @@
  * List storage objects with no matching key in the database.
  * Delete only with --confirm (still requires requireNonProduction).
  */
+import "dotenv/config";
+
 import { PrismaClient } from "@prisma/client";
 import { deleteObject, listObjects } from "../src/lib/storage";
 import { requireNonProduction } from "./lib/db-guard";

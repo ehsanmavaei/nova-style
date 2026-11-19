@@ -1,6 +1,8 @@
 /**
  * Legacy Nova Style demo catalog (destructive). Manual only — not used in prod-init or db:seed.
  */
+import "dotenv/config";
+
 import { requireNonProduction } from "../scripts/lib/db-guard";
 import { seedNovaStyle } from "./seed-nova-style";
 import { prisma } from "../src/server/db/prisma";
