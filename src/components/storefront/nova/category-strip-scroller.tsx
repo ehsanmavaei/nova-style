@@ -1,7 +1,7 @@
 "use client";
 
 import { StorefrontImage } from "@/components/storefront/storefront-image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CategoryFallbackIcon } from "@/components/storefront/nova/category-fallback-icon";
 import { categoryImageMdUrl } from "@/lib/catalog/category-image-url";

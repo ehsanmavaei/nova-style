@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { t } from "@/lib/i18n";
+import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -58,7 +60,9 @@ export function CustomerLoginForm({ onVerified, redirectTo }: Props) {
       if (onVerified) {
         onVerified();
       } else {
-        window.location.href = redirectTo ?? "/";
+        const m = window.location.pathname.match(/^\/(fa|en)(\/|$)/);
+        const loc: ShopLocale = isShopLocale(m?.[1]) ? m![1]! : "fa";
+        window.location.href = localizeStorefrontPath(redirectTo ?? "/", loc);
       }
     } catch {
       setError(t("errors.generic"));

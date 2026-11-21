@@ -1,9 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { memoryRateLimit } from "@/server/rate-limit/memory";
 import { subscribeNewsletter } from "@/server/newsletter/subscribe";
+import { redirectStorefront } from "@/lib/i18n/server-redirect";
 
 export async function subscribeNewsletterAction(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
@@ -11,12 +11,12 @@ export async function subscribeNewsletterAction(formData: FormData) {
   const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "127.0.0.1";
   const rl = memoryRateLimit(`newsletter-action:${ip}`, 8, 60_000);
   if (!rl.allowed) {
-    redirect(`/?newsletter=rate`);
+    await redirectStorefront("/?newsletter=rate");
   }
   try {
     await subscribeNewsletter(phone);
-    redirect(`/?newsletter=ok`);
+    await redirectStorefront("/?newsletter=ok");
   } catch {
-    redirect(`/?newsletter=invalid`);
+    await redirectStorefront("/?newsletter=invalid");
   }
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { isShopLocale, LOCALE_COOKIE } from "@/i18n/config";
+import { isShopLocale, LOCALE_COOKIE, type ShopLocale } from "@/i18n/config";
+import { isNonLocalizedPath, isUnprefixedStorefrontPath, localizeStorefrontPath } from "@/lib/i18n/storefront-path";
+import { DEFAULT_LOCALE } from "@/i18n/config";
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -8,6 +10,8 @@ const CSRF_SKIP_PREFIXES = [
   "/api/payments/zarinpal",
   "/api/health",
 ];
+
+const SKIP_REDIRECT_PREFIXES = ["/admin", "/api", "/_next", "/fonts"];
 
 function sameSite(req: NextRequest): boolean {
   const host = req.headers.get("host");
@@ -52,8 +56,38 @@ function applySecurityHeaders(res: NextResponse): void {
   res.headers.set("Content-Security-Policy", csp);
 }
 
+function localeFromPathname(pathname: string): ShopLocale | null {
+  const m = pathname.match(/^\/(fa|en)(\/|$)/);
+  const loc = m?.[1];
+  return isShopLocale(loc) ? loc : null;
+}
+
+function setLocaleCookie(res: NextResponse, locale: ShopLocale, secure: boolean): void {
+  res.cookies.set(LOCALE_COOKIE, locale, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure,
+    path: "/",
+    maxAge: 60 * 60 * 24 * 400,
+  });
+}
+
+function shouldSkipRedirect(pathname: string): boolean {
+  if (pathname === "/favicon.ico" || pathname === "/robots.txt" || pathname === "/sitemap.xml") {
+    return true;
+  }
+  if (SKIP_REDIRECT_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return true;
+  }
+  if (isNonLocalizedPath(pathname)) {
+    return true;
+  }
+  return false;
+}
+
 export function middleware(req: NextRequest): NextResponse {
   const path = req.nextUrl.pathname;
+
   if (
     MUTATING.has(req.method) &&
     path.startsWith("/api/") &&
@@ -63,16 +97,42 @@ export function middleware(req: NextRequest): NextResponse {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
+  const secure = process.env.NODE_ENV === "production";
+  const pathLocale = localeFromPathname(path);
   const cookieLocale = req.cookies.get(LOCALE_COOKIE)?.value;
-  const requestHeaders = new Headers(req.headers);
-  if (isShopLocale(cookieLocale)) {
-    requestHeaders.set("x-shop-locale", cookieLocale);
+
+  if (!shouldSkipRedirect(path)) {
+    if (pathLocale) {
+      const requestHeaders = new Headers(req.headers);
+      requestHeaders.set("x-shop-locale", pathLocale);
+      const res = NextResponse.next({ request: { headers: requestHeaders } });
+      if (cookieLocale !== pathLocale) {
+        setLocaleCookie(res, pathLocale, secure);
+      }
+      applySecurityHeaders(res);
+      return res;
+    }
+
+    if (isUnprefixedStorefrontPath(path)) {
+      const targetLocale: ShopLocale = isShopLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
+      const localized = localizeStorefrontPath(path, targetLocale);
+      const url = req.nextUrl.clone();
+      url.pathname = localized;
+      const res = NextResponse.redirect(url, 308);
+      setLocaleCookie(res, targetLocale, secure);
+      res.headers.set("x-shop-locale", targetLocale);
+      applySecurityHeaders(res);
+      return res;
+    }
   }
 
-  const res = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  const requestHeaders = new Headers(req.headers);
+  const headerLocale = pathLocale ?? (isShopLocale(cookieLocale) ? cookieLocale : null);
+  if (headerLocale) {
+    requestHeaders.set("x-shop-locale", headerLocale);
+  }
 
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
   applySecurityHeaders(res);
   return res;
 }

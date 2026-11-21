@@ -1,0 +1,81 @@
+import { DEFAULT_LOCALE, isShopLocale, type ShopLocale } from "@/i18n/config";
+
+const LOCALE_SEGMENT = /^\/(fa|en)(?=\/|$)/;
+
+/** Paths that never get a locale prefix (admin, api, static assets). */
+export function isNonLocalizedPath(path: string): boolean {
+  return (
+    path.startsWith("/admin") ||
+    path.startsWith("/api") ||
+    path.startsWith("/_next") ||
+    path.startsWith("/fonts") ||
+    path.startsWith("/uploads") ||
+    path.startsWith("/images") ||
+    path === "/favicon.ico" ||
+    path === "/robots.txt" ||
+    path === "/sitemap.xml"
+  );
+}
+
+export function stripLocalePrefix(pathname: string): { locale: ShopLocale | null; pathname: string } {
+  const m = pathname.match(/^\/(fa|en)(\/.*)?$/);
+  if (!m) {
+    return { locale: null, pathname };
+  }
+  const locale = m[1];
+  if (!isShopLocale(locale)) {
+    return { locale: null, pathname };
+  }
+  const rest = m[2] ?? "/";
+  return { locale, pathname: rest === "" ? "/" : rest };
+}
+
+export function localizeStorefrontPath(path: string, locale: ShopLocale): string {
+  if (!path || path.startsWith("http://") || path.startsWith("https://") || path.startsWith("#")) {
+    return path;
+  }
+  if (path.startsWith("?")) {
+    return path;
+  }
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (isNonLocalizedPath(normalized)) {
+    return normalized;
+  }
+  if (LOCALE_SEGMENT.test(normalized)) {
+    return normalized;
+  }
+  if (normalized === "/") {
+    return `/${locale}`;
+  }
+  return `/${locale}${normalized}`;
+}
+
+/** Whether this pathname is a legacy unprefixed storefront path (needs 308). */
+export function isUnprefixedStorefrontPath(pathname: string): boolean {
+  if (pathname === "/" || pathname === "") {
+    return true;
+  }
+  if (LOCALE_SEGMENT.test(pathname)) {
+    return false;
+  }
+  if (isNonLocalizedPath(pathname)) {
+    return false;
+  }
+  return (
+    pathname.startsWith("/p/") ||
+    pathname.startsWith("/c/") ||
+    pathname.startsWith("/brand/") ||
+    pathname.startsWith("/page/") ||
+    pathname.startsWith("/search") ||
+    pathname.startsWith("/cart") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/faq") ||
+    pathname === "/ui-kit"
+  );
+}
+
+export function defaultLocalePath(locale: ShopLocale = DEFAULT_LOCALE): string {
+  return `/${locale}`;
+}

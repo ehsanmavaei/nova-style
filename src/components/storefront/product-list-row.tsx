@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { formatToman } from "@/lib/money/format-price";

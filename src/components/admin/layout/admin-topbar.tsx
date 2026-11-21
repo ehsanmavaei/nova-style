@@ -71,7 +71,7 @@ export function AdminTopbar({
               </div>
             </form>
           ) : null}
-          <LanguageSwitcher current={locale} compact />
+          <LanguageSwitcher current={locale} compact variant="admin" />
           <AdminUserMenu name={staffName} phone={staffPhone} />
         </div>
       </div>

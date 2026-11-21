@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { t } from "@/lib/i18n";
 import type { StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";

@@ -70,7 +70,7 @@ async function getCustomerPreferredLocale(): Promise<ShopLocale | null> {
   return fromPrismaLocale(customer?.preferredLocale);
 }
 
-/** Cookie -> customer preference -> store default (per locked decision order). */
+/** URL (via middleware header) -> cookie -> customer preference -> store default. */
 export async function resolveLocale(): Promise<ShopLocale> {
   const h = await headers();
   const headerLocale = h.get("x-shop-locale");
@@ -98,4 +98,16 @@ export async function resolveLocaleFromRequest(request: Request): Promise<ShopLo
     return fromCookie;
   }
   return getStoreDefaultLocale();
+}
+
+export async function resolveCheckoutLocaleForCustomer(customerId: string): Promise<ShopLocale> {
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { preferredLocale: true },
+  });
+  const fromCustomer = fromPrismaLocale(customer?.preferredLocale);
+  if (fromCustomer) {
+    return fromCustomer;
+  }
+  return resolveLocale();
 }

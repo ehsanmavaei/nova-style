@@ -1,11 +1,11 @@
 import { defineRouting } from "next-intl/routing";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE } from "./config";
 
-/** Phase 1: no URL prefix; locale from cookie. Phase 2 switches to `as-needed` or `always`. */
+/** Storefront URLs always include /fa or /en. Admin and API stay unprefixed. */
 export const routing = defineRouting({
   locales: [...LOCALES],
   defaultLocale: DEFAULT_LOCALE,
-  localePrefix: "never",
+  localePrefix: "always",
   localeDetection: false,
   localeCookie: {
     name: LOCALE_COOKIE,

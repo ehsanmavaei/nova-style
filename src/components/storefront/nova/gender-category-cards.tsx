@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { NovaSectionHeading, NovaTitleIcon, NovaSectionViewAllMobile } from "@/components/storefront/nova/section-heading";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import { CategoryFallbackIcon } from "@/components/storefront/nova/category-fallback-icon";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { t } from "@/lib/i18n";
 
 const links = [

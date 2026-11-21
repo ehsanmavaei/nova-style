@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { formatToman } from "@/lib/money/format-price";
 import { variantUnitPrice } from "@/lib/money/variant-price";
 

@@ -1,18 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ShopLocale } from "@/i18n/config";
+import { usePathname as useI18nPathname, useRouter as useI18nRouter } from "@/i18n/navigation";
+import { useRouter as useNextRouter } from "next/navigation";
 import { t } from "@/lib/i18n";
-
 type Props = {
   current: ShopLocale;
   className?: string;
   compact?: boolean;
+  /** Storefront: navigate to same path in the other locale. Admin: refresh only. */
+  variant?: "storefront" | "admin";
 };
 
-export function LanguageSwitcher({ current, className = "", compact = false }: Props) {
-  const router = useRouter();
+export function LanguageSwitcher({
+  current,
+  className = "",
+  compact = false,
+  variant = "storefront",
+}: Props) {
+  const storefrontRouter = useI18nRouter();
+  const storefrontPathname = useI18nPathname();
+  const nextRouter = useNextRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +42,13 @@ export function LanguageSwitcher({ current, className = "", compact = false }: P
         return;
       }
       startTransition(() => {
-        router.refresh();
+        if (variant === "storefront") {
+          const search = typeof window !== "undefined" ? window.location.search : "";
+          const path = `${storefrontPathname}${search}`;
+          storefrontRouter.replace(path, { locale: next });
+        } else {
+          nextRouter.refresh();
+        }
       });
     } catch {
       setError(t("errors.generic"));
@@ -54,6 +69,7 @@ export function LanguageSwitcher({ current, className = "", compact = false }: P
           compact ? "min-h-[36px]" : "min-h-[40px]"
         }`}
         aria-label={`${t("locale.label")}: ${label}`}
+        data-testid="language-switcher"
       >
         {label}
       </button>

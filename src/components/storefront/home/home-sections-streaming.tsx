@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { BannerPlacement, HomepageSectionType } from "@prisma/client";
 import { mediaUrlFromKey } from "@/lib/media";

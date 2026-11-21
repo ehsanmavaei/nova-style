@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { t } from "@/lib/i18n";
 import { StoreHeaderLazyCart, StoreHeaderLazyMenu } from "@/components/storefront/store-header-lazy-chrome";
 import type { StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
@@ -48,7 +48,7 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories,
               <StoreSearchForm className="w-full" />
             </div>
             <div className="hidden items-center gap-3 lg:flex">
-              <LanguageSwitcher current={locale} compact />
+              <LanguageSwitcher current={locale} compact variant="storefront" />
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm text-gray-800 hover:border-[var(--color-primary)]"
@@ -61,7 +61,7 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories,
             </div>
           </div>
           <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 lg:hidden">
-            <LanguageSwitcher current={locale} compact />
+            <LanguageSwitcher current={locale} compact variant="storefront" />
             <StoreHeaderLazyCart variant="icon" />
             <Link href="/login" className="flex h-10 w-10 items-center justify-center text-gray-700" aria-label="ورود">
               <UserIcon />

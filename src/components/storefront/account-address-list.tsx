@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { SkeletonTextLines } from "@/components/ui/skeletons";
 import { t } from "@/lib/i18n";
@@ -62,9 +63,9 @@ export function AccountAddressList() {
     return (
       <p className="text-sm text-gray-600">
         {t("checkout.noAddress")}{" "}
-        <a href="/checkout" className="text-[var(--color-primary)] underline">
+        <Link href="/checkout" className="text-[var(--color-primary)] underline">
           {t("checkout.addAddress")}
-        </a>
+        </Link>
       </p>
     );
   }
