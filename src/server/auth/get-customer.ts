@@ -1,9 +1,11 @@
 import { SessionSubject } from "@prisma/client";
+import { bootstrapRequestI18n } from "@/lib/i18n/request-store";
 import { prisma } from "@/server/db/prisma";
 import { getCustomerSessionToken } from "./session-cookie";
 import { findValidSession } from "./session";
 
 export async function getCurrentCustomer() {
+  await bootstrapRequestI18n();
   const token = await getCustomerSessionToken();
   if (!token) {
     return null;

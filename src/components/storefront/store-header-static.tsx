@@ -4,6 +4,8 @@ import { t } from "@/lib/i18n";
 import { StoreHeaderLazyCart, StoreHeaderLazyMenu } from "@/components/storefront/store-header-lazy-chrome";
 import type { StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
 import { mediaUrlFromKey } from "@/lib/media";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import type { ShopLocale } from "@/i18n/config";
 import { StoreSearchForm } from "@/components/storefront/store-search-form";
 
 type Props = {
@@ -11,9 +13,10 @@ type Props = {
   logoKey?: string | null;
   headerLinks: StoreHeaderLink[];
   categories: StoreNavCategory[];
+  locale: ShopLocale;
 };
 
-export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories }: Props) {
+export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories, locale }: Props) {
   const categoryLinks = categories.length
     ? categories
     : [{ name: t("store.nav.categories"), slug: "", href: "/search" }];
@@ -45,6 +48,7 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories 
               <StoreSearchForm className="w-full" />
             </div>
             <div className="hidden items-center gap-3 lg:flex">
+              <LanguageSwitcher current={locale} compact />
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm text-gray-800 hover:border-[var(--color-primary)]"
@@ -57,6 +61,7 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories 
             </div>
           </div>
           <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 lg:hidden">
+            <LanguageSwitcher current={locale} compact />
             <StoreHeaderLazyCart variant="icon" />
             <Link href="/login" className="flex h-10 w-10 items-center justify-center text-gray-700" aria-label="ورود">
               <UserIcon />

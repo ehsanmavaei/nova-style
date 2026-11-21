@@ -282,6 +282,7 @@
       "inventory": "موجودی",
       "inventoryLog": "گزارش موجودی",
       "settingsTheme": "تم فروشگاه",
+      "settingsLocalization": "زبان پیش‌فرض",
       "reviews": "دیدگاه‌ها",
       "questions": "پرسش‌ها",
       "banners": "بنرها",
@@ -500,6 +501,13 @@
       "title": "درخواست‌های مرجوعی",
       "approve": "تأیید",
       "reject": "رد"
+    },
+    "localization": {
+      "title": "زبان و محلی‌سازی",
+      "defaultLocale": "زبان پیش‌فرض فروشگاه",
+      "hint": "بازدیدکنندانی که زبان خود را انتخاب نکرده‌اند این زبان را می‌بینند.",
+      "save": "ذخیره",
+      "saved": "ذخیره شد."
     },
     "theme": {
       "title": "تنظیمات تم",
@@ -939,6 +947,11 @@
     "phonePlaceholder": "09xxxxxxxxx",
     "submit": "عضویت",
     "subscribed": "عضویت شما ثبت شد."
+  },
+  "locale": {
+    "label": "زبان",
+    "fa": "فارسی",
+    "en": "English"
   },
   "ui": {
     "close": "بستن"

@@ -94,6 +94,7 @@ jobs:
           npm run db:seed
           npm run db:seed:starter
       - run: npm run lint
+      - run: npm run check:messages
       - run: npm run typecheck
       - run: npm run test:ci
       - run: npm run build

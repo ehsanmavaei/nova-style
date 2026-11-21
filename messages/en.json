@@ -1,0 +1,1035 @@
+{
+  "app": {
+    "name": "Sample Store",
+    "metaTitle": "Store",
+    "metaDescription": "Online store"
+  },
+  "home": {
+    "title": "Welcome",
+    "subtitle": "Store foundation with theme and authentication is ready.",
+    "samplePrice": "Sample price:",
+    "toman": "Toman",
+    "sampleJalali": "Sample Jalali date:",
+    "ctaLogin": "Sign in / Register with mobile",
+    "footerHint": "Other routes will be completed in later phases.",
+    "footerAdmin": "Admin",
+    "linkUiKit": "Component library"
+  },
+  "store": {
+    "meta": {
+      "listing": "Category",
+      "listingDescription": "Product listing",
+      "brand": "Brand"
+    },
+    "home": {
+      "lead": "Latest products and special offers.",
+      "categories": "Categories",
+      "featured": "Featured",
+      "new": "New"
+    },
+    "nav": {
+      "menu": "Menu",
+      "closeMenu": "Close",
+      "categories": "Categories",
+      "search": "Search",
+      "cart": "Shopping cart",
+      "cartShort": "Cart"
+    },
+    "bottom": {
+      "label": "Bottom navigation",
+      "home": "Home",
+      "search": "Search",
+      "categories": "Categories",
+      "account": "Account"
+    },
+    "search": {
+      "title": "Search products",
+      "description": "Search the store",
+      "placeholder": "Enter product name…",
+      "submit": "Search",
+      "noResultsTitle": "No results found",
+      "noResultsBody": "Try a different search term or browse categories.",
+      "noResultsTipSpell": "Use consistent spelling for Persian/Arabic characters (ی/ي، ک/ك) and numbers.",
+      "noResultsTipCategory": "Browse categories or start from the home page.",
+      "filterCategory": "Category",
+      "allCategories": "All categories",
+      "emptyCatalogTitle": "No products to show",
+      "emptyCatalogBody": "Change the category filter or check back later."
+    },
+    "listing": {
+      "count": "{count} products",
+      "pages": "Pagination",
+      "pageOf": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "viewGrid": "Grid",
+      "viewList": "List"
+    },
+    "filters": {
+      "title": "Filters",
+      "attribute": "Attribute",
+      "allAttributes": "All",
+      "brand": "Brand",
+      "allBrands": "All brands",
+      "stock": "Stock",
+      "stockAny": "All",
+      "stockIn": "In stock",
+      "stockOut": "Out of stock",
+      "saleOnly": "On sale only",
+      "minPrice": "Min price",
+      "maxPrice": "Max price",
+      "sort": "Sort",
+      "sortNew": "Newest",
+      "sortPriceAsc": "Price: low to high",
+      "sortPriceDesc": "Price: high to low",
+      "sortName": "Name",
+      "apply": "Apply"
+    },
+    "faq": {
+      "title": "Frequently asked questions"
+    },
+    "product": {
+      "variants": "Choose variant",
+      "inStock": "{count} in stock",
+      "onlyLeft": "Only {count} left",
+      "outOfStock": "Out of stock",
+      "backorder": "Available to order (pre-order)",
+      "discountBadge": "Sale",
+      "zoom": "Zoom image",
+      "slide": "Image {n}",
+      "addToCart": "Add to cart",
+      "cartSoon": "Shopping cart will be enabled in phase 5",
+      "tabDescription": "Description",
+      "tabSpecs": "Specifications",
+      "tabReviews": "Reviews",
+      "tabQa": "Q&A",
+      "noDescription": "No description provided.",
+      "noSpecs": "No specifications provided."
+    }
+  },
+  "cart": {
+    "title": "Shopping cart",
+    "drawerTitle": "Cart",
+    "close": "Close",
+    "empty": "Your cart is empty.",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "viewCart": "View cart",
+    "added": "Added to cart.",
+    "errors": {
+      "outOfStock": "This item is out of stock."
+    }
+  },
+  "checkout": {
+    "title": "Checkout",
+    "address": "Shipping address",
+    "shipping": "Shipping cost",
+    "grandTotal": "Amount due",
+    "placeOrder": "Place order and pay",
+    "continue": "Continue",
+    "back": "Back",
+    "freeShipping": "Free shipping",
+    "reservationHint": "Stock is reserved for you for 15 minutes.",
+    "noAddress": "No address on file.",
+    "addAddress": "Add address",
+    "successTitle": "Order placed",
+    "successBody": "When payment completes, your order status will update.",
+    "failedTitle": "Payment failed",
+    "failedBody": "Your order was created. You can try paying again.",
+    "orderNumber": "Order number: {number}",
+    "steps": {
+      "label": "Checkout steps",
+      "phone": "Mobile",
+      "address": "Address",
+      "shipping": "Shipping",
+      "review": "Review"
+    },
+    "addressBook": {
+      "title": "Address book",
+      "homeTitle": "Home",
+      "default": "Default",
+      "edit": "Edit",
+      "delete": "Delete",
+      "makeDefault": "Set as default",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete this address?",
+      "pickProvince": "Province",
+      "pickCity": "City",
+      "fieldTitle": "Address label",
+      "fieldName": "Recipient name",
+      "fieldLine": "Full address",
+      "fieldPostal": "Postal code (optional)"
+    },
+    "errors": {
+      "loginRequired": "Sign in with your mobile number before placing an order.",
+      "addressNotFound": "Address not found.",
+      "outOfStock": "Not enough stock; please update your cart.",
+      "priceChanged": "Price or stock changed since items were added to the cart.",
+      "cartEmpty": "Your cart is empty.",
+      "shippingUnavailable": "Shipping is not available for this address.",
+      "idempotencyConflict": "Idempotency key conflicts with another account."
+    }
+  },
+  "coupon": {
+    "title": "Discount code",
+    "placeholder": "Enter code",
+    "apply": "Apply",
+    "remove": "Remove",
+    "discount": "Discount",
+    "errors": {
+      "notFound": "Discount code not found.",
+      "expired": "This discount code has expired.",
+      "minOrder": "Minimum order amount for this code was not met.",
+      "limitTotal": "This code has reached its usage limit.",
+      "limitCustomer": "You have already used this code.",
+      "notApplicable": "This code does not apply to items in your cart.",
+      "invalid": "Invalid discount code."
+    }
+  },
+  "auth": {
+    "customer": {
+      "titlePhone": "Sign in with mobile",
+      "phoneLabel": "Mobile number",
+      "phonePlaceholder": "09xxxxxxxxx",
+      "titleCode": "Verification code",
+      "codeHint": "Enter the code sent to {phone}.",
+      "codeLabel": "6-digit code",
+      "sendCode": "Send code",
+      "verify": "Verify",
+      "changePhone": "Change number",
+      "otpSent": "Verification code sent.",
+      "verified": "Signed in successfully.",
+      "invalidCode": "Invalid verification code.",
+      "otpMissing": "Verification code not found.",
+      "otpExpired": "Verification code has expired.",
+      "otpTooManyAttempts": "Too many invalid attempts.",
+      "otpWrong": "Incorrect verification code.",
+      "rateLimit": "Too many requests. Try again later.",
+      "smsFailed": "Failed to send SMS."
+    },
+    "staff": {
+      "loginTitle": "Admin sign-in",
+      "phone": "Mobile number",
+      "password": "Password",
+      "submit": "Sign in",
+      "logout": "Sign out",
+      "badCredentials": "Incorrect mobile number or password."
+    }
+  },
+  "admin": {
+    "shell": {
+      "brand": "Nova Style · Admin",
+      "sidebarLabel": "Admin menu",
+      "collapseSidebar": "Collapse menu",
+      "expandSidebar": "Expand menu",
+      "openMenu": "Open menu",
+      "searchPlaceholder": "Search inventory…",
+      "breadcrumbAdmin": "Admin",
+      "defaultTitle": "Admin panel",
+      "detailCrumb": "Details"
+    },
+    "status": {
+      "product": {
+        "DRAFT": "DRAFT",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
+      },
+      "productHints": {
+        "DRAFT": "Not visible in the store; good for preparation.",
+        "SCHEDULED": "Publishes automatically on the selected date (after save).",
+        "PUBLISHED": "Visible and available for customers to purchase.",
+        "ARCHIVED": "Hidden from the store; records and orders are kept."
+      },
+      "payment": {
+        "PENDING": "Pending payment",
+        "VERIFIED": "Paid",
+        "FAILED": "Failed",
+        "PAID": "Paid",
+        "REFUNDED": "Refunded"
+      },
+      "order": {
+        "PENDING_PAYMENT": "Pending payment",
+        "PAID": "Paid",
+        "PROCESSING": "Processing",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled",
+        "REFUNDED": "Refunded",
+        "RETURN_REQUESTED": "Return requested",
+        "RETURNED": "Returned"
+      }
+    },
+    "nav": {
+      "section": {
+        "overview": "Overview",
+        "catalog": "Catalog",
+        "sales": "Sales",
+        "inventory": "Inventory",
+        "content": "Content",
+        "reportsSettings": "Reports & settings"
+      },
+      "dashboard": "Dashboard",
+      "products": "Products",
+      "categories": "Categories",
+      "brands": "Brands",
+      "attributes": "Attributes",
+      "importCsv": "CSV import",
+      "orders": "Orders",
+      "payments": "Payments",
+      "returns": "Returns",
+      "inventory": "Inventory",
+      "inventoryLog": "Inventory log",
+      "settingsTheme": "Store theme",
+      "settingsLocalization": "Localization",
+      "reviews": "Reviews",
+      "questions": "Questions",
+      "banners": "Banners",
+      "menus": "Menus",
+      "homepage": "Homepage",
+      "reports": "Sales reports",
+      "activity": "Activity",
+      "staff": "Staff",
+      "webhooks": "Webhooks"
+    },
+    "content": {
+      "reviews": {
+        "title": "Moderate reviews",
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "questions": {
+        "title": "Moderate questions",
+        "approve": "Approve and publish",
+        "reject": "Reject",
+        "answerPlaceholder": "Answer (required to approve)"
+      },
+      "banners": {
+        "title": "Banners",
+        "description": "Manage the homepage hero slider and other banners.",
+        "fieldTitle": "Title",
+        "fieldSubtitle": "Subtitle",
+        "fieldCta": "Button text",
+        "fieldImage": "Image",
+        "fieldLink": "Link (optional)",
+        "fieldPlacement": "Placement",
+        "fieldStartsAt": "Display start (optional)",
+        "fieldEndsAt": "Display end (optional)",
+        "add": "Add banner",
+        "edit": "Edit banner",
+        "delete": "Delete",
+        "empty": "No banners yet.",
+        "saved": "Banner saved.",
+        "deleted": "Banner deleted.",
+        "orderSaved": "Banner order saved.",
+        "confirmDelete": "Delete “{name}”?",
+        "imageUploaded": "Image uploaded.",
+        "hidden": "Hidden",
+        "hide": "Hide",
+        "show": "Show",
+        "heroHint": "{count} active HERO banner(s) in the scheduled window appear on the homepage slider.",
+        "dateRangeHint": "If left empty, the banner is always shown.",
+        "errors": {
+          "imageRequired": "Image upload is required.",
+          "invalidDateRange": "End date must be after start date."
+        }
+      },
+      "menus": {
+        "title": "Menus",
+        "description": "Manage header and footer links for the store.",
+        "header": "Header",
+        "footer": "Footer",
+        "sectionHint": "Change order by dragging or using up/down buttons.",
+        "addLink": "Add link",
+        "addGroup": "Add group heading",
+        "addChild": "Sub-link",
+        "edit": "Edit",
+        "empty": "No items yet.",
+        "fieldTitle": "Title",
+        "fieldUrl": "URL",
+        "fieldActive": "Show on store",
+        "urlCustom": "Custom URL…",
+        "urlGroup": "Heading without link (#)",
+        "groupHint": "This item is only a group title and has no direct link.",
+        "visible": "Active",
+        "hidden": "Hidden",
+        "hide": "Hide",
+        "show": "Show",
+        "moveUp": "Up",
+        "moveDown": "Down",
+        "saved": "Menu saved.",
+        "deleted": "Item deleted.",
+        "orderSaved": "Order saved.",
+        "confirmDelete": "Delete “{name}”?",
+        "confirmDeleteGroup": "Delete “{name}” and {count} sub-link(s)?",
+        "errors": {
+          "titleRequired": "Title is required.",
+          "invalidHref": "Invalid URL. Must start with / or #, or be http(s)."
+        },
+        "links": {
+          "search": "Search products (/search)",
+          "faq": "FAQ (/faq)",
+          "fixedGroup": "Fixed routes",
+          "categoriesGroup": "Categories",
+          "pagesGroup": "Pages"
+        }
+      },
+      "homepage": {
+        "title": "Homepage sections",
+        "visible": "Show",
+        "save": "Save order",
+        "saved": "Saved.",
+        "reset": "Reset to default order",
+        "resetConfirm": "Section order and visibility on this page will reset to defaults. Changes are not live until you click “Save order”. Continue?"
+      }
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "needsManual": "Needs manual follow-up",
+      "pendingPayment": "Pending payment",
+      "manualListTitle": "Orders needing follow-up",
+      "salesToday": "Sales today",
+      "salesWeek": "Sales (7 days)",
+      "salesMonth": "Sales (30 days)",
+      "ordersByStatus": "Orders by status",
+      "lowStock": "Low stock",
+      "lowStockNone": "None",
+      "topProducts": "Top sellers (30 days)",
+      "recentOrders": "10 recent orders",
+      "chartTitle": "Sales last 7 days",
+      "chartEmpty": "No data to display",
+      "chartOrders": "Orders",
+      "viewInventory": "View inventory"
+    },
+    "reports": {
+      "title": "Sales reports",
+      "reportType": "Report type",
+      "from": "From date",
+      "to": "To date",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "exportCsv": "Export CSV",
+      "empty": "No data",
+      "yes": "Yes",
+      "no": "No",
+      "types": {
+        "byDay": "Daily sales",
+        "byMonth": "Monthly sales",
+        "byProduct": "By product",
+        "byCategory": "By category",
+        "byCoupon": "By coupon",
+        "byCustomer": "By customer",
+        "stockValuation": "Stock valuation"
+      }
+    },
+    "activity": {
+      "title": "Activity log",
+      "empty": "No events recorded",
+      "system": "System",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "staff": {
+      "title": "Staff management",
+      "createTitle": "New user",
+      "listTitle": "List",
+      "permissionsTitle": "Role permissions",
+      "phone": "Mobile",
+      "name": "Name",
+      "password": "Password",
+      "create": "Create",
+      "created": "User created",
+      "permissionsSaved": "Permissions saved",
+      "savePermissions": "Save permissions",
+      "searchPermissions": "Search permissions",
+      "selectAll": "Select all",
+      "sensitive": "Sensitive",
+      "noPermissionMatch": "No permissions match this search",
+      "groupCount": "{selected} of {total}",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "inactive": "Inactive",
+      "roles": {
+        "OWNER": "OWNER",
+        "MANAGER": "Manager",
+        "ORDER_HANDLER": "Order handler",
+        "CONTENT_EDITOR": "Content editor"
+      }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "add": "New endpoint",
+      "save": "Save",
+      "delete": "Delete",
+      "created": "Webhook created",
+      "secretOnce": "Secret (shown only once)"
+    },
+    "orders": {
+      "title": "Orders",
+      "detail": "Order",
+      "number": "Number",
+      "status": "Status",
+      "tracking": "Tracking code",
+      "back": "Back to list",
+      "saved": "Saved",
+      "saveStatus": "Update status",
+      "addNote": "Add note",
+      "notePlaceholder": "Internal note",
+      "notes": "Notes",
+      "history": "Status history",
+      "manual": "Phone order",
+      "manualTitle": "Create phone order",
+      "manualSubmit": "Create order",
+      "manualCreated": "Order {number} created",
+      "qty": "Quantity",
+      "refundAmount": "Refund amount",
+      "partialRefund": "Partial refund",
+      "fullRefund": "Full refund",
+      "refundDone": "Refund recorded",
+      "invoiceA4": "A4 invoice",
+      "invoiceThermal": "Thermal receipt",
+      "packing": "Packing slip",
+      "invoiceTitle": "Invoice",
+      "packingTitle": "Packing slip",
+      "print": "Print"
+    },
+    "payments": {
+      "title": "Payments"
+    },
+    "returns": {
+      "title": "Return requests",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "localization": {
+      "title": "Localization",
+      "defaultLocale": "Store default language",
+      "hint": "Visitors who have not chosen a language will see this default.",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "theme": {
+      "title": "Theme settings",
+      "primary": "Primary color",
+      "accent": "Accent color",
+      "radius": "Corner radius",
+      "save": "Save",
+      "saved": "Saved.",
+      "integrationsTitle": "Integration status",
+      "sms": "SMS",
+      "payment": "Payment gateway",
+      "telegram": "Telegram",
+      "webhook": "Webhook encryption",
+      "statusConfigured": "Configured",
+      "statusMissing": "Not configured",
+      "telegramOptional": "Optional / not set",
+      "settingsMissing": "Store settings record not found. Run `npx prisma migrate deploy` then `npm run db:seed` first."
+    }
+  },
+  "pages": {
+    "notFound": {
+      "title": "Page not found",
+      "body": "The URL is incorrect or the page was removed.",
+      "home": "Back to home"
+    },
+    "error": {
+      "title": "Server error",
+      "body": "Something went wrong. Please try again.",
+      "retry": "Try again"
+    },
+    "globalError": {
+      "title": "Application error",
+      "body": "Something went wrong. Please try again.",
+      "retry": "Try again"
+    },
+    "login": {
+      "backHome": "Back to home"
+    }
+  },
+  "validation": {
+    "phoneInvalid": "Mobile number must be 11 digits and start with 09.",
+    "codeSixDigits": "Code must be 6 digits.",
+    "invalidBody": "Invalid request body.",
+    "invalidInput": "Invalid input."
+  },
+  "payment": {
+    "description": "Payment for order {number}",
+    "retry": "Pay again",
+    "errors": {
+      "startFailed": "Could not start payment."
+    }
+  },
+  "order": {
+    "manualAction": {
+      "latePaymentStock": "Payment after reservation expired; insufficient stock.",
+      "sms": "Order {number} is paid but needs manual follow-up."
+    }
+  },
+  "errors": {
+    "generic": "An error occurred. Please try again.",
+    "loading": "Loading…",
+    "permissionDenied": "You do not have permission to do this."
+  },
+  "inventory": {
+    "title": "Warehouse inventory",
+    "logTitle": "Inventory change log",
+    "sku": "SKU",
+    "product": "Product",
+    "onHand": "On hand",
+    "reserved": "Reserved",
+    "available": "Available to sell",
+    "threshold": "Low-stock threshold",
+    "lowOnly": "Low stock only",
+    "adjustAction": "Adjust stock",
+    "newOnHand": "New on-hand quantity",
+    "reason": "Reason",
+    "note": "Note (required)",
+    "saveAdjust": "Save",
+    "saved": "Saved.",
+    "reasonNotAllowed": "Selected reason is not allowed for manual adjustment.",
+    "reasonManual": "Manual",
+    "reasonRestock": "Restock",
+    "reasonDamage": "Damage / write-off",
+    "filterAll": "All",
+    "filterLow": "Low stock",
+    "filterOut": "Out of stock",
+    "filterIn": "In stock",
+    "search": "Search",
+    "searchPlaceholder": "SKU or product name",
+    "exportCsv": "Export CSV",
+    "reserve": {
+      "insufficient": "Not enough stock to reserve."
+    },
+    "logWhen": "Time",
+    "logStaff": "User",
+    "logNote": "Note"
+  },
+  "catalog": {
+    "errors": {
+      "notFound": "Item not found.",
+      "duplicateSlug": "Duplicate slug.",
+      "invalidParent": "Invalid parent category.",
+      "homeCardsLimit": "At most 4 categories can appear on homepage cards."
+    },
+    "upload": {
+      "tooLarge": "Image file is too large.",
+      "invalidType": "Only image files are allowed."
+    },
+    "import": {
+      "title": "Import products from CSV",
+      "hint": "Each line is one variant; products with the same slug are grouped. If any row has an error, no rows are imported.",
+      "csv": "CSV file",
+      "zip": "Image ZIP file (optional)",
+      "submit": "Validate and import",
+      "success": "Import completed successfully.",
+      "failed": "Import failed.",
+      "missingCsv": "CSV file is required.",
+      "exportLink": "Download CSV export",
+      "zipFailed": "Invalid image archive.",
+      "zipErrors": {
+        "zip_too_large": "ZIP file is too large.",
+        "zip_corrupt": "ZIP file is corrupt or incomplete.",
+        "zip_invalid_entry": "Invalid file name inside ZIP (relative paths or .. are not allowed).",
+        "zip_non_image": "Only image files are allowed inside the ZIP."
+      }
+    },
+    "products": {
+      "title": "Products",
+      "new": "New product",
+      "edit": "Edit product",
+      "name": "Name",
+      "slug": "Slug",
+      "category": "Primary category",
+      "brand": "Brand",
+      "status": "Status",
+      "shortDescription": "Short description",
+      "description": "Description",
+      "variants": "Product variants",
+      "tabGeneral": "General",
+      "tabVariants": "Variants & stock",
+      "tabImages": "Images",
+      "tabHasError": "Validation error",
+      "unsavedChanges": "Unsaved changes",
+      "allSaved": "All changes saved",
+      "leaveWithUnsaved": "You have unsaved changes. Leave this page?",
+      "imagesTabHintNew": "Save the product first to add images.",
+      "variantsTabHint": "At least one variant with price and stock is required.",
+      "stockDefaultHint": "Default stock is 0; after saving you can change it from Inventory.",
+      "checklistTitle": "To save",
+      "checklistName": "Product name",
+      "checklistSlug": "Slug (page URL)",
+      "checklistCategory": "Primary category",
+      "checklistVariant": "At least one variant with price",
+      "variantSkuRequired": "SKU is required.",
+      "variantPriceRequired": "Price must be greater than zero.",
+      "saveMissingToast": "Complete the following to save: {items}",
+      "saveMissingVariant": "At least one variant with price is required",
+      "nameHelper": "Product name shown to customers.",
+      "slugHelper": "Part of the product page URL; lowercase letters, numbers, and hyphens only.",
+      "slugPreview": "Page URL: {url}",
+      "slugInvalid": "Slug may only contain lowercase English letters, numbers, and hyphens.",
+      "slugTaken": "This slug is already in use.",
+      "scheduledAt": "Publish date",
+      "scheduledAtRequired": "Set a publish date for scheduled status.",
+      "namePlaceholder": "e.g. Men's blue shirt",
+      "slugPlaceholder": "mens-blue-shirt",
+      "requiredMark": "Required",
+      "validationGeneral": "Complete required fields on the General tab.",
+      "validationVariants": "At least one variant with SKU and valid price is required.",
+      "sku": "Warehouse code",
+      "skuLabel": "SKU",
+      "price": "Price (Toman)",
+      "priceLabel": "Price (Toman)",
+      "salePrice": "Sale price",
+      "salePriceLabel": "Sale price (Toman)",
+      "onHand": "Stock",
+      "onHandLabel": "Stock",
+      "stockLow": "Low stock",
+      "stockOut": "Out of stock",
+      "variantsEmpty": "No variants defined yet.",
+      "removeVariantConfirm": "Remove this variant?",
+      "duplicateVariantRow": "Duplicate row",
+      "removeVariant": "Remove variant",
+      "variantRow": "Variant",
+      "save": "Save",
+      "saved": "Saved.",
+      "delete": "Soft delete",
+      "deleted": "Deleted.",
+      "duplicate": "Duplicate",
+      "duplicated": "Duplicate created.",
+      "images": "Images",
+      "uploadImage": "Upload image",
+      "addVariant": "Add variant",
+      "empty": "No products yet.",
+      "emptyFiltered": "No products match these filters",
+      "emptyFilteredHint": "Change your search or filters.",
+      "searchPlaceholder": "Product name or slug…",
+      "allCategories": "All categories",
+      "allStatuses": "All statuses",
+      "clearFilters": "Clear filters",
+      "stock": "Stock",
+      "rowActions": "Actions",
+      "viewStorefront": "View in store",
+      "statusValues": {
+        "DRAFT": "DRAFT",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
+      },
+      "imageCount": "{current} of {max}",
+      "imageLimit": "Up to {max} images per product allowed.",
+      "imageInvalidType": "Only JPG, PNG, or WebP images are allowed.",
+      "imageDropHint": "Drop images here or click to select",
+      "imageDropTypes": "JPG, PNG, or WebP — max 8 MB",
+      "imageMain": "Main",
+      "setMain": "Set as main",
+      "replaceImage": "Replace",
+      "removeImage": "Remove image",
+      "imageConfirmRemove": "Remove this image?",
+      "imageRemovedUndo": "Image will be removed — you can undo for a few seconds.",
+      "imagePendingDelete": "Removing image…",
+      "imageUndo": "Undo",
+      "imageUndoDone": "Image restored.",
+      "imageUploading": "Uploading…",
+      "imageReplaced": "Image replaced.",
+      "imageMainSet": "Main image updated.",
+      "imageEditorTitle": "Edit image",
+      "imageQueueProgress": "Image {current} of {total}",
+      "imageSkipEdit": "Skip editing",
+      "imageReset": "Reset",
+      "imageApplyUpload": "Apply and upload",
+      "imageApplying": "Uploading…",
+      "imageCropNotReady": "Please wait for the crop to be ready.",
+      "imageExportTooLarge": "Output exceeds 8 MB; reduce quality or dimensions.",
+      "cropFree": "Free",
+      "cropOriginal": "Original",
+      "cropZoom": "Zoom",
+      "rotateLeft": "90° left",
+      "rotateRight": "90° right",
+      "flipH": "Flip horizontal",
+      "imageOriginalMeta": "Original: {w}×{h} px — {size}",
+      "imageSourceSmall": "Image is small and may look blurry when enlarged.",
+      "outputDimensions": "Output size: {w}×{h} px",
+      "imagePreviewStore": "Store preview",
+      "imagePreviewPdp": "Product page preview",
+      "previewCard": "Product card",
+      "previewPdp": "Main image",
+      "previewLoading": "Preparing…",
+      "imageExportTitle": "Export",
+      "maxLongEdge": "Max long edge",
+      "outputWidth": "Width",
+      "outputHeight": "Height",
+      "outputFormat": "Format",
+      "outputQuality": "Quality",
+      "estimatedSize": "Approx. size: {size}",
+      "editImage": "Edit"
+    },
+    "categories": {
+      "title": "Categories",
+      "name": "Name",
+      "slug": "Slug",
+      "parent": "Parent",
+      "add": "Add category",
+      "edit": "Edit category",
+      "noneParent": "No parent",
+      "empty": "No categories yet.",
+      "saved": "Category saved.",
+      "deleted": "Category deleted.",
+      "confirmDelete": "Delete category “{name}”?",
+      "image": "Category image",
+      "uploadImage": "Upload image",
+      "replaceImage": "Replace image",
+      "removeImage": "Remove image",
+      "removeImageConfirm": "Remove this category image?",
+      "saveBeforeImage": "Save the category first, then upload an image.",
+      "icon": "Icon (fallback)",
+      "iconAuto": "Auto from slug",
+      "showWhenEmpty": "Show in homepage category strip even with no published products",
+      "showInHomeCards": "Show in homepage cards",
+      "isActive": "Active (visible in store)",
+      "thumb": "Image",
+      "sortOrder": "Order",
+      "stripOrderHint": "Drag rows to set homepage category strip order.",
+      "orderSaved": "Category order saved.",
+      "slugHint": "Lowercase English letters, numbers, and hyphens only (e.g. shoes)",
+      "imageCropHint": "After selecting a file, crop to a square; shown as a thumbnail in the store."
+    },
+    "brands": {
+      "title": "Brands",
+      "name": "Name",
+      "slug": "Slug",
+      "add": "Add brand",
+      "edit": "Edit brand",
+      "empty": "No brands yet.",
+      "saved": "Brand saved.",
+      "deleted": "Brand deleted.",
+      "confirmDelete": "Delete brand “{name}”?"
+    },
+    "attributes": {
+      "title": "Attributes",
+      "name": "Name",
+      "slug": "Slug",
+      "values": "Values",
+      "valueLabel": "Value",
+      "addValue": "Add value",
+      "add": "Add attribute"
+    },
+    "csvErrors": {
+      "empty_file": "File is empty.",
+      "invalid_header": "Invalid header.",
+      "column_count_mismatch": "Column count does not match header.",
+      "missing_header": "Required column “{detail}” missing from header.",
+      "required_field": "Required field “{detail}” is empty.",
+      "invalid_integer": "Invalid integer in “{detail}”.",
+      "invalid_date": "Invalid date in “{detail}”.",
+      "invalid_sale_window": "Invalid sale window.",
+      "unknown_category": "Category “{detail}” does not exist.",
+      "unknown_brand": "Brand “{detail}” does not exist.",
+      "invalid_status": "Invalid product status: {detail}",
+      "duplicate_sku_in_file": "Duplicate SKU in file: {detail}",
+      "duplicate_sku_in_db": "SKU already in store: {detail}",
+      "unknown_attribute": "Attribute “{detail}” is not defined.",
+      "unknown_attribute_value": "Invalid attribute value: {detail}",
+      "missing_zip_image": "Image file not in ZIP: {detail}",
+      "product_name_mismatch": "Product name does not match for slug {detail}.",
+      "product_category_mismatch": "Category does not match for slug {detail}.",
+      "product_brand_mismatch": "Brand does not match for slug {detail}.",
+      "negative_number": "Negative values are not allowed.",
+      "no_data_rows": "No data rows.",
+      "blocked_image_url_host": "Image URL points to a private network.",
+      "invalid_image_url": "Invalid image URL.",
+      "invalid_image_url_scheme": "Only http or https allowed for images.",
+      "image_ref_without_zip": "Image filename requires ZIP: {detail}"
+    }
+  },
+  "account": {
+    "title": "My account",
+    "nav": {
+      "profile": "Profile",
+      "orders": "Orders",
+      "addresses": "Addresses",
+      "wishlist": "Wishlist",
+      "reviews": "Reviews",
+      "returns": "Returns"
+    },
+    "profile": {
+      "title": "Personal information",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Mobile",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "orders": {
+      "title": "My orders",
+      "empty": "No orders yet.",
+      "detail": "Order details",
+      "number": "Number",
+      "total": "Amount",
+      "timeline": "Order status",
+      "statusLabel": "Current status",
+      "status": {
+        "PENDING_PAYMENT": "Pending payment",
+        "PAID": "Paid",
+        "PROCESSING": "Processing",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled",
+        "REFUNDED": "Refunded",
+        "RETURN_REQUESTED": "Return requested",
+        "RETURNED": "Returned"
+      }
+    },
+    "addresses": {
+      "title": "My addresses"
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "empty": "Your wishlist is empty.",
+      "add": "Add to wishlist",
+      "remove": "Remove from wishlist"
+    },
+    "reviewsList": {
+      "title": "My reviews",
+      "empty": "You have not written any reviews yet.",
+      "status": {
+        "PENDING": "Pending approval",
+        "APPROVED": "Published",
+        "REJECTED": "Rejected"
+      }
+    },
+    "returns": {
+      "title": "Return requests",
+      "empty": "No return requests.",
+      "status": {
+        "PENDING": "Pending review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "RECEIVED": "Received"
+      }
+    }
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "empty": "No reviews yet.",
+    "writeTitle": "Write a review",
+    "rating": "Rating",
+    "fieldTitle": "Title (optional)",
+    "fieldBody": "Review text",
+    "photos": "Photos (optional)",
+    "submit": "Submit review",
+    "submitted": "Your review was submitted and will appear after approval.",
+    "verifiedBadge": "Verified purchase",
+    "anonymous": "User",
+    "errors": {
+      "alreadyReviewed": "You have already reviewed this product."
+    },
+    "backInStock": {
+      "title": "Back-in-stock alerts",
+      "submit": "Save number",
+      "subscribed": "We will text you when it is back in stock."
+    }
+  },
+  "questions": {
+    "title": "Questions & answers",
+    "empty": "No questions yet.",
+    "askTitle": "Ask your question",
+    "author": "Your name",
+    "fieldBody": "Question",
+    "submit": "Submit question",
+    "submitted": "Your question was submitted and will appear after approval.",
+    "answer": "Store answer"
+  },
+  "newsletter": {
+    "title": "SMS newsletter",
+    "hint": "Enter your mobile number to receive offers.",
+    "phonePlaceholder": "09xxxxxxxxx",
+    "submit": "Subscribe",
+    "subscribed": "You are subscribed."
+  },
+  "locale": {
+    "label": "Language",
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "ui": {
+    "close": "Close"
+  },
+  "uiKit": {
+    "title": "UI component library",
+    "subtitle": "Sample base components for use in later phases.",
+    "sections": {
+      "base": "Base",
+      "forms": "Forms",
+      "data": "Tables & data",
+      "overlays": "Modals & drawers",
+      "tabsQuantity": "Tabs & quantity"
+    },
+    "actions": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "icon": "Menu"
+    },
+    "sample": {
+      "alert": "This is an alert message."
+    },
+    "badges": {
+      "neutral": "Neutral",
+      "primary": "Primary",
+      "success": "Success"
+    },
+    "forms": {
+      "placeholders": {
+        "input": "Input text",
+        "textarea": "Multi-line text"
+      },
+      "select": {
+        "a": "Option A",
+        "b": "Option B"
+      },
+      "agree": "I agree",
+      "radio1": "Option 1",
+      "radio2": "Option 2",
+      "notifications": "Notifications"
+    },
+    "breadcrumb": {
+      "home": "Home",
+      "current": "Library"
+    },
+    "table": {
+      "col1": "Column 1",
+      "col2": "Price",
+      "row1a": "Sample product"
+    },
+    "overlays": {
+      "openModal": "Open modal",
+      "openDrawer": "Open drawer",
+      "toast": "Show toast",
+      "toastSample": "Action completed.",
+      "modalTitle": "Modal title",
+      "modalBody": "Sample text inside the modal.",
+      "drawerTitle": "Drawer title",
+      "drawerBody": "Sample text inside the drawer."
+    },
+    "tabs": {
+      "one": "Tab 1",
+      "two": "Tab 2",
+      "content1": "Content of the first tab.",
+      "content2": "Content of the second tab."
+    },
+    "quantity": {
+      "minus": "Decrease",
+      "plus": "Increase"
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "Products or orders will appear here later.",
+      "action": "Go to home"
+    }
+  }
+}

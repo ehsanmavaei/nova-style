@@ -1,25 +1,24 @@
 import fa from "../../messages/fa.json";
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import { getActiveLocale, getI18nContext } from "@/lib/i18n/context";
+import { translateForLocale, translateWithMessages } from "@/lib/i18n/translate";
 
-type Messages = typeof fa;
+export type Messages = typeof fa;
 
-function getByPath(obj: unknown, path: string): string | undefined {
-  const parts = path.split(".");
-  let cur: unknown = obj;
-  for (const p of parts) {
-    if (cur === null || cur === undefined || typeof cur !== "object") {
-      return undefined;
-    }
-    cur = (cur as Record<string, unknown>)[p];
+export type MessageKey = keyof Messages | string;
+
+/** Locale-aware `t()` — uses request/cookie locale on server and client provider on the browser. */
+export function t(
+  key: MessageKey,
+  vars?: Record<string, string | number>,
+): string {
+  const ctx = getI18nContext();
+  if (ctx) {
+    return translateWithMessages(ctx.messages, ctx.locale, String(key), vars);
   }
-  return typeof cur === "string" ? cur : undefined;
+  return translateForLocale(DEFAULT_LOCALE, String(key), vars);
 }
 
-export function t(key: keyof Messages | string, vars?: Record<string, string | number>): string {
-  const raw = getByPath(fa as unknown, String(key)) ?? String(key);
-  if (!vars) {
-    return raw;
-  }
-  return raw.replace(/\{(\w+)\}/g, (_, name: string) =>
-    vars[name] !== undefined ? String(vars[name]) : `{${name}}`,
-  );
-}
+export { getActiveLocale };
+export { formatMoney, formatQuantity, formatDate } from "@/lib/i18n/format";
+export { bindClientI18n } from "@/lib/i18n/client-store";

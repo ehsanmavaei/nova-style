@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/drawer";
+import type { ShopLocale } from "@/i18n/config";
 import type { AdminNavLink } from "@/server/rbac/admin-nav";
 import { t } from "@/lib/i18n";
 import { AdminSidebar, adminSidebarWidth } from "./admin-sidebar";
@@ -29,6 +30,7 @@ const TITLE_BY_HREF: Record<string, Parameters<typeof t>[0]> = {
   "/admin/activity": "admin.activity.title",
   "/admin/staff": "admin.staff.title",
   "/admin/settings/theme": "admin.nav.settingsTheme",
+  "/admin/settings/localization": "admin.localization.title",
   "/admin/webhooks": "admin.webhooks.title",
 };
 
@@ -46,10 +48,11 @@ type Props = {
   links: AdminNavLink[];
   staffName: string | null;
   staffPhone: string;
+  locale: ShopLocale;
   children: React.ReactNode;
 };
 
-export function AdminShell({ links, staffName, staffPhone, children }: Props) {
+export function AdminShell({ links, staffName, staffPhone, locale, children }: Props) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -95,6 +98,7 @@ export function AdminShell({ links, staffName, staffPhone, children }: Props) {
           staffName={staffName}
           staffPhone={staffPhone}
           pageTitle={pageTitle}
+          locale={locale}
           onOpenMobileNav={() => setMobileOpen(true)}
           showInventorySearch={showInventorySearch}
         />

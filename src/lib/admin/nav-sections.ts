@@ -42,6 +42,7 @@ export const ADMIN_NAV_SECTIONS: {
       "/admin/activity",
       "/admin/staff",
       "/admin/settings/theme",
+      "/admin/settings/localization",
       "/admin/webhooks",
     ],
   },

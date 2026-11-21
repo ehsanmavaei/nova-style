@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Menu, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { AdminBreadcrumbs } from "./admin-breadcrumbs";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import type { ShopLocale } from "@/i18n/config";
 import { AdminUserMenu } from "./admin-user-menu";
 import { t } from "@/lib/i18n";
 
@@ -12,6 +14,7 @@ type Props = {
   staffName: string | null;
   staffPhone: string;
   pageTitle: string;
+  locale: ShopLocale;
   onOpenMobileNav: () => void;
   showInventorySearch?: boolean;
 };
@@ -20,6 +23,7 @@ export function AdminTopbar({
   staffName,
   staffPhone,
   pageTitle,
+  locale,
   onOpenMobileNav,
   showInventorySearch = false,
 }: Props) {
@@ -67,6 +71,7 @@ export function AdminTopbar({
               </div>
             </form>
           ) : null}
+          <LanguageSwitcher current={locale} compact />
           <AdminUserMenu name={staffName} phone={staffPhone} />
         </div>
       </div>

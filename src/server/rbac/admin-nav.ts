@@ -30,6 +30,11 @@ export const ADMIN_NAV_LINKS: AdminNavLink[] = [
   { href: "/admin/staff", labelKey: "admin.nav.staff", permission: "staff.manage" },
   { href: "/admin/webhooks", labelKey: "admin.nav.webhooks", permission: "integrations.manage" },
   { href: "/admin/settings/theme", labelKey: "admin.nav.settingsTheme", permission: "settings.manage" },
+  {
+    href: "/admin/settings/localization",
+    labelKey: "admin.nav.settingsLocalization",
+    permission: "settings.manage",
+  },
 ];
 
 export async function filterAdminNavLinks(

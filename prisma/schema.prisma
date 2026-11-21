@@ -128,6 +128,11 @@ enum MenuLocation {
   FOOTER
 }
 
+enum ShopLocale {
+  fa
+  en
+}
+
 enum HomepageSectionType {
   BANNER
   CATEGORIES
@@ -162,9 +167,10 @@ enum WebhookDeliveryStatus {
 
 model Customer {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone       String    @unique
-  firstName   String?
-  lastName    String?
+  phone             String      @unique
+  preferredLocale   ShopLocale?
+  firstName         String?
+  lastName          String?
   blockedAt   DateTime?
   blockReason String?
   deletedAt   DateTime?
@@ -994,9 +1000,10 @@ model StoreSettings {
   matomoSiteId          String?
   defaultSeoTitle       String?
   defaultSeoDescription String?
-  maintenanceEnabled    Boolean @default(false)
+  maintenanceEnabled    Boolean     @default(false)
   maintenanceMessage    String?
-  lowStockNotify        Boolean @default(true)
+  lowStockNotify        Boolean     @default(true)
+  defaultLocale         ShopLocale  @default(fa)
 }
 
 model ActivityLog {

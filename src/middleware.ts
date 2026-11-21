@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isShopLocale, LOCALE_COOKIE } from "@/i18n/config";
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -33,18 +34,7 @@ function sameSite(req: NextRequest): boolean {
   return false;
 }
 
-export function middleware(req: NextRequest): NextResponse {
-  const path = req.nextUrl.pathname;
-  if (
-    MUTATING.has(req.method) &&
-    path.startsWith("/api/") &&
-    !CSRF_SKIP_PREFIXES.some((p) => path.startsWith(p)) &&
-    !sameSite(req)
-  ) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  }
-
-  const res = NextResponse.next();
+function applySecurityHeaders(res: NextResponse): void {
   if (process.env.NODE_ENV === "production") {
     res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   }
@@ -60,6 +50,30 @@ export function middleware(req: NextRequest): NextResponse {
     "form-action 'self'",
   ].join("; ");
   res.headers.set("Content-Security-Policy", csp);
+}
+
+export function middleware(req: NextRequest): NextResponse {
+  const path = req.nextUrl.pathname;
+  if (
+    MUTATING.has(req.method) &&
+    path.startsWith("/api/") &&
+    !CSRF_SKIP_PREFIXES.some((p) => path.startsWith(p)) &&
+    !sameSite(req)
+  ) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const cookieLocale = req.cookies.get(LOCALE_COOKIE)?.value;
+  const requestHeaders = new Headers(req.headers);
+  if (isShopLocale(cookieLocale)) {
+    requestHeaders.set("x-shop-locale", cookieLocale);
+  }
+
+  const res = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+
+  applySecurityHeaders(res);
   return res;
 }
 
