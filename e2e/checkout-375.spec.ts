@@ -7,7 +7,7 @@ test.describe("customer checkout 375px", () => {
   test("otp, cart, coupon, address, shipping, order", async ({ page }) => {
     test.setTimeout(180_000);
 
-    await page.goto("/checkout");
+    await page.goto("/fa/checkout");
     await page.getByPlaceholder("09").first().fill(phone);
     await page.getByRole("button", { name: "ارسال کد" }).click();
     await page.getByLabel("کد ۶ رقمی").fill(otp);
@@ -64,6 +64,6 @@ test.describe("customer checkout 375px", () => {
       });
     });
     await page.getByRole("button", { name: "ثبت سفارش و پرداخت" }).click();
-    await expect(page).toHaveURL(/\/checkout\/success/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/(fa|en)\/checkout\/success/, { timeout: 60_000 });
   });
 });

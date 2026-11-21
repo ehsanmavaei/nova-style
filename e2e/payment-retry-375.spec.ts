@@ -5,7 +5,7 @@ const otp = process.env.E2E_OTP_CODE ?? "246810";
 
 test("failed page retry starts payment when logged in", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/checkout");
+  await page.goto("/fa/checkout");
   await page.getByPlaceholder("09").first().fill(phone);
   await page.getByRole("button", { name: "ارسال کد" }).click();
   await page.getByLabel("کد ۶ رقمی").fill(otp);
@@ -71,7 +71,7 @@ test("failed page retry starts payment when logged in", async ({ page }) => {
   const orderId = checkoutJson.order!.orderId;
   const orderNumber = checkoutJson.order!.orderNumber;
 
-  await page.goto(`/checkout/success?paid=0&orderId=${orderId}&number=${orderNumber}`);
+  await page.goto(`/fa/checkout/success?paid=0&orderId=${orderId}&number=${orderNumber}`);
   await page.getByRole("button", { name: "پرداخت مجدد" }).click();
   await expect(page).toHaveURL(/StartPay\/E2E-RETRY-LIVE/, { timeout: 15_000 });
 });

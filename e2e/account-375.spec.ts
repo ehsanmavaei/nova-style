@@ -8,8 +8,8 @@ test("account shell at 375px after login", async ({ page }) => {
   expect(reqOtp.ok()).toBeTruthy();
   const verify = await page.request.post("/api/auth/otp/verify", { data: { phone, code: otp } });
   expect(verify.ok()).toBeTruthy();
-  await page.goto("/account");
-  await expect(page).toHaveURL(/\/account/, { timeout: 20_000 });
+  await page.goto("/fa/account");
+  await expect(page).toHaveURL(/\/(fa|en)\/account/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "حساب من" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "اطلاعات شخصی" })).toBeVisible();
 });
