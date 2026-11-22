@@ -1,6 +1,9 @@
 import { ProductStatus } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
+import type { ShopLocale } from "@/i18n/config";
+import { collatorLocale } from "@/lib/search/normalize-query";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
 
 export type ListingSort = "new" | "price_asc" | "price_desc" | "name";
@@ -42,13 +45,14 @@ function variantOnSale(
   return effectiveUnitPriceToman(v, at) < v.price;
 }
 
-function sortProducts<T extends { name: string; publishedAt: Date | null; minPrice: number }>(
+function sortProductsSync<T extends { name: string; publishedAt: Date | null; minPrice: number }>(
   rows: T[],
   sort: ListingSort,
+  locale: ShopLocale,
 ): T[] {
   const copy = [...rows];
   if (sort === "name") {
-    copy.sort((a, b) => a.name.localeCompare(b.name, "fa"));
+    copy.sort((a, b) => a.name.localeCompare(b.name, collatorLocale(locale)));
   } else if (sort === "price_asc") {
     copy.sort((a, b) => a.minPrice - b.minPrice);
   } else if (sort === "price_desc") {
@@ -124,13 +128,15 @@ export async function listProductsInCategory(categorySlug: string, filters: List
   });
 
   const sort = filters.sort ?? "new";
-  const sorted = sortProducts(
+  const locale = await resolveLocale();
+  const sorted = sortProductsSync(
     filtered.map((r) => ({
       ...r.product,
       minPrice: r.minPrice,
       maxAvailable: r.maxAvailable,
     })),
     sort,
+    locale,
   );
 
   const page = Math.max(1, filters.page ?? 1);
@@ -210,9 +216,11 @@ export async function listBrandProducts(brandSlug: string, filters: ListingFilte
     return { product: p, minPrice };
   });
   const sort = filters.sort ?? "new";
-  const sorted = sortProducts(
+  const locale = await resolveLocale();
+  const sorted = sortProductsSync(
     mapped.map((r) => ({ ...r.product, minPrice: r.minPrice })),
     sort,
+    locale,
   );
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = filters.pageSize ?? 24;

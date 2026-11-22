@@ -9,12 +9,12 @@ const items: SearchSuggestion[] = [
 
 describe("search suggest ranking", () => {
   it("prefers prefix matches", () => {
-    const ranked = rankSearchSuggestions("پیر", items);
+    const ranked = rankSearchSuggestions("پیر", items, "fa");
     expect(ranked[0]?.slug).toBe("a");
     expect(ranked.map((r) => r.slug)).toContain("c");
   });
 
   it("returns empty for short query", () => {
-    expect(rankSearchSuggestions("پ", items)).toEqual([]);
+    expect(rankSearchSuggestions("پ", items, "fa")).toEqual([]);
   });
 });

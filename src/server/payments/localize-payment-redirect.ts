@@ -3,7 +3,7 @@ import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import {
   localeFromCookieHeader,
   resolveCheckoutLocaleForCustomer,
-  resolveLocale,
+  resolveLocaleFromRequest,
 } from "@/lib/i18n/resolve-locale";
 
 export async function localizePaymentRedirect(
@@ -14,7 +14,16 @@ export async function localizePaymentRedirect(
   if (opts.customerId) {
     locale = await resolveCheckoutLocaleForCustomer(opts.customerId);
   } else {
-    locale = localeFromCookieHeader(opts.cookieHeader) ?? (await resolveLocale());
+    const fromCookie = localeFromCookieHeader(opts.cookieHeader);
+    if (fromCookie) {
+      locale = fromCookie;
+    } else {
+      locale = await resolveLocaleFromRequest(
+        new Request("http://localhost/", {
+          headers: opts.cookieHeader ? { cookie: opts.cookieHeader } : undefined,
+        }),
+      );
+    }
   }
   const q = unprefixedPathWithQuery.indexOf("?");
   const path = q === -1 ? unprefixedPathWithQuery : unprefixedPathWithQuery.slice(0, q);

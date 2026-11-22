@@ -1,3 +1,5 @@
+import type { ShopLocale } from "@/i18n/config";
+import { collatorLocale, normalizeSearchQuery } from "@/lib/search/normalize-query";
 import { normalizeProductSearchName } from "@/lib/persian/normalize-text";
 import { isFuzzySubstring } from "@/lib/search/fuzzy-match";
 import { prisma } from "@/server/db/prisma";
@@ -8,18 +10,23 @@ export type SearchSuggestion = {
   normalizedName: string;
 };
 
+function haystackForItem(item: SearchSuggestion, locale: ShopLocale): string {
+  return locale === "fa" ? item.normalizedName : normalizeSearchQuery(item.name, "en");
+}
+
 export function rankSearchSuggestions(
   query: string,
   items: SearchSuggestion[],
+  locale: ShopLocale,
   limit = 8,
 ): SearchSuggestion[] {
-  const q = normalizeProductSearchName(query);
+  const q = normalizeSearchQuery(query, locale);
   if (q.length < 2) {
     return [];
   }
   const scored = items
     .map((item) => {
-      const n = item.normalizedName;
+      const n = haystackForItem(item, locale);
       if (!n.includes(q) && !isFuzzySubstring(q, n)) {
         return null;
       }
@@ -36,21 +43,28 @@ export function rankSearchSuggestions(
     .filter((row): row is { item: SearchSuggestion; score: number } => row !== null)
     .sort(
       (a, b) =>
-        b.score - a.score || a.item.name.localeCompare(b.item.name, "fa"),
+        b.score - a.score ||
+        a.item.name.localeCompare(b.item.name, collatorLocale(locale)),
     );
   return scored.slice(0, limit).map((r) => r.item);
 }
 
-export async function searchProductsForStore(query: string, page = 1, pageSize = 24) {
-  const q = normalizeProductSearchName(query);
+export async function searchProductsForStore(
+  query: string,
+  locale: ShopLocale,
+  page = 1,
+  pageSize = 24,
+) {
+  const q = normalizeSearchQuery(query, locale);
   if (q.length < 2) {
     return { items: [], total: 0, page, pageSize };
   }
   const catalog = await loadPublishedProductNames();
-  const matches = catalog.filter(
-    (p) => p.normalizedName.includes(q) || isFuzzySubstring(q, p.normalizedName),
-  );
-  const orderedSlugs = rankSearchSuggestions(q, matches, matches.length).map((p) => p.slug);
+  const matches = catalog.filter((p) => {
+    const n = haystackForItem(p, locale);
+    return n.includes(q) || isFuzzySubstring(q, n);
+  });
+  const orderedSlugs = rankSearchSuggestions(q, matches, locale, matches.length).map((p) => p.slug);
   const total = orderedSlugs.length;
   const slice = orderedSlugs.slice((page - 1) * pageSize, page * pageSize);
   if (!slice.length) {
@@ -78,5 +92,8 @@ export async function loadPublishedProductNames(): Promise<SearchSuggestion[]> {
     where: { deletedAt: null, status: "PUBLISHED" },
     select: { slug: true, name: true, normalizedName: true },
   });
-  return products;
+  return products.map((p) => ({
+    ...p,
+    normalizedName: p.normalizedName || normalizeProductSearchName(p.name),
+  }));
 }

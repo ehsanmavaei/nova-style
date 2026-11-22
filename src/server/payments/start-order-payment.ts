@@ -1,6 +1,9 @@
 import { OrderStatus, PaymentProvider, PaymentStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
 import { zarinpalRequestPayment } from "./zarinpal";
+import { getMessagesForLocale } from "@/lib/i18n/messages";
+import { enterRequestI18n } from "@/lib/i18n/request-store";
+import { resolveCheckoutLocaleForCustomer } from "@/lib/i18n/resolve-locale";
 import { t } from "@/lib/i18n";
 
 export class PaymentStartError extends Error {
@@ -56,6 +59,8 @@ export async function startOrderPayment(orderId: string, customerId: string) {
   }
 
   const callbackUrl = `${appUrl()}/api/payments/zarinpal/callback`;
+  const payLocale = await resolveCheckoutLocaleForCustomer(customerId);
+  enterRequestI18n({ locale: payLocale, messages: getMessagesForLocale(payLocale) });
   const req = await zarinpalRequestPayment({
     merchantId,
     amountToman: order.grandTotal,
