@@ -3,8 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { formatToman } from "@/lib/money/format-price";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 type Address = {
@@ -101,7 +100,7 @@ export function CheckoutForm() {
         >
           {addresses.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.title} — {a.province.name}، {a.city.name}
+              {a.title} — {a.province.name}, {a.city.name}
             </option>
           ))}
         </select>
@@ -110,15 +109,15 @@ export function CheckoutForm() {
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">
             <dt>{t("cart.subtotal")}</dt>
-            <dd>{formatToman(quote.subtotal)}</dd>
+            <dd>{money(quote.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
             <dt>{t("checkout.shipping")}</dt>
-            <dd>{formatToman(quote.shippingTotal)}</dd>
+            <dd>{money(quote.shippingTotal)}</dd>
           </div>
           <div className="flex justify-between font-semibold">
             <dt>{t("checkout.grandTotal")}</dt>
-            <dd>{formatToman(quote.grandTotal)}</dd>
+            <dd>{money(quote.grandTotal)}</dd>
           </div>
         </dl>
       )}

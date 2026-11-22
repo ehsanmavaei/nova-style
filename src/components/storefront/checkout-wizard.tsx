@@ -5,8 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { CustomerLoginForm } from "@/components/shop/customer-login-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatToman } from "@/lib/money/format-price";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 import { CartCouponBox } from "./cart-coupon-box";
 
 type Step = "phone" | "address" | "shipping" | "review";
@@ -333,7 +332,7 @@ export function CheckoutWizard() {
                   <span>
                     <strong>{a.title}</strong> — {a.recipientName}
                     <br />
-                    {a.province.name}، {a.city.name} — {a.line}
+                    {a.province.name}, {a.city.name} — {a.line}
                     {a.isDefault ? (
                       <span className="me-2 text-xs text-green-700"> ({t("checkout.addressBook.default")})</span>
                     ) : null}
@@ -447,7 +446,7 @@ export function CheckoutWizard() {
                   }}
                 />
                 <span className="flex-1">{o.methodName}</span>
-                <span>{o.cost === 0 ? t("checkout.freeShipping") : formatToman(o.cost)}</span>
+                <span>{o.cost === 0 ? t("checkout.freeShipping") : money(o.cost)}</span>
               </label>
             ))}
           </fieldset>
@@ -470,28 +469,28 @@ export function CheckoutWizard() {
                 <span>
                   {item.productName} × {item.quantity}
                 </span>
-                <span>{formatToman(item.lineTotal)}</span>
+                <span>{money(item.lineTotal)}</span>
               </li>
             ))}
           </ul>
           <dl className="space-y-1">
             <div className="flex justify-between">
               <dt>{t("cart.subtotal")}</dt>
-              <dd>{formatToman(quote.subtotal)}</dd>
+              <dd>{money(quote.subtotal)}</dd>
             </div>
             {quote.discountTotal > 0 && (
               <div className="flex justify-between text-green-700">
                 <dt>{t("coupon.discount")}</dt>
-                <dd>−{formatToman(quote.discountTotal)}</dd>
+                <dd>−{money(quote.discountTotal)}</dd>
               </div>
             )}
             <div className="flex justify-between">
               <dt>{t("checkout.shipping")}</dt>
-              <dd>{quote.shippingTotal === 0 ? t("checkout.freeShipping") : formatToman(quote.shippingTotal)}</dd>
+              <dd>{quote.shippingTotal === 0 ? t("checkout.freeShipping") : money(quote.shippingTotal)}</dd>
             </div>
             <div className="flex justify-between text-base font-bold">
               <dt>{t("checkout.grandTotal")}</dt>
-              <dd>{formatToman(quote.grandTotal)}</dd>
+              <dd>{money(quote.grandTotal)}</dd>
             </div>
           </dl>
           <p className="text-xs text-gray-500">{t("checkout.reservationHint")}</p>

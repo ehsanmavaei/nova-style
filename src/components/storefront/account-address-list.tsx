@@ -79,7 +79,7 @@ export function AccountAddressList() {
             {a.isDefault && <span className="ms-2 text-xs text-green-700">({t("checkout.addressBook.default")})</span>}
           </p>
           <p>
-            {a.recipientName} — {a.province.name}، {a.city.name}
+            {a.recipientName} — {a.province.name}, {a.city.name}
           </p>
           <p className="text-gray-700">{a.line}</p>
           <p dir="ltr">{a.phone}</p>

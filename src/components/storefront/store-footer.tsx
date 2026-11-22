@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import type { StoreSettings } from "@prisma/client";
@@ -37,8 +38,8 @@ export function StoreFooter({ settings, groups }: Props) {
   const whatsappHref = phone ? `https://wa.me/${phone.replace(/\D/g, "")}` : "";
   const showSocial = Boolean(instagramHref || telegramHref || whatsappHref);
 
-  const serviceGroup = groups.find((g) => /خدمات/.test(g.title)) ?? groups[0];
-  const popularGroup = groups.find((g) => /محبوب/.test(g.title)) ?? groups[1];
+  const serviceGroup = groups[0];
+  const popularGroup = groups[1] ?? groups[0];
 
   return (
     <footer className="mt-10 overflow-hidden rounded-b-[1.75rem] bg-[var(--surface-muted)]">
@@ -60,7 +61,7 @@ export function StoreFooter({ settings, groups }: Props) {
           </div>
           {showContact ? (
             <div className="space-y-3 md:col-span-2 lg:col-span-1">
-              <p className="text-sm font-semibold text-gray-900">اطلاعات تماس</p>
+              <p className="text-sm font-semibold text-gray-900">{t("store.footer.contactInfo")}</p>
               <ul className="space-y-2.5 text-sm leading-7 text-gray-600">
                 {address ? <BulletItem>{address}</BulletItem> : null}
                 {phone ? (

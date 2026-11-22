@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CategoryFallbackIcon } from "@/components/storefront/nova/category-fallback-icon";
 import { categoryImageMdUrl } from "@/lib/catalog/category-image-url";
 import type { HomeCategoryStripItem } from "@/server/storefront/home-category-strip";
+import { t } from "@/lib/i18n";
 
 type Props = {
   items: HomeCategoryStripItem[];
@@ -56,7 +57,9 @@ export function CategoryStripScroller({ items }: Props) {
     if (!el) return;
     const card = el.querySelector<HTMLElement>(":scope > a");
     const step = card ? card.offsetWidth + 12 : 120;
-    el.scrollBy({ left: dir * step, behavior: "smooth" });
+    const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+    const delta = rtl ? -dir * step : dir * step;
+    el.scrollBy({ left: delta, behavior: "smooth" });
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -97,7 +100,7 @@ export function CategoryStripScroller({ items }: Props) {
   }
 
   return (
-    <section className="rounded-3xl bg-[var(--surface-muted)] px-1 py-4 md:px-4 md:py-5" aria-label="دسته‌بندی‌ها">
+    <section className="rounded-3xl bg-[var(--surface-muted)] px-1 py-4 md:px-4 md:py-5" aria-label={t("store.aria.categories")}>
       <div className="relative">
         {overflow ? (
           <>
@@ -106,7 +109,7 @@ export function CategoryStripScroller({ items }: Props) {
               onClick={() => scrollByStep(1)}
               disabled={atStart}
               className="absolute start-0 top-[28%] z-20 hidden h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-lg text-gray-700 shadow-md transition hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-40 md:flex"
-              aria-label="قبلی"
+              aria-label={t("store.aria.carouselPrev")}
             >
               ›
             </button>
@@ -115,7 +118,7 @@ export function CategoryStripScroller({ items }: Props) {
               onClick={() => scrollByStep(-1)}
               disabled={atEnd}
               className="absolute end-0 top-[28%] z-20 hidden h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-lg text-gray-700 shadow-md transition hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-40 md:flex"
-              aria-label="بعدی"
+              aria-label={t("store.aria.carouselNext")}
             >
               ‹
             </button>

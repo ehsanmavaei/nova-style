@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaUrlFromKey } from "@/lib/media";
+import { t } from "@/lib/i18n";
 import type { StoreBanner } from "@/components/storefront/homepage-banner-row";
 
 const AUTO_MS = 6000;
@@ -106,7 +107,7 @@ export function NovaHomeHeroSlider({ banners }: { banners: StoreBanner[] }) {
           const isActive = i === index;
           const ctaHref = banner.link ?? "/search";
           const subtitle = banner.subtitle?.trim() ?? "";
-          const ctaLabel = banner.ctaLabel?.trim() || "مشاهده محصولات";
+          const ctaLabel = banner.ctaLabel?.trim() || t("store.sections.viewProducts");
           const desktopKey = banner.imageKey;
           const mobileKey = banner.mobileImageKey ?? banner.imageKey;
           const isFirst = i === 0;
@@ -180,7 +181,7 @@ export function NovaHomeHeroSlider({ banners }: { banners: StoreBanner[] }) {
             <button
               key={b.id}
               type="button"
-              aria-label={`اسلاید ${i + 1}`}
+              aria-label={t("store.sections.slideN", { n: i + 1 })}
               aria-current={i === index}
               onClick={() => go(i)}
               className={`h-2 rounded-full transition ${i === index ? "w-6 bg-[var(--color-primary)]" : "w-2 bg-gray-300"}`}

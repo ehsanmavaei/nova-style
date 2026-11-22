@@ -2,8 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { formatToman } from "@/lib/money/format-price";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 
 type CartItem = {
   id: string;
@@ -68,7 +67,7 @@ export function CartDrawerTrigger({ startOpen = false }: { startOpen?: boolean }
                   <li key={i.id} className="mb-3 flex justify-between gap-2">
                     <span>{i.productName}</span>
                     <span>
-                      {i.quantity} × {formatToman(i.lineTotal / i.quantity)}
+                      {i.quantity} × {money(i.lineTotal / i.quantity)}
                     </span>
                   </li>
                 ))
@@ -77,7 +76,7 @@ export function CartDrawerTrigger({ startOpen = false }: { startOpen?: boolean }
             <div className="space-y-2 border-t border-gray-100 p-4">
               <div className="flex justify-between font-semibold">
                 <span>{t("cart.subtotal")}</span>
-                <span>{formatToman(subtotal)}</span>
+                <span>{money(subtotal)}</span>
               </div>
               <Link
                 href="/cart"

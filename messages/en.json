@@ -27,6 +27,31 @@
       "featured": "Featured",
       "new": "New"
     },
+    "sections": {
+      "newArrivals": "New arrivals",
+      "discounted": "On sale",
+      "featured": "Featured picks",
+      "bestsellers": "Best sellers",
+      "brands": "Brands",
+      "relatedProducts": "Related products",
+      "genderCategories": "Shop by category",
+      "viewAll": "View all",
+      "viewProducts": "Browse products",
+      "slideN": "Slide {n}"
+    },
+    "aria": {
+      "mainNav": "Main navigation",
+      "login": "Sign in",
+      "loginRegister": "Sign in / Register",
+      "breadcrumb": "Breadcrumb",
+      "categories": "Categories",
+      "carouselPrev": "Previous",
+      "carouselNext": "Next",
+      "productCategoriesNav": "Product categories"
+    },
+    "footer": {
+      "contactInfo": "Contact"
+    },
     "nav": {
       "menu": "Menu",
       "closeMenu": "Close",
@@ -89,6 +114,7 @@
       "title": "Frequently asked questions"
     },
     "product": {
+      "discountPercent": "{pct}%",
       "variants": "Choose variant",
       "inStock": "{count} in stock",
       "onlyLeft": "Only {count} left",

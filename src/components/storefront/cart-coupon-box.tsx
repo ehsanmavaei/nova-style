@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { t } from "@/lib/i18n";
-import { formatToman } from "@/lib/money/format-price";
+import { t, money } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -49,7 +48,7 @@ export function CartCouponBox({ couponCode, discountTotal, couponError, onChange
       {couponCode ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span dir="ltr">{couponCode}</span>
-          <span className="text-green-700">−{formatToman(discountTotal)}</span>
+          <span className="text-green-700">−{money(discountTotal)}</span>
           <Button type="button" variant="secondary" className="min-h-9 px-3 py-1 text-xs" loading={loading} onClick={() => void remove()}>
             {t("coupon.remove")}
           </Button>

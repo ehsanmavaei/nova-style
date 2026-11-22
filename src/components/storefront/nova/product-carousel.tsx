@@ -7,6 +7,7 @@ import {
   MIN_HOME_CAROUSEL_PRODUCTS,
 } from "@/lib/homepage/carousel-products";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
+import { t } from "@/lib/i18n";
 
 type ProductRow = Product & { variants: ProductVariant[]; images: ProductImage[] };
 
@@ -24,7 +25,9 @@ export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
     if (!el) return;
     const card = el.querySelector<HTMLElement>(":scope > div");
     const step = card ? card.offsetWidth + 16 : 280;
-    el.scrollBy({ left: dir * step, behavior: "smooth" });
+    const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+    const delta = rtl ? -dir * step : dir * step;
+    el.scrollBy({ left: delta, behavior: "smooth" });
   }, []);
 
   if (visible.length < MIN_HOME_CAROUSEL_PRODUCTS) return null;
@@ -35,7 +38,7 @@ export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
         type="button"
         onClick={() => scroll(1)}
         className="absolute -start-2 top-[32%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-base text-gray-700 shadow-md md:flex"
-        aria-label="قبلی"
+        aria-label={t("store.aria.carouselPrev")}
       >
         ›
       </button>
@@ -43,7 +46,7 @@ export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
         type="button"
         onClick={() => scroll(-1)}
         className="absolute -end-2 top-[32%] z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-base text-gray-700 shadow-md md:flex"
-        aria-label="بعدی"
+        aria-label={t("store.aria.carouselNext")}
       >
         ‹
       </button>

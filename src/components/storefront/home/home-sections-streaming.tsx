@@ -37,6 +37,7 @@ import {
   filterProductsForHomeCarousel,
   hasHomeCarouselProducts,
 } from "@/lib/homepage/carousel-products";
+import { t } from "@/lib/i18n";
 
 type Section = { type: HomepageSectionType; sortOrder: number };
 
@@ -64,9 +65,9 @@ async function HomeNewArrivalsSection() {
   const products = filterProductsForHomeCarousel(newest);
   return (
     <section className="space-y-5">
-      <NovaSectionHeading title="محصولات جدید" icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
+      <NovaSectionHeading title={t("store.sections.newArrivals")} icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
       <NovaProductCarousel products={products} />
-      <NovaSectionViewAllMobile href="/search?sort=new" />
+      <NovaSectionViewAllMobile href="/search?sort=new" label={t("store.sections.viewAll")} />
     </section>
   );
 }
@@ -80,12 +81,12 @@ async function HomeDiscountedSection() {
   return (
     <section className="space-y-5">
       <NovaSectionHeading
-        title="محصولات دارای تخفیف"
+        title={t("store.sections.discounted")}
         icon={<NovaTitleIcon />}
         viewAllHref="/search?sort=sale"
       />
       <NovaProductCarousel products={products} showDiscountBadge />
-      <NovaSectionViewAllMobile href="/search?sort=sale" />
+      <NovaSectionViewAllMobile href="/search?sort=sale" label={t("store.sections.viewAll")} />
     </section>
   );
 }
@@ -108,7 +109,7 @@ async function HomeFeaturedSection() {
   const products = filterProductsForHomeCarousel(featured);
   return (
     <section className="space-y-5">
-      <NovaSectionHeading title="منتخب‌ها" icon={<NovaTitleIcon />} />
+      <NovaSectionHeading title={t("store.sections.featured")} icon={<NovaTitleIcon />} />
       <NovaProductCarousel products={products} />
     </section>
   );
@@ -122,7 +123,7 @@ async function HomeBestsellersSection() {
   const products = filterProductsForHomeCarousel(bestsellers);
   return (
     <section className="space-y-5">
-      <NovaSectionHeading title="پرفروش‌ترین‌ها" icon={<NovaTitleIcon />} />
+      <NovaSectionHeading title={t("store.sections.bestsellers")} icon={<NovaTitleIcon />} />
       <NovaProductCarousel products={products} />
     </section>
   );
@@ -135,7 +136,7 @@ async function HomeBrandsSection() {
   }
   return (
     <section className="space-y-5">
-      <NovaSectionHeading title="برندها" icon={<NovaTitleIcon />} />
+      <NovaSectionHeading title={t("store.sections.brands")} icon={<NovaTitleIcon />} />
       <div className="flex gap-3 overflow-x-auto pb-2 md:gap-4">
         {brands.map((brand) => (
           <Link

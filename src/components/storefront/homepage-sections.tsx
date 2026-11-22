@@ -15,6 +15,7 @@ import {
   filterProductsForHomeCarousel,
   hasHomeCarouselProducts,
 } from "@/lib/homepage/carousel-products";
+import { t } from "@/lib/i18n";
 
 type Section = { type: HomepageSectionType; sortOrder: number };
 
@@ -55,7 +56,7 @@ export function HomepageSections({
           case HomepageSectionType.NEW_ARRIVALS:
             return hasHomeCarouselProducts(newest) ? (
               <section key={section.type} className="space-y-5">
-                <NovaSectionHeading title="محصولات جدید" icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
+                <NovaSectionHeading title={t("store.sections.newArrivals")} icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
                 <NovaProductCarousel products={filterProductsForHomeCarousel(newest)} />
                 <NovaSectionViewAllMobile href="/search?sort=new" />
               </section>
@@ -64,7 +65,7 @@ export function HomepageSections({
             return hasHomeCarouselProducts(discounted) ? (
               <section key={section.type} className="space-y-5">
                 <NovaSectionHeading
-                  title="محصولات دارای تخفیف"
+                  title={t("store.sections.discounted")}
                   icon={<NovaTitleIcon />}
                   viewAllHref="/search?sort=sale"
                 />

@@ -1,7 +1,7 @@
+import { money } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
-import { formatToman } from "@/lib/money/format-price";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { mediaUrlFromKey } from "@/lib/media";
 
@@ -22,7 +22,7 @@ export function ProductListRow({ product }: Props) {
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="font-medium text-gray-900">{product.name}</h3>
-        <p className="mt-1 text-sm font-semibold">{formatToman(unit)}</p>
+        <p className="mt-1 text-sm font-semibold">{money(unit)}</p>
       </div>
     </Link>
   );

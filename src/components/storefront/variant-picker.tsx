@@ -1,7 +1,7 @@
 "use client";
 
+import { money } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
-import { formatToman } from "@/lib/money/format-price";
 import { variantUnitPrice } from "@/lib/money/variant-price";
 
 type VariantRow = {
@@ -35,12 +35,12 @@ export function VariantPicker({ productSlug, variants, selectedSku, onSelect }: 
             {onSelect ? (
               <button type="button" className={className} onClick={() => onSelect(v.sku)}>
                 <span className="font-medium">{v.label || v.sku}</span>
-                <span className="mt-1 block text-xs text-gray-600">{formatToman(price)}</span>
+                <span className="mt-1 block text-xs text-gray-600">{money(price)}</span>
               </button>
             ) : (
               <Link href={`/p/${productSlug}?v=${encodeURIComponent(v.sku)}`} className={className}>
                 <span className="font-medium">{v.label || v.sku}</span>
-                <span className="mt-1 block text-xs text-gray-600">{formatToman(price)}</span>
+                <span className="mt-1 block text-xs text-gray-600">{money(price)}</span>
               </Link>
             )}
           </li>

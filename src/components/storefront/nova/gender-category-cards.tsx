@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import { NovaSectionHeading, NovaTitleIcon, NovaSectionViewAllMobile } from "@/components/storefront/nova/section-heading";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
@@ -21,7 +22,7 @@ export function NovaGenderCategoryCards({ cards }: { cards: HomeCategoryCardItem
 
   return (
     <section className="space-y-5">
-      <NovaSectionHeading title="دسته‌بندی محصولات" icon={<NovaTitleIcon />} viewAllHref="/search" />
+      <NovaSectionHeading title={t("store.sections.genderCategories")} icon={<NovaTitleIcon />} viewAllHref="/search" />
       <div className={`grid grid-cols-2 gap-3 ${gridClass} md:gap-4`}>
         {cards.map((c, index) => {
           const imageUrl = categoryImageLgUrl(c.imageKey);

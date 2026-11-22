@@ -1,7 +1,7 @@
+import { getActiveLocale, money, quantity, t } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import type { Product, ProductImage, ProductVariant } from "@prisma/client";
-import { formatToman, toPersianDigits } from "@/lib/money/format-price";
 import { effectiveUnitPriceToman, isSalePriceActive } from "@/lib/catalog/sale-price";
 import { mediaUrlFromKey } from "@/lib/media";
 
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export function NovaProductCard({ product, showDiscountBadge, className = "" }: Props) {
+  const locale = getActiveLocale();
   const variant = product.variants[0];
   const image = product.images[0];
   const now = new Date();
@@ -31,7 +32,7 @@ export function NovaProductCard({ product, showDiscountBadge, className = "" }: 
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
         {showDiscountBadge && pct != null && pct > 0 ? (
           <span className="absolute end-2 top-2 z-10 rounded-md bg-[var(--color-discount)] px-2 py-0.5 text-xs font-medium text-white">
-            ٪{toPersianDigits(String(pct))}
+            {t("store.product.discountPercent", { pct: quantity(pct) })}
           </span>
         ) : null}
         {image ? (
@@ -51,10 +52,10 @@ export function NovaProductCard({ product, showDiscountBadge, className = "" }: 
       </h3>
       <div className="mt-1 flex flex-wrap items-baseline gap-2 text-sm">
         <span className="font-semibold text-gray-900">
-          {formatToman(unit)} <span className="text-xs font-normal text-gray-500">تومان</span>
+          {locale === "fa" ? money(unit, { suffix: t("home.toman") }) : money(unit)}
         </span>
         {was != null && showDiscountBadge ? (
-          <span className="text-xs text-gray-400 line-through">{formatToman(was)}</span>
+          <span className="text-xs text-gray-400 line-through">{money(was)}</span>
         ) : null}
       </div>
     </Link>

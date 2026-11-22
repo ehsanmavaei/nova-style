@@ -48,22 +48,21 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories,
               <StoreSearchForm className="w-full" />
             </div>
             <div className="hidden items-center gap-3 lg:flex">
-              <LanguageSwitcher current={locale} compact variant="storefront" />
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm text-gray-800 hover:border-[var(--color-primary)]"
               >
                 <UserIcon />
-                ثبت‌نام / ورود
+                {t("store.aria.loginRegister")}
               </Link>
               <span className="h-6 w-px bg-gray-200" aria-hidden />
               <StoreHeaderLazyCart variant="icon" />
             </div>
           </div>
-          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 lg:hidden">
+          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1">
             <LanguageSwitcher current={locale} compact variant="storefront" />
             <StoreHeaderLazyCart variant="icon" />
-            <Link href="/login" className="flex h-10 w-10 items-center justify-center text-gray-700" aria-label="ورود">
+            <Link href="/login" className="flex h-10 w-10 items-center justify-center text-gray-700" aria-label={t("store.aria.login")}>
               <UserIcon />
             </Link>
           </div>
@@ -72,11 +71,11 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories,
           <StoreSearchForm />
         </div>
       </div>
-      <nav className="hidden border-t border-gray-100 bg-[var(--surface-muted)] lg:block" aria-label="ناوبری اصلی">
+      <nav className="hidden border-t border-gray-100 bg-[var(--surface-muted)] lg:block" aria-label={t("store.aria.mainNav")}>
         <div className="mx-auto flex max-w-[1320px] items-center justify-center gap-8 px-8 py-3 text-sm text-gray-800">
           <div className="group relative">
             <span className="flex cursor-default items-center gap-1 font-medium">
-              دسته‌بندی محصولات
+              {t("store.aria.productCategoriesNav")}
               <span aria-hidden className="text-xs text-gray-500">
                 ▾
               </span>

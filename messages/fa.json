@@ -27,6 +27,31 @@
       "featured": "ویژه",
       "new": "جدید"
     },
+    "sections": {
+      "newArrivals": "محصولات جدید",
+      "discounted": "محصولات دارای تخفیف",
+      "featured": "منتخب‌ها",
+      "bestsellers": "پرفروش‌ترین‌ها",
+      "brands": "برندها",
+      "relatedProducts": "محصولات مرتبط",
+      "genderCategories": "دسته‌بندی محصولات",
+      "viewAll": "مشاهده همه",
+      "viewProducts": "مشاهده محصولات",
+      "slideN": "اسلاید {n}"
+    },
+    "aria": {
+      "mainNav": "ناوبری اصلی",
+      "login": "ورود",
+      "loginRegister": "ثبت‌نام / ورود",
+      "breadcrumb": "مسیر",
+      "categories": "دسته‌بندی‌ها",
+      "carouselPrev": "قبلی",
+      "carouselNext": "بعدی",
+      "productCategoriesNav": "دسته‌بندی محصولات"
+    },
+    "footer": {
+      "contactInfo": "اطلاعات تماس"
+    },
     "nav": {
       "menu": "منو",
       "closeMenu": "بستن",
@@ -89,6 +114,7 @@
       "title": "سوالات متداول"
     },
     "product": {
+      "discountPercent": "٪{pct}",
       "variants": "انتخاب تنوع",
       "inStock": "{count} عدد موجود",
       "onlyLeft": "فقط {count} عدد باقی مانده",

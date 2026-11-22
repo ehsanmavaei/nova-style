@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
+import { t } from "@/lib/i18n";
 
 type Props = {
   title: string;
@@ -13,7 +14,7 @@ export function NovaSectionHeading({
   title,
   icon,
   viewAllHref,
-  viewAllLabel = "مشاهده همه",
+  viewAllLabel = t("store.sections.viewAll"),
   className = "",
 }: Props) {
   return (
@@ -29,7 +30,7 @@ export function NovaSectionHeading({
           className="ms-auto hidden shrink-0 items-center gap-1 whitespace-nowrap text-sm text-gray-600 transition hover:text-[var(--color-primary)] md:inline-flex"
         >
           {viewAllLabel}
-          <span aria-hidden className="text-[var(--color-primary)]">
+          <span aria-hidden className="text-[var(--color-primary)] rtl:rotate-180">
             ‹
           </span>
         </Link>
@@ -38,7 +39,13 @@ export function NovaSectionHeading({
   );
 }
 
-export function NovaSectionViewAllMobile({ href, label = "مشاهده همه" }: { href: string; label?: string }) {
+export function NovaSectionViewAllMobile({
+  href,
+  label = t("store.sections.viewAll"),
+}: {
+  href: string;
+  label?: string;
+}) {
   return (
     <div className="flex justify-center pt-2 md:hidden">
       <Link
