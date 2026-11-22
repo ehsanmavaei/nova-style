@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -17,7 +18,7 @@ const patchSchema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: Request, { params }: Params): Promise<NextResponse> {
+export const PATCH = storefrontRoute(async (req: Request, { params }: Params): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -65,9 +66,9 @@ export async function PATCH(req: Request, { params }: Params): Promise<NextRespo
     });
   });
   return NextResponse.json({ item });
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = storefrontRoute(async (_req: Request, { params }: Params): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -84,4 +85,4 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
     data: { deletedAt: new Date(), isDefault: false },
   });
   return NextResponse.json({ ok: true });
-}
+});

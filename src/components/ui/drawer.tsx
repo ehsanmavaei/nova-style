@@ -24,7 +24,7 @@ export function Drawer({ open, onClose, title, children, side = "end", closeLabe
 
   if (!open) return null;
 
-  const pos = side === "end" ? "left-0" : "right-0";
+  const pos = side === "end" ? "end-0" : "start-0";
 
   return (
     <div className="fixed inset-0 z-50">

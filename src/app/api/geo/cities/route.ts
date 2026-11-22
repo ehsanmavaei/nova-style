@@ -1,9 +1,10 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   const provinceId = new URL(req.url).searchParams.get("provinceId");
   const parsed = z.string().uuid().safeParse(provinceId);
   if (!parsed.success) {
@@ -15,4 +16,4 @@ export async function GET(req: Request): Promise<NextResponse> {
     select: { id: true, name: true, slug: true, provinceId: true },
   });
   return NextResponse.json({ items });
-}
+});

@@ -30,10 +30,6 @@ export async function bootstrapRequestI18n(): Promise<I18nRequestContext> {
 }
 
 export async function bootstrapRequestI18nFromRequest(request: Request): Promise<I18nRequestContext> {
-  const existing = storage.getStore();
-  if (existing) {
-    return existing;
-  }
   const locale = await resolveLocaleFromRequest(request);
   const ctx: I18nRequestContext = { locale, messages: getMessagesForLocale(locale) };
   enterRequestI18n(ctx);

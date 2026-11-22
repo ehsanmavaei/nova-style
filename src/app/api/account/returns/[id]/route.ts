@@ -1,12 +1,13 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
 
-export async function GET(
+export const GET = storefrontRoute(async (
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
-): Promise<NextResponse> {
+): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("auth.customer.unauthorized") }, { status: 401 });
@@ -28,4 +29,4 @@ export async function GET(
       order: row.order,
     },
   });
-}
+});

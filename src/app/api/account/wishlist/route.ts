@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -9,7 +10,7 @@ const postSchema = z.object({
   variantId: z.string().uuid(),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = storefrontRoute(async (): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -30,9 +31,9 @@ export async function GET(): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items, variantIds: items.map((i) => i.variantId).filter(Boolean) });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -56,9 +57,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
   }
-}
+});
 
-export async function DELETE(req: Request): Promise<NextResponse> {
+export const DELETE = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -69,4 +70,4 @@ export async function DELETE(req: Request): Promise<NextResponse> {
   }
   await removeWishlistItem(customer.id, variantId);
   return NextResponse.json({ ok: true });
-}
+});

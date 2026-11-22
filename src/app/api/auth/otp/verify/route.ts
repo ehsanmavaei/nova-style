@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { SessionSubject } from "@prisma/client";
 import { z } from "zod";
@@ -16,7 +17,7 @@ const schema = z.object({
   code: z.string().regex(/^\d{6}$/, t("validation.codeSixDigits")),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   let body: unknown;
   try {
     body = await req.json();
@@ -53,4 +54,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   await setCustomerSessionCookie(token);
 
   return NextResponse.json({ ok: true });
-}
+});

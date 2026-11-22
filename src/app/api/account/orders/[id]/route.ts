@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
@@ -5,7 +6,7 @@ import { t } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
+export const GET = storefrontRoute(async (_req: Request, ctx: Ctx): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -22,4 +23,4 @@ export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
   return NextResponse.json({ order });
-}
+});

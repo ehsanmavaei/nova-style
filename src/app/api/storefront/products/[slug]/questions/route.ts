@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { QuestionStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const postSchema = z.object({
 
 type Ctx = { params: Promise<{ slug: string }> };
 
-export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
+export const GET = storefrontRoute(async (_req: Request, ctx: Ctx): Promise<NextResponse> => {
   const { slug } = await ctx.params;
   const product = await prisma.product.findFirst({
     where: { slug, deletedAt: null, status: "PUBLISHED" },
@@ -35,9 +36,9 @@ export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request, ctx: Ctx): Promise<NextResponse> => {
   const { slug } = await ctx.params;
   const product = await prisma.product.findFirst({
     where: { slug, deletedAt: null, status: "PUBLISHED" },
@@ -72,4 +73,4 @@ export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
   }
-}
+});

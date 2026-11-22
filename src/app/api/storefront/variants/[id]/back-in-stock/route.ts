@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -11,7 +12,7 @@ const schema = z.object({
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request, ctx: Ctx): Promise<NextResponse> => {
   const { id: variantId } = await ctx.params;
   const variant = await prisma.productVariant.findFirst({
     where: { id: variantId, deletedAt: null, isActive: true },
@@ -45,4 +46,4 @@ export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ ok: true, id: row.id }, { status: 201 });
-}
+});

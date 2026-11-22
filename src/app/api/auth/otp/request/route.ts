@@ -1,14 +1,14 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requestCustomerOtp } from "@/server/auth/otp";
 import { t } from "@/lib/i18n";
 import { IR_MOBILE_REGEX } from "@/lib/validation/phone";
 
-const schema = z.object({
-  phone: z.string().regex(IR_MOBILE_REGEX, t("validation.phoneInvalid")),
-});
-
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
+  const schema = z.object({
+    phone: z.string().regex(IR_MOBILE_REGEX, t("validation.phoneInvalid")),
+  });
   let body: unknown;
   try {
     body = await req.json();
@@ -29,4 +29,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: result.error }, { status });
   }
   return NextResponse.json({ ok: true });
-}
+});

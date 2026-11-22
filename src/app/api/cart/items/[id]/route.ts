@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { removeCartItem, updateCartItem } from "@/server/cart/cart-service";
@@ -7,7 +8,7 @@ const patchSchema = z.object({ quantity: z.number().int().min(0).max(99) });
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: Request, { params }: Params): Promise<NextResponse> {
+export const PATCH = storefrontRoute(async (req: Request, { params }: Params): Promise<NextResponse> => {
   const id = (await params).id;
   let body: unknown;
   try {
@@ -25,10 +26,10 @@ export async function PATCH(req: Request, { params }: Params): Promise<NextRespo
   } catch {
     return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
   }
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = storefrontRoute(async (_req: Request, { params }: Params): Promise<NextResponse> => {
   const id = (await params).id;
   const cart = await removeCartItem(id);
   return NextResponse.json(cart);
-}
+});

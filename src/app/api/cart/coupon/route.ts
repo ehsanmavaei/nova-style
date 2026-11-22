@@ -1,15 +1,17 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { applyCartCoupon, CartCouponError, removeCartCoupon } from "@/server/cart/cart-coupon";
 import { getCartView } from "@/server/cart/cart-service";
+
 import { t } from "@/lib/i18n";
 
 const applySchema = z.object({
   code: z.string().min(2).max(40),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   let body: unknown;
   try {
     body = await req.json();
@@ -26,13 +28,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ cart });
   } catch (e) {
     if (e instanceof CartCouponError) {
-      return NextResponse.json({ error: e.messageFa, code: e.code }, { status: 400 });
+      return NextResponse.json({ error: e.messageFa }, { status: 400 });
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(): Promise<NextResponse> {
+export const DELETE = storefrontRoute(async (): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   try {
     await removeCartCoupon();
@@ -41,4 +43,4 @@ export async function DELETE(): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});

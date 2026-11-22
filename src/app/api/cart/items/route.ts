@@ -1,6 +1,8 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addCartItem } from "@/server/cart/cart-service";
+
 import { t } from "@/lib/i18n";
 
 const schema = z.object({
@@ -8,7 +10,7 @@ const schema = z.object({
   quantity: z.number().int().positive().max(99),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   let body: unknown;
   try {
     body = await req.json();
@@ -32,4 +34,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
   }
-}
+});

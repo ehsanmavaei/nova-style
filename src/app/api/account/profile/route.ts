@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -9,7 +10,7 @@ const patchSchema = z.object({
   lastName: z.string().max(80).optional(),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = storefrontRoute(async (): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -22,9 +23,9 @@ export async function GET(): Promise<NextResponse> {
       lastName: customer.lastName,
     },
   });
-}
+});
 
-export async function PATCH(req: Request): Promise<NextResponse> {
+export const PATCH = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: t("checkout.errors.loginRequired") }, { status: 401 });
@@ -54,4 +55,4 @@ export async function PATCH(req: Request): Promise<NextResponse> {
       lastName: updated.lastName,
     },
   });
-}
+});

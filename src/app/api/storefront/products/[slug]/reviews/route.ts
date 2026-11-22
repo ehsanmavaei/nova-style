@@ -1,3 +1,4 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { ReviewStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
@@ -5,7 +6,7 @@ import { t } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
-export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
+export const GET = storefrontRoute(async (_req: Request, ctx: Ctx): Promise<NextResponse> => {
   const { slug } = await ctx.params;
   const product = await prisma.product.findFirst({
     where: { slug, deletedAt: null, status: "PUBLISHED" },
@@ -35,4 +36,4 @@ export async function GET(_req: Request, ctx: Ctx): Promise<NextResponse> {
       authorLabel: [r.customer.firstName, r.customer.lastName].filter(Boolean).join(" ") || t("reviews.anonymous"),
     })),
   });
-}
+});

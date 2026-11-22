@@ -1,18 +1,17 @@
+import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { LOCALE_COOKIE, isShopLocale } from "@/i18n/config";
 import { isSessionCookieSecure } from "@/server/auth/constants";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
-import { bootstrapRequestI18nFromRequest } from "@/lib/i18n/request-store";
+
 import { t } from "@/lib/i18n";
 
 const schema = z.object({
   locale: z.enum(["fa", "en"]),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
-  await bootstrapRequestI18nFromRequest(req);
-
+export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> => {
   let body: unknown;
   try {
     body = await req.json();
@@ -48,4 +47,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     maxAge: 60 * 60 * 24 * 400,
   });
   return res;
-}
+});
