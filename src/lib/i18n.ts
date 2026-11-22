@@ -21,4 +21,5 @@ export function t(
 
 export { getActiveLocale };
 export { formatMoney, formatQuantity, formatDate } from "@/lib/i18n/format";
+export { money, quantity, dateText } from "@/lib/i18n/display";
 export { bindClientI18n } from "@/lib/i18n/client-store";

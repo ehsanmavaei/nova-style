@@ -1,7 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { FaDate } from "@/components/ui/fa-date";
-import { formatToman } from "@/lib/money/format-price";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 
@@ -34,7 +33,7 @@ export default async function AccountOrdersPage() {
                 <p className="text-gray-600">{statusLabel(o.status)}</p>
                 <FaDate value={o.createdAt} withTime className="text-xs text-gray-500" />
               </div>
-              <span>{formatToman(o.grandTotal)}</span>
+              <span>{money(o.grandTotal)}</span>
             </li>
           ))}
         </ul>

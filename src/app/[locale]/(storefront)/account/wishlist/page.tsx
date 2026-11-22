@@ -3,8 +3,7 @@ import { StorefrontImage } from "@/components/storefront/storefront-image";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { mediaUrlFromKey } from "@/lib/media";
-import { formatToman } from "@/lib/money/format-price";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 
 export default async function AccountWishlistPage() {
   const customer = await getCurrentCustomer();
@@ -41,7 +40,7 @@ export default async function AccountWishlistPage() {
                     {row.product.name}
                   </Link>
                   {row.variant && <p className="text-gray-600">{row.variant.sku}</p>}
-                  {row.variant && <p>{formatToman(row.variant.price)}</p>}
+                  {row.variant && <p>{money(row.variant.price)}</p>}
                 </div>
               </li>
             );

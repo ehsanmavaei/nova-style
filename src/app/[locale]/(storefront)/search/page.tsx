@@ -5,6 +5,7 @@ import { SearchCategoryFilter } from "@/components/storefront/search-category-fi
 import { ListingPagination } from "@/components/storefront/listing-pagination";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
 import { t } from "@/lib/i18n";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { browsePublishedProducts, type BrowseSort } from "@/server/search/browse";
 import { loadStoreShellData } from "@/server/storefront/nav";
 import { searchProductsForStore } from "@/server/search/suggest";
@@ -36,7 +37,8 @@ export default async function SearchPage({ searchParams }: Props) {
   let navCategories: Awaited<ReturnType<typeof loadStoreShellData>>["navCategories"] = [];
 
   if (isSearch) {
-    ({ items, total } = await searchProductsForStore(q, page));
+    const locale = await resolveLocale();
+    ({ items, total } = await searchProductsForStore(q, locale, page));
   } else {
     const [browse, shell] = await Promise.all([
       browsePublishedProducts({ page, categorySlug, sort }),

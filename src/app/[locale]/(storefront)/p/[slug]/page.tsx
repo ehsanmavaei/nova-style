@@ -148,7 +148,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       />
       {related.length > 0 ? (
         <section className="mt-10 space-y-5">
-          <NovaSectionHeading title="محصولات مرتبط" icon={<NovaTitleIcon />} />
+          <NovaSectionHeading title={t("store.sections.relatedProducts")} icon={<NovaTitleIcon />} />
           <NovaProductCarousel
             products={related.map((p) => ({ ...p, images: p.images, variants: p.variants }))}
           />

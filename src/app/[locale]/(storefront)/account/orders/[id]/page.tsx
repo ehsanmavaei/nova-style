@@ -2,10 +2,9 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
-import { formatToman } from "@/lib/money/format-price";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
+import { t, money } from "@/lib/i18n";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -39,7 +38,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
           {t("account.orders.statusLabel")}: {statusLabel(order.status)}
         </p>
         <p>
-          {t("account.orders.total")}: {formatToman(order.grandTotal)}
+          {t("account.orders.total")}: {money(order.grandTotal)}
         </p>
         <p className="text-gray-600">
           <FaDate value={order.createdAt} withTime />
@@ -50,7 +49,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
               <span>
                 {line.productName} × {line.quantity}
               </span>
-              <span>{formatToman(line.lineTotal)}</span>
+              <span>{money(line.lineTotal)}</span>
             </li>
           ))}
         </ul>
