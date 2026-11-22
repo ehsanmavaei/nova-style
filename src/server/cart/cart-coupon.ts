@@ -16,6 +16,9 @@ export class CartCouponError extends Error {
 
 export async function applyCartCoupon(code: string, customerId?: string) {
   const cartId = await resolveActiveCartId();
+  if (!cartId) {
+    throw new CartCouponError("cart_empty", quoteErrorMessage("cart_empty"));
+  }
   const normalized = code.trim().toUpperCase();
   if (normalized.length < 2) {
     throw new CartCouponError("invalid_code", quoteErrorMessage("invalid_code"));
@@ -66,6 +69,9 @@ export async function applyCartCoupon(code: string, customerId?: string) {
 
 export async function removeCartCoupon() {
   const cartId = await resolveActiveCartId();
+  if (!cartId) {
+    return getCartView({ createIfMissing: false });
+  }
   await prisma.cart.update({
     where: { id: cartId, status: CartStatus.ACTIVE },
     data: { couponCode: null },

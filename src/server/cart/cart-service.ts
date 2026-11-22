@@ -5,8 +5,22 @@ import { CouponError, couponLineContext, validateCartCoupon } from "@/server/che
 import { prisma } from "@/server/db/prisma";
 import { resolveActiveCartId } from "./resolve-cart";
 
-export async function getCartView(opts?: { customerId?: string }) {
-  const cartId = await resolveActiveCartId();
+function emptyCartView() {
+  return {
+    items: [],
+    subtotal: 0,
+    couponCode: null as string | null,
+    discountTotal: 0,
+    couponError: null as string | null,
+    totalAfterDiscount: 0,
+  };
+}
+
+export async function getCartView(opts?: { customerId?: string; createIfMissing?: boolean }) {
+  const cartId = await resolveActiveCartId({ createIfMissing: opts?.createIfMissing });
+  if (!cartId) {
+    return emptyCartView();
+  }
   const cart = await prisma.cart.findUnique({
     where: { id: cartId },
     include: {
@@ -91,6 +105,9 @@ export async function addCartItem(variantId: string, quantity: number) {
     throw new Error("out_of_stock");
   }
   const cartId = await resolveActiveCartId();
+  if (!cartId) {
+    throw new Error("cart_unavailable");
+  }
   const existing = await prisma.cartItem.findFirst({
     where: { cartId, variantId, savedForLater: false },
   });
@@ -110,6 +127,9 @@ export async function addCartItem(variantId: string, quantity: number) {
 
 export async function updateCartItem(itemId: string, quantity: number) {
   const cartId = await resolveActiveCartId();
+  if (!cartId) {
+    throw new Error("item_not_found");
+  }
   const row = await prisma.cartItem.findFirst({ where: { id: itemId, cartId, savedForLater: false } });
   if (!row) {
     throw new Error("item_not_found");
@@ -124,6 +144,9 @@ export async function updateCartItem(itemId: string, quantity: number) {
 
 export async function removeCartItem(itemId: string) {
   const cartId = await resolveActiveCartId();
+  if (!cartId) {
+    throw new Error("item_not_found");
+  }
   await prisma.cartItem.deleteMany({ where: { id: itemId, cartId } });
   return getCartView();
 }

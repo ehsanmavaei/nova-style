@@ -13,7 +13,9 @@ export function isNonLocalizedPath(path: string): boolean {
     path.startsWith("/images") ||
     path === "/favicon.ico" ||
     path === "/robots.txt" ||
-    path === "/sitemap.xml"
+    path === "/sitemap.xml" ||
+    path === "/ui-kit" ||
+    path.startsWith("/ui-kit/")
   );
 }
 
@@ -71,8 +73,7 @@ export function isUnprefixedStorefrontPath(pathname: string): boolean {
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/account") ||
     pathname.startsWith("/login") ||
-    pathname.startsWith("/faq") ||
-    pathname === "/ui-kit"
+    pathname.startsWith("/faq")
   );
 }
 

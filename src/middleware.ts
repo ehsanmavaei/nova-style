@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isShopLocale, LOCALE_COOKIE, type ShopLocale } from "@/i18n/config";
 import { isNonLocalizedPath, isUnprefixedStorefrontPath, localizeStorefrontPath } from "@/lib/i18n/storefront-path";
-import { DEFAULT_LOCALE } from "@/i18n/config";
+import { edgeErrorMessage } from "@/lib/i18n/edge-errors";
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -94,7 +94,10 @@ export function middleware(req: NextRequest): NextResponse {
     !CSRF_SKIP_PREFIXES.some((p) => path.startsWith(p)) &&
     !sameSite(req)
   ) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    return NextResponse.json(
+      { error: edgeErrorMessage("forbidden", req.cookies.get(LOCALE_COOKIE)?.value) },
+      { status: 403 },
+    );
   }
 
   const secure = process.env.NODE_ENV === "production";
@@ -114,13 +117,19 @@ export function middleware(req: NextRequest): NextResponse {
     }
 
     if (isUnprefixedStorefrontPath(path)) {
-      const targetLocale: ShopLocale = isShopLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
-      const localized = localizeStorefrontPath(path, targetLocale);
+      if (isShopLocale(cookieLocale)) {
+        const localized = localizeStorefrontPath(path, cookieLocale);
+        const url = req.nextUrl.clone();
+        url.pathname = localized;
+        const res = NextResponse.redirect(url, 308);
+        applySecurityHeaders(res);
+        return res;
+      }
+
       const url = req.nextUrl.clone();
-      url.pathname = localized;
-      const res = NextResponse.redirect(url, 308);
-      setLocaleCookie(res, targetLocale, secure);
-      res.headers.set("x-shop-locale", targetLocale);
+      url.pathname = "/api/storefront/locale-redirect";
+      url.searchParams.set("path", path);
+      const res = NextResponse.redirect(url, 307);
       applySecurityHeaders(res);
       return res;
     }
@@ -130,6 +139,10 @@ export function middleware(req: NextRequest): NextResponse {
   const headerLocale = pathLocale ?? (isShopLocale(cookieLocale) ? cookieLocale : null);
   if (headerLocale) {
     requestHeaders.set("x-shop-locale", headerLocale);
+  }
+
+  if (path.startsWith("/api/") && !path.startsWith("/api/admin") && isShopLocale(cookieLocale)) {
+    requestHeaders.set("x-shop-locale", cookieLocale);
   }
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });

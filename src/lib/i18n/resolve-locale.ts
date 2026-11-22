@@ -2,6 +2,8 @@ import { cookies, headers } from "next/headers";
 import { ShopLocale as PrismaShopLocale } from "@prisma/client";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isShopLocale, type ShopLocale } from "@/i18n/config";
 import { prisma } from "@/server/db/prisma";
+import { readCookieFromHeader } from "@/lib/auth/parse-request-cookies";
+import { CUSTOMER_SESSION_COOKIE } from "@/server/auth/constants";
 import { findValidSession } from "@/server/auth/session";
 import { getCustomerSessionToken } from "@/server/auth/session-cookie";
 
@@ -72,30 +74,62 @@ async function getCustomerPreferredLocale(): Promise<ShopLocale | null> {
 
 /** URL (via middleware header) -> cookie -> customer preference -> store default. */
 export async function resolveLocale(): Promise<ShopLocale> {
-  const h = await headers();
-  const headerLocale = h.get("x-shop-locale");
-  if (isShopLocale(headerLocale)) {
-    return headerLocale;
-  }
+  try {
+    const h = await headers();
+    const headerLocale = h.get("x-shop-locale");
+    if (isShopLocale(headerLocale)) {
+      return headerLocale;
+    }
 
-  const jar = await cookies();
-  const fromCookie = jar.get(LOCALE_COOKIE)?.value;
-  if (isShopLocale(fromCookie)) {
-    return fromCookie;
-  }
+    const jar = await cookies();
+    const fromCookie = jar.get(LOCALE_COOKIE)?.value;
+    if (isShopLocale(fromCookie)) {
+      return fromCookie;
+    }
 
-  const preferred = await getCustomerPreferredLocale();
-  if (preferred) {
-    return preferred;
+    const preferred = await getCustomerPreferredLocale();
+    if (preferred) {
+      return preferred;
+    }
+  } catch {
+    return DEFAULT_LOCALE;
   }
 
   return getStoreDefaultLocale();
 }
 
+async function getCustomerPreferredFromCookieHeader(
+  cookieHeader: string | null | undefined,
+): Promise<ShopLocale | null> {
+  const token = readCookieFromHeader(cookieHeader, CUSTOMER_SESSION_COOKIE);
+  if (!token) {
+    return null;
+  }
+  const session = await findValidSession(token);
+  if (!session) {
+    return null;
+  }
+  const customer = await prisma.customer.findUnique({
+    where: { id: session.subjectId },
+    select: { preferredLocale: true },
+  });
+  return fromPrismaLocale(customer?.preferredLocale);
+}
+
+/** x-shop-locale (middleware) → cookie → customer preferredLocale → store default. */
 export async function resolveLocaleFromRequest(request: Request): Promise<ShopLocale> {
-  const fromCookie = localeFromCookieHeader(request.headers.get("cookie"));
+  const headerLocale = request.headers.get("x-shop-locale");
+  if (isShopLocale(headerLocale)) {
+    return headerLocale;
+  }
+  const cookieHeader = request.headers.get("cookie");
+  const fromCookie = localeFromCookieHeader(cookieHeader);
   if (fromCookie) {
     return fromCookie;
+  }
+  const preferred = await getCustomerPreferredFromCookieHeader(cookieHeader);
+  if (preferred) {
+    return preferred;
   }
   return getStoreDefaultLocale();
 }
@@ -109,5 +143,5 @@ export async function resolveCheckoutLocaleForCustomer(customerId: string): Prom
   if (fromCustomer) {
     return fromCustomer;
   }
-  return resolveLocale();
+  return getStoreDefaultLocale();
 }

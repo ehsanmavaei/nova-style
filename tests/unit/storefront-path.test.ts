@@ -26,5 +26,6 @@ describe("storefront-path", () => {
     expect(isUnprefixedStorefrontPath("/p/x")).toBe(true);
     expect(isUnprefixedStorefrontPath("/fa/p/x")).toBe(false);
     expect(isUnprefixedStorefrontPath("/admin/x")).toBe(false);
+    expect(isUnprefixedStorefrontPath("/ui-kit")).toBe(false);
   });
 });
