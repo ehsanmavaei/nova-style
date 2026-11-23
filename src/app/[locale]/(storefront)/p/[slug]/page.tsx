@@ -11,7 +11,7 @@ import { WishlistToggle } from "@/components/storefront/wishlist-toggle";
 import { BackInStockForm } from "@/components/storefront/back-in-stock-form";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { availableToSell } from "@/lib/inventory/availability";
-import { localeFromParam } from "@/lib/i18n/locale-param";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t } from "@/lib/i18n";
 import { NovaProductCarousel } from "@/components/storefront/nova/product-carousel";
@@ -29,7 +29,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
-  const locale = localeFromParam(raw);
+  const locale = bindRequestI18nFromParam(raw);
   const product = await loadStoreProduct(slug);
   if (!product) {
     return { title: t("pages.notFound.title") };
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params, searchParams }: Props) {
   const { locale: raw, slug } = await params;
-  const locale = localeFromParam(raw);
+  const locale = bindRequestI18nFromParam(raw);
   const sp = await searchParams;
   const product = await loadStoreProduct(slug);
   if (!product) {

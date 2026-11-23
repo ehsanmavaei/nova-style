@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { localeFromParam } from "@/lib/i18n/locale-param";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t, money } from "@/lib/i18n";
-import { enterRequestI18n } from "@/lib/i18n/request-store";
-import { getMessagesForLocale } from "@/lib/i18n/messages";
 import { getCartView } from "@/server/cart/cart-service";
 import { CartLineControls } from "@/components/storefront/cart-line-controls";
 import { CartCouponSection } from "@/components/storefront/cart-page-client";
@@ -14,14 +12,12 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const locale = localeFromParam((await params).locale);
-  enterRequestI18n({ locale, messages: getMessagesForLocale(locale) });
+  const locale = bindRequestI18nFromParam((await params).locale);
   return buildStorefrontMetadata(locale, "/cart", { title: t("cart.title"), noindex: true });
 }
 
 export default async function CartPage({ params }: Props) {
-  const locale = localeFromParam((await params).locale);
-  enterRequestI18n({ locale, messages: getMessagesForLocale(locale) });
+  bindRequestI18nFromParam((await params).locale);
   const cart = await getCartView({ createIfMissing: false });
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 overflow-x-hidden px-4 py-8 md:px-8">

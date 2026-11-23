@@ -1,8 +1,9 @@
 import { Link } from "@/i18n/navigation";
 import { novaPrimaryButton, novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
-import { t } from "@/lib/i18n";
+import { getTranslations } from "next-intl/server";
 
-export default function StorefrontNotFound() {
+export default async function StorefrontNotFound() {
+  const t = await getTranslations();
   return (
     <main className={`${novaStorefrontMain} flex min-h-[50vh] flex-col items-center justify-center gap-4 overflow-x-hidden text-center`}>
       <div className="w-full max-w-lg rounded-2xl bg-[var(--surface-muted)] p-8">

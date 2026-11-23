@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { localeFromParam } from "@/lib/i18n/locale-param";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { prisma } from "@/server/db/prisma";
 
@@ -8,7 +8,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
-  const locale = localeFromParam(raw);
+  const locale = bindRequestI18nFromParam(raw);
   const page = await prisma.page.findUnique({ where: { slug } });
   if (!page || !page.isPublished) {
     return { title: slug };

@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { FaDate } from "@/components/ui/fa-date";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { t, money } from "@/lib/i18n";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
@@ -8,7 +9,10 @@ function statusLabel(status: string) {
   return t(`account.orders.status.${status}` as "account.orders.status.PENDING_PAYMENT");
 }
 
-export default async function AccountOrdersPage() {
+type Props = { params: Promise<{ locale: string }> };
+
+export default async function AccountOrdersPage({ params }: Props) {
+  bindRequestI18nFromParam((await params).locale);
   const customer = await getCurrentCustomer();
   if (!customer) return null;
   const orders = await prisma.order.findMany({

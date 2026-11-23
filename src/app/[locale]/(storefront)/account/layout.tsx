@@ -1,7 +1,7 @@
 import { redirectStorefront } from "@/lib/i18n/server-redirect";
 import type { Metadata } from "next";
 import { AccountNav } from "@/components/storefront/account-nav";
-import { localeFromParam } from "@/lib/i18n/locale-param";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { t } from "@/lib/i18n";
@@ -12,12 +12,12 @@ type LayoutProps = {
 };
 
 export async function generateMetadata({ params }: Pick<LayoutProps, "params">): Promise<Metadata> {
-  const locale = localeFromParam((await params).locale);
+  const locale = bindRequestI18nFromParam((await params).locale);
   return buildStorefrontMetadata(locale, "/account", { title: t("account.title"), noindex: true });
 }
 
 export default async function AccountLayout({ children, params }: LayoutProps) {
-  void params;
+  bindRequestI18nFromParam((await params).locale);
   const customer = await getCurrentCustomer();
   if (!customer) {
     await redirectStorefront("/login?next=/account");

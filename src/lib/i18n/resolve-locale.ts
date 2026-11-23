@@ -116,11 +116,29 @@ async function getCustomerPreferredFromCookieHeader(
   return fromPrismaLocale(customer?.preferredLocale);
 }
 
-/** x-shop-locale (middleware) → cookie → customer preferredLocale → store default. */
+export function localeFromReferer(referer: string | null | undefined): ShopLocale | null {
+  if (!referer) {
+    return null;
+  }
+  try {
+    const path = new URL(referer).pathname;
+    const m = path.match(/^\/(fa|en)(\/|$)/);
+    const seg = m?.[1];
+    return isShopLocale(seg) ? seg : null;
+  } catch {
+    return null;
+  }
+}
+
+/** x-shop-locale → storefront Referer path → cookie → customer → store default. */
 export async function resolveLocaleFromRequest(request: Request): Promise<ShopLocale> {
   const headerLocale = request.headers.get("x-shop-locale");
   if (isShopLocale(headerLocale)) {
     return headerLocale;
+  }
+  const fromReferer = localeFromReferer(request.headers.get("referer"));
+  if (fromReferer) {
+    return fromReferer;
   }
   const cookieHeader = request.headers.get("cookie");
   const fromCookie = localeFromCookieHeader(cookieHeader);

@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
-import { LOCALES, isShopLocale, type ShopLocale } from "@/i18n/config";
+import { LOCALES, isShopLocale } from "@/i18n/config";
 import { getMessagesForLocale } from "@/lib/i18n/messages";
-import { enterRequestI18n } from "@/lib/i18n/request-store";
+import { HtmlLocaleSync } from "@/components/i18n/html-locale-sync";
+import { LocaleProvider } from "@/components/i18n/locale-provider";
+import { RouteProgressRoot } from "@/components/ui/route-progress-root";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 
 type Props = {
   children: React.ReactNode;
@@ -21,10 +23,14 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!isShopLocale(raw)) {
     notFound();
   }
-  const locale = raw as ShopLocale;
-  setRequestLocale(locale);
+  const locale = bindRequestI18nFromParam(raw);
   const messages = getMessagesForLocale(locale);
-  enterRequestI18n({ locale, messages });
 
-  return children;
+  return (
+    <LocaleProvider locale={locale} messages={messages}>
+      <HtmlLocaleSync locale={locale} />
+      <RouteProgressRoot />
+      {children}
+    </LocaleProvider>
+  );
 }

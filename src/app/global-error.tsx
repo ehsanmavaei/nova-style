@@ -6,7 +6,14 @@ import { bindClientI18n } from "@/lib/i18n/client-store";
 import { getMessagesForLocale } from "@/lib/i18n/messages";
 import { t } from "@/lib/i18n";
 
-function readLocaleFromCookie(): ShopLocale {
+function readLocaleFromRequest(): ShopLocale {
+  if (typeof window !== "undefined") {
+    const m = window.location.pathname.match(/^\/(fa|en)(\/|$)/);
+    const fromPath = m?.[1];
+    if (isShopLocale(fromPath)) {
+      return fromPath;
+    }
+  }
   if (typeof document === "undefined") {
     return "fa";
   }
@@ -22,7 +29,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const locale = useMemo(() => readLocaleFromCookie(), []);
+  const locale = useMemo(() => readLocaleFromRequest(), []);
   const dir = textDirection(locale);
 
   useMemo(() => {

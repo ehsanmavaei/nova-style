@@ -8,7 +8,7 @@ import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
 import { ListingPagination } from "@/components/storefront/listing-pagination";
 import { ListingViewToggle } from "@/components/storefront/listing-view-toggle";
 import { JsonLd } from "@/components/storefront/json-ld";
-import { localeFromParam } from "@/lib/i18n/locale-param";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t } from "@/lib/i18n";
 import { listProductsInCategory, type ListingSort } from "@/server/storefront/catalog-listing";
@@ -48,7 +48,7 @@ function parseFilters(sp: Record<string, string | string[] | undefined>) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
-  const locale = localeFromParam(raw);
+  const locale = bindRequestI18nFromParam(raw);
   return buildStorefrontMetadata(locale, `/c/${slug}`, {
     title: `${slug} | ${t("store.meta.listing")}`,
     description: t("store.meta.listingDescription"),
@@ -56,7 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CategoryListingPage({ params, searchParams }: Props) {
-  const { slug } = await params;
+  const { locale: raw, slug } = await params;
+  bindRequestI18nFromParam(raw);
   const sp = await searchParams;
   const view = param(sp, "view") === "list" ? "list" : "grid";
   const filters = parseFilters(sp);

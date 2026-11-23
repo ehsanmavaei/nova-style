@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { RouteProgressRoot } from "@/components/ui/route-progress-root";
-import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { textDirection, type ShopLocale } from "@/i18n/config";
-import { bootstrapRequestI18n } from "@/lib/i18n/request-store";
-import { t } from "@/lib/i18n";
+import { resolveShellLocale } from "@/lib/i18n/shell-locale";
 import { getStoreTheme } from "@/server/settings/store-settings";
 
 const vazirmatn = localFont({
@@ -52,13 +49,10 @@ const inter = localFont({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  await bootstrapRequestI18n();
-  return {
-    title: t("app.metaTitle"),
-    description: t("app.metaDescription"),
-  };
-}
+export const metadata: Metadata = {
+  title: "Online Shop",
+  description: "Online Shop",
+};
 
 /** Store theme comes from the database — never pre-render without DATABASE_URL (e.g. Docker build). */
 export const dynamic = "force-dynamic";
@@ -68,7 +62,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { locale, messages } = await bootstrapRequestI18n();
+  const locale = await resolveShellLocale();
   const dir = textDirection(locale);
   const theme = await getStoreTheme();
   const fontClass = localeBodyFont(locale);
@@ -77,6 +71,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
+      suppressHydrationWarning
       className={`${vazirmatn.variable} ${inter.variable}`}
       style={
         {
@@ -86,12 +81,7 @@ export default async function RootLayout({
         } as React.CSSProperties
       }
     >
-      <body className={`${fontClass} min-h-dvh antialiased`}>
-        <LocaleProvider locale={locale} messages={messages}>
-          <RouteProgressRoot />
-          {children}
-        </LocaleProvider>
-      </body>
+      <body className={`${fontClass} min-h-dvh antialiased`}>{children}</body>
     </html>
   );
 }

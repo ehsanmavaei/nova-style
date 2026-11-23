@@ -62,6 +62,17 @@ function localeFromPathname(pathname: string): ShopLocale | null {
   return isShopLocale(loc) ? loc : null;
 }
 
+function localeFromReferer(referer: string | null): ShopLocale | null {
+  if (!referer) {
+    return null;
+  }
+  try {
+    return localeFromPathname(new URL(referer).pathname);
+  } catch {
+    return null;
+  }
+}
+
 function setLocaleCookie(res: NextResponse, locale: ShopLocale, secure: boolean): void {
   res.cookies.set(LOCALE_COOKIE, locale, {
     httpOnly: false,
@@ -141,8 +152,16 @@ export function middleware(req: NextRequest): NextResponse {
     requestHeaders.set("x-shop-locale", headerLocale);
   }
 
-  if (path.startsWith("/api/") && !path.startsWith("/api/admin") && isShopLocale(cookieLocale)) {
-    requestHeaders.set("x-shop-locale", cookieLocale);
+  if (path.startsWith("/api/") && !path.startsWith("/api/admin")) {
+    const existingHeader = requestHeaders.get("x-shop-locale");
+    if (!isShopLocale(existingHeader)) {
+      const fromReferer = localeFromReferer(req.headers.get("referer"));
+      const apiLocale =
+        fromReferer ?? (isShopLocale(cookieLocale) ? cookieLocale : null) ?? pathLocale;
+      if (apiLocale) {
+        requestHeaders.set("x-shop-locale", apiLocale);
+      }
+    }
   }
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
