@@ -1,7 +1,6 @@
 import { CartStatus, ProductStatus } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
-import { t } from "@/lib/i18n";
 import { prisma } from "@/server/db/prisma";
 import { CouponError, couponLineContext, validateCartCoupon } from "./coupon";
 import { cartTotalWeightGrams, quoteShippingForCart } from "@/server/shipping/quote-cart";
@@ -143,20 +142,5 @@ export async function buildCheckoutQuote(customerId: string, addressId: string, 
   };
 }
 
-export function quoteErrorMessage(code: string): string {
-  const map: Record<string, string> = {
-    out_of_stock: t("checkout.errors.outOfStock"),
-    price_changed: t("checkout.errors.priceChanged"),
-    cart_empty: t("checkout.errors.cartEmpty"),
-    address_not_found: t("checkout.errors.addressNotFound"),
-    shipping_unavailable: t("checkout.errors.shippingUnavailable"),
-    not_found: t("coupon.errors.notFound"),
-    expired: t("coupon.errors.expired"),
-    min_order: t("coupon.errors.minOrder"),
-    limit_total: t("coupon.errors.limitTotal"),
-    limit_customer: t("coupon.errors.limitCustomer"),
-    not_applicable: t("coupon.errors.notApplicable"),
-    invalid_code: t("coupon.errors.invalid"),
-  };
-  return map[code] ?? t("errors.generic");
-}
+/** @deprecated Use `storefrontErrorMessage` in API/UI layers. */
+export { storefrontErrorMessage as quoteErrorMessage } from "@/lib/i18n/storefront-error-codes";

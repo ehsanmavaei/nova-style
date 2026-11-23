@@ -6,6 +6,7 @@ import { applyCartCoupon, CartCouponError, removeCartCoupon } from "@/server/car
 import { getCartView } from "@/server/cart/cart-service";
 
 import { t } from "@/lib/i18n";
+import { couponErrorMessage } from "@/lib/i18n/storefront-error-codes";
 
 const applySchema = z.object({
   code: z.string().min(2).max(40),
@@ -28,7 +29,7 @@ export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> 
     return NextResponse.json({ cart });
   } catch (e) {
     if (e instanceof CartCouponError) {
-      return NextResponse.json({ error: e.messageFa }, { status: 400 });
+      return NextResponse.json({ error: couponErrorMessage(e.code), code: e.code }, { status: 400 });
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }

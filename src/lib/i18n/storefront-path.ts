@@ -40,16 +40,21 @@ export function localizeStorefrontPath(path: string, locale: ShopLocale): string
     return path;
   }
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  if (isNonLocalizedPath(normalized)) {
-    return normalized;
+  const queryIndex = normalized.indexOf("?");
+  const pathOnly = queryIndex >= 0 ? normalized.slice(0, queryIndex) : normalized;
+  const query = queryIndex >= 0 ? normalized.slice(queryIndex) : "";
+  if (isNonLocalizedPath(pathOnly)) {
+    return `${pathOnly}${query}`;
   }
-  if (LOCALE_SEGMENT.test(normalized)) {
-    return normalized;
+  if (LOCALE_SEGMENT.test(pathOnly)) {
+    const { pathname: withoutLocale } = stripLocalePrefix(pathOnly);
+    const localized = withoutLocale === "/" ? `/${locale}` : `/${locale}${withoutLocale}`;
+    return `${localized}${query}`;
   }
-  if (normalized === "/") {
-    return `/${locale}`;
+  if (pathOnly === "/") {
+    return `/${locale}${query}`;
   }
-  return `/${locale}${normalized}`;
+  return `/${locale}${pathOnly}${query}`;
 }
 
 /** Whether this pathname is a legacy unprefixed storefront path (needs 308). */

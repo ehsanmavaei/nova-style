@@ -2,8 +2,9 @@ import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
-import { buildCheckoutQuote, QuoteError, quoteErrorMessage } from "@/server/checkout/build-quote";
+import { buildCheckoutQuote, QuoteError } from "@/server/checkout/build-quote";
 import { t } from "@/lib/i18n";
+import { storefrontErrorMessage } from "@/lib/i18n/storefront-error-codes";
 
 const schema = z.object({
   addressId: z.string().uuid(),
@@ -35,7 +36,7 @@ export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> 
   } catch (e) {
     if (e instanceof QuoteError) {
       return NextResponse.json(
-        { error: quoteErrorMessage(e.code), code: e.code },
+        { error: storefrontErrorMessage(e.code), code: e.code },
         { status: e.code === "out_of_stock" || e.code === "price_changed" ? 409 : 400 },
       );
     }

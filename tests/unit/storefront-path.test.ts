@@ -12,6 +12,15 @@ describe("storefront-path", () => {
     expect(localizeStorefrontPath("/", "en")).toBe("/en");
   });
 
+  it("replaces locale when path already has a locale prefix", () => {
+    expect(localizeStorefrontPath("/fa", "en")).toBe("/en");
+    expect(localizeStorefrontPath("/en/cart", "fa")).toBe("/fa/cart");
+    expect(localizeStorefrontPath("/fa/p/foo", "en")).toBe("/en/p/foo");
+    expect(localizeStorefrontPath("/en/search?sort=sale&q=shirt", "fa")).toBe(
+      "/fa/search?sort=sale&q=shirt",
+    );
+  });
+
   it("leaves admin and api unprefixed", () => {
     expect(localizeStorefrontPath("/admin/login", "en")).toBe("/admin/login");
     expect(localizeStorefrontPath("/api/cart", "fa")).toBe("/api/cart");

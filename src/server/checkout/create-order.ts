@@ -1,9 +1,9 @@
 import { CartStatus, OrderStatus, StockReservationStatus } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
-import { t } from "@/lib/i18n";
 import { prisma } from "@/server/db/prisma";
-import { buildCheckoutQuote, QuoteError, quoteErrorMessage } from "./build-quote";
+import { storefrontErrorMessage } from "@/lib/i18n/storefront-error-codes";
+import { buildCheckoutQuote, QuoteError } from "./build-quote";
 import { scheduleReservationReleaseJob } from "@/jobs/schedule-reservation-release";
 import { sendSmsTemplate } from "@/server/sms/send-template";
 import { queueWebhookEvent } from "@/server/webhooks/queue-event";
@@ -273,8 +273,5 @@ export async function createCheckoutOrder(
 }
 
 export function checkoutErrorMessage(code: string): string {
-  if (code === "idempotency_conflict") {
-    return t("checkout.errors.idempotencyConflict");
-  }
-  return quoteErrorMessage(code);
+  return storefrontErrorMessage(code);
 }

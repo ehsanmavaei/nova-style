@@ -1,15 +1,11 @@
 import { CartStatus } from "@prisma/client";
 import { CouponError, couponLineContext, validateCartCoupon } from "@/server/checkout/coupon";
-import { quoteErrorMessage } from "@/server/checkout/build-quote";
 import { prisma } from "@/server/db/prisma";
 import { resolveActiveCartId } from "./resolve-cart";
 import { getCartView } from "./cart-service";
 
 export class CartCouponError extends Error {
-  constructor(
-    readonly code: string,
-    readonly messageFa: string,
-  ) {
+  constructor(readonly code: string) {
     super(code);
   }
 }
@@ -17,21 +13,21 @@ export class CartCouponError extends Error {
 export async function applyCartCoupon(code: string, customerId?: string) {
   const cartId = await resolveActiveCartId();
   if (!cartId) {
-    throw new CartCouponError("cart_empty", quoteErrorMessage("cart_empty"));
+    throw new CartCouponError("cart_empty");
   }
   const normalized = code.trim().toUpperCase();
   if (normalized.length < 2) {
-    throw new CartCouponError("invalid_code", quoteErrorMessage("invalid_code"));
+    throw new CartCouponError("invalid_code");
   }
   const discount = await prisma.discount.findFirst({
     where: { code: normalized, isActive: true, isAutomatic: false },
   });
   if (!discount) {
-    throw new CartCouponError("not_found", quoteErrorMessage("not_found"));
+    throw new CartCouponError("not_found");
   }
   const now = new Date();
   if (now < discount.startsAt || now > discount.endsAt) {
-    throw new CartCouponError("expired", quoteErrorMessage("expired"));
+    throw new CartCouponError("expired");
   }
 
   if (customerId) {
@@ -45,7 +41,7 @@ export async function applyCartCoupon(code: string, customerId?: string) {
       },
     });
     if (!cart) {
-      throw new CartCouponError("cart_empty", quoteErrorMessage("cart_empty"));
+      throw new CartCouponError("cart_empty");
     }
     const variantIds = cart.items.map((i) => i.variantId);
     const ctx = await couponLineContext(variantIds);
@@ -54,7 +50,7 @@ export async function applyCartCoupon(code: string, customerId?: string) {
       await validateCartCoupon(normalized, customerId, subtotal, ctx.productIds, ctx.categoryIds);
     } catch (e) {
       if (e instanceof CouponError) {
-        throw new CartCouponError(e.code, quoteErrorMessage(e.code));
+        throw new CartCouponError(e.code);
       }
       throw e;
     }

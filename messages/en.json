@@ -194,7 +194,9 @@
       "priceChanged": "Price or stock changed since items were added to the cart.",
       "cartEmpty": "Your cart is empty.",
       "shippingUnavailable": "Shipping is not available for this address.",
-      "idempotencyConflict": "Idempotency key conflicts with another account."
+      "idempotencyConflict": "Idempotency key conflicts with another account.",
+      "productUnavailable": "This product is no longer available.",
+      "failed": "Could not complete checkout. Please try again."
     }
   },
   "coupon": {
@@ -976,7 +978,7 @@
   },
   "locale": {
     "label": "Language",
-    "fa": "فارسی",
+    "fa": "Persian",
     "en": "English"
   },
   "ui": {
