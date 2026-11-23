@@ -41,7 +41,7 @@ export function AdminUserMenu({ name, phone }: Props) {
       </button>
       {open ? (
         <div
-          className="absolute left-0 top-full z-50 mt-2 min-w-[12rem] rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
+          className="absolute start-0 top-full z-50 mt-2 min-w-[12rem] rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
           role="menu"
         >
           <button

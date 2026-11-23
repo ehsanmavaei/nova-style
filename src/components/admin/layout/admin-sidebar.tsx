@@ -42,7 +42,7 @@ export function AdminSidebar({
   return (
     <aside
       className={`flex h-full flex-col border-gray-200 bg-white ${
-        mobile ? "w-full max-w-[280px] border-l" : "border-l shadow-sm"
+        mobile ? "w-full max-w-[280px] border-e" : "border-e shadow-sm"
       }`}
       style={mobile ? undefined : { width: collapsed ? COLLAPSED_W : EXPANDED_W }}
       aria-label={t("admin.shell.sidebarLabel")}

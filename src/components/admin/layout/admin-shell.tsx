@@ -64,7 +64,7 @@ export function AdminShell({ links, staffName, staffPhone, locale, children }: P
   return (
     <div className="min-h-dvh bg-neutral-100/80">
       <div
-        className="fixed inset-y-0 right-0 z-40 hidden lg:block"
+        className="fixed inset-y-0 start-0 z-40 hidden lg:block"
         style={{ width: marginEnd }}
       >
         <AdminSidebar
@@ -91,8 +91,8 @@ export function AdminShell({ links, staffName, staffPhone, locale, children }: P
       </Drawer>
 
       <div
-        className="flex min-h-dvh flex-col transition-[margin] duration-200 max-lg:!mr-0"
-        style={{ marginRight: marginEnd }}
+        className="flex min-h-dvh flex-col transition-[margin] duration-200 max-lg:!ms-0"
+        style={{ marginInlineStart: marginEnd }}
       >
         <AdminTopbar
           staffName={staffName}
