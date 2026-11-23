@@ -1,129 +1,10 @@
 import { t } from "@/lib/i18n";
-import type { PermissionKey } from "@/server/rbac/permissions";
+import { adminErrorMessage } from "@/lib/i18n/admin-error-codes";
+import { PERMISSION_KEYS } from "@/server/rbac/permissions";
 
 export type PermissionCopy = {
   label: string;
   hint: string;
-};
-
-/** Persian copy for every permission key. The key itself is never rewritten. */
-export const PERMISSION_LABELS: Record<PermissionKey, PermissionCopy> = {
-  "products.read": {
-    label: "مشاهده محصولات",
-    hint: "لیست و جزئیات محصولات را می‌بیند",
-  },
-  "products.write": {
-    label: "ویرایش محصولات",
-    hint: "محصول اضافه و ویرایش می‌کند",
-  },
-  "products.delete": {
-    label: "حذف محصولات",
-    hint: "می‌تواند محصول را پاک کند",
-  },
-  "products.import": {
-    label: "ورود محصولات",
-    hint: "محصولات را از فایل وارد می‌کند",
-  },
-  "categories.write": {
-    label: "ویرایش دسته‌ها",
-    hint: "دسته اضافه و ویرایش می‌کند",
-  },
-  "brands.write": {
-    label: "ویرایش برندها",
-    hint: "برند اضافه و ویرایش می‌کند",
-  },
-  "attributes.write": {
-    label: "ویرایش ویژگی‌ها",
-    hint: "ویژگی محصول را تغییر می‌دهد",
-  },
-  "inventory.read": {
-    label: "مشاهده انبار",
-    hint: "موجودی کالاها را می‌بیند",
-  },
-  "inventory.adjust": {
-    label: "اصلاح موجودی",
-    hint: "تعداد موجودی انبار را تغییر می‌دهد",
-  },
-  "orders.read": {
-    label: "مشاهده سفارش‌ها",
-    hint: "لیست و جزئیات سفارش را می‌بیند",
-  },
-  "orders.write": {
-    label: "ویرایش سفارش",
-    hint: "وضعیت سفارش را تغییر می‌دهد",
-  },
-  "orders.refund": {
-    label: "بازپرداخت سفارش",
-    hint: "پول سفارش را به مشتری برمی‌گرداند",
-  },
-  "orders.create": {
-    label: "ثبت سفارش",
-    hint: "سفارش جدید برای مشتری ثبت می‌کند",
-  },
-  "returns.manage": {
-    label: "مدیریت مرجوعی",
-    hint: "درخواست مرجوعی را بررسی می‌کند",
-  },
-  "customers.read": {
-    label: "مشاهده مشتریان",
-    hint: "اطلاعات مشتریان را می‌بیند",
-  },
-  "customers.write": {
-    label: "ویرایش مشتریان",
-    hint: "اطلاعات مشتری را تغییر می‌دهد",
-  },
-  "customers.block": {
-    label: "مسدود کردن مشتری",
-    hint: "می‌تواند حساب مشتری را ببندد",
-  },
-  "discounts.manage": {
-    label: "مدیریت تخفیف‌ها",
-    hint: "کد تخفیف می‌سازد و تغییر می‌دهد",
-  },
-  "shipping.manage": {
-    label: "مدیریت ارسال",
-    hint: "روش و هزینه ارسال را تنظیم می‌کند",
-  },
-  "payments.read": {
-    label: "مشاهده پرداخت‌ها",
-    hint: "وضعیت پرداخت‌ها را می‌بیند",
-  },
-  "payments.manage": {
-    label: "مدیریت پرداخت",
-    hint: "تنظیمات پرداخت را تغییر می‌دهد",
-  },
-  "content.manage": {
-    label: "مدیریت محتوا",
-    hint: "بنر، منو و صفحه را ویرایش می‌کند",
-  },
-  "reviews.moderate": {
-    label: "بررسی نظرات",
-    hint: "نظر مشتریان را تأیید یا رد می‌کند",
-  },
-  "notifications.manage": {
-    label: "مدیریت اعلان‌ها",
-    hint: "پیام و اعلان را تنظیم می‌کند",
-  },
-  "integrations.manage": {
-    label: "مدیریت اتصال‌ها",
-    hint: "وب‌هوک و اتصال بیرونی را تنظیم می‌کند",
-  },
-  "settings.manage": {
-    label: "مدیریت تنظیمات",
-    hint: "تنظیمات فروشگاه را تغییر می‌دهد",
-  },
-  "staff.manage": {
-    label: "مدیریت کارکنان",
-    hint: "کاربر و دسترسی نقش را تغییر می‌دهد",
-  },
-  "reports.read": {
-    label: "مشاهده گزارش‌ها",
-    hint: "گزارش فروش را می‌بیند",
-  },
-  "activity.read": {
-    label: "مشاهده فعالیت‌ها",
-    hint: "کارهایی که کارکنان کرده‌اند را می‌بیند",
-  },
 };
 
 const SENSITIVE_KEYS = new Set<string>([
@@ -141,30 +22,44 @@ export type PermissionGroup = {
   keys: string[];
 };
 
-const PERMISSION_GROUP_DEFS: { id: string; title: string; prefixes: string[] }[] = [
-  { id: "products", title: "محصولات", prefixes: ["products."] },
-  { id: "catalog", title: "دسته‌ها و برندها", prefixes: ["categories.", "brands."] },
-  { id: "attributes", title: "ویژگی‌ها", prefixes: ["attributes."] },
-  { id: "inventory", title: "انبار", prefixes: ["inventory."] },
-  { id: "orders", title: "سفارش‌ها", prefixes: ["orders."] },
-  { id: "returns", title: "مرجوعی‌ها", prefixes: ["returns."] },
-  { id: "customers", title: "مشتریان", prefixes: ["customers."] },
-  { id: "discounts", title: "تخفیف‌ها", prefixes: ["discounts."] },
-  { id: "payments", title: "پرداخت و ارسال", prefixes: ["payments.", "shipping."] },
-  { id: "content", title: "محتوا", prefixes: ["content."] },
-  { id: "reviews", title: "نظرات", prefixes: ["reviews."] },
-  { id: "notifications", title: "اعلان‌ها", prefixes: ["notifications."] },
-  { id: "settings", title: "تنظیمات", prefixes: ["settings."] },
-  { id: "staff", title: "کارکنان", prefixes: ["staff."] },
-  { id: "reports", title: "گزارش‌ها", prefixes: ["reports."] },
-  { id: "activity", title: "فعالیت‌ها", prefixes: ["activity."] },
-  { id: "integrations", title: "یکپارچه‌سازی", prefixes: ["integrations."] },
+const PERMISSION_GROUP_DEFS: { id: string; prefixes: string[] }[] = [
+  { id: "products", prefixes: ["products."] },
+  { id: "catalog", prefixes: ["categories.", "brands."] },
+  { id: "attributes", prefixes: ["attributes."] },
+  { id: "inventory", prefixes: ["inventory."] },
+  { id: "orders", prefixes: ["orders."] },
+  { id: "returns", prefixes: ["returns."] },
+  { id: "customers", prefixes: ["customers."] },
+  { id: "discounts", prefixes: ["discounts."] },
+  { id: "payments", prefixes: ["payments.", "shipping."] },
+  { id: "content", prefixes: ["content."] },
+  { id: "reviews", prefixes: ["reviews."] },
+  { id: "notifications", prefixes: ["notifications."] },
+  { id: "settings", prefixes: ["settings."] },
+  { id: "staff", prefixes: ["staff."] },
+  { id: "reports", prefixes: ["reports."] },
+  { id: "activity", prefixes: ["activity."] },
+  { id: "integrations", prefixes: ["integrations."] },
 ];
 
+function permissionPartKey(key: string, part: "label" | "hint"): Parameters<typeof t>[0] {
+  const dot = key.indexOf(".");
+  if (dot <= 0) {
+    return `admin.permissions.${key}.${part}` as Parameters<typeof t>[0];
+  }
+  const domain = key.slice(0, dot);
+  const action = key.slice(dot + 1);
+  return `admin.permissions.${domain}.${action}.${part}` as Parameters<typeof t>[0];
+}
+
 export function permissionCopy(key: string): PermissionCopy {
-  const known = (PERMISSION_LABELS as Record<string, PermissionCopy | undefined>)[key];
-  if (known?.label) return known;
-  return { label: key, hint: "" };
+  const label = t(permissionPartKey(key, "label"));
+  const hint = t(permissionPartKey(key, "hint"));
+  const labelMissing = label === permissionPartKey(key, "label");
+  if (labelMissing) {
+    return { label: key, hint: "" };
+  }
+  return { label, hint: hint === permissionPartKey(key, "hint") ? "" : hint };
 }
 
 export function permissionLabel(key: string): string {
@@ -186,14 +81,17 @@ export function isSensitivePermission(key: string): boolean {
   );
 }
 
-/** Keys from `keys` that have no entry in the shared map. */
-export function keysMissingLabels(keys: readonly string[]): string[] {
-  return keys.filter((key) => !Object.prototype.hasOwnProperty.call(PERMISSION_LABELS, key));
+/** Keys from `PERMISSION_KEYS` that have no label in message catalogs. */
+export function keysMissingLabels(keys: readonly string[] = PERMISSION_KEYS): string[] {
+  return keys.filter((key) => {
+    const label = t(permissionPartKey(key, "label"));
+    return label === permissionPartKey(key, "label");
+  });
 }
 
 export function permissionDeniedMessage(key?: string): string {
   if (!key) return t("errors.permissionDenied");
-  return `برای این کار به دسترسی «${permissionLabel(key)}» نیاز است.`;
+  return t("admin.permissions.deniedFor", { permission: permissionLabel(key) });
 }
 
 export function groupPermissionKeys(keys: readonly string[]): PermissionGroup[] {
@@ -214,27 +112,47 @@ export function groupPermissionKeys(keys: readonly string[]): PermissionGroup[] 
       });
     if (!matched.length) continue;
     for (const item of matched) used.add(item.key);
-    groups.push({ id: def.id, title: def.title, keys: matched.map((item) => item.key) });
+    const titleKey = `admin.permissions.groups.${def.id}` as Parameters<typeof t>[0];
+    groups.push({
+      id: def.id,
+      title: t(titleKey),
+      keys: matched.map((item) => item.key),
+    });
   }
 
   const other = indexed.filter((item) => !used.has(item.key)).map((item) => item.key);
-  if (other.length) groups.push({ id: "other", title: "سایر", keys: other });
+  if (other.length) {
+    groups.push({
+      id: "other",
+      title: t("admin.permissions.groups.other"),
+      keys: other,
+    });
+  }
   return groups;
 }
 
-type ApiErrorBody = { error?: unknown; message?: unknown } | null | undefined;
+type ApiErrorBody = { error?: unknown; message?: unknown; code?: unknown; permission?: unknown } | null | undefined;
 
-/** User-facing text for an admin API error. Known permission keys become Persian labels. */
+/** User-facing text for an admin API error payload (maps stable codes via admin locale). */
 export function adminErrorText(body: ApiErrorBody, fallback: string): string {
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
+  if (code) {
+    const permission = typeof body?.permission === "string" ? body.permission : undefined;
+    return adminErrorMessage(code, permission ? { permission } : undefined);
+  }
   const error = typeof body?.error === "string" ? body.error.trim() : "";
+  if (error) {
+    if (error === "Forbidden" || error === "forbidden") {
+      return permissionDeniedMessage(typeof body?.permission === "string" ? body.permission : undefined);
+    }
+    if (error.includes(".") && permissionLabel(error) !== error) {
+      return permissionDeniedMessage(error);
+    }
+    const mapped = adminErrorMessage(error);
+    return mapped !== t("errors.generic") ? mapped : error;
+  }
   const message = typeof body?.message === "string" ? body.message.trim() : "";
-  if (error === "Forbidden" || error === "forbidden") {
-    return message || permissionDeniedMessage();
-  }
-  if (error && Object.prototype.hasOwnProperty.call(PERMISSION_LABELS, error)) {
-    return permissionDeniedMessage(error);
-  }
-  if (error) return error;
+  if (message) return message;
   return fallback;
 }
 

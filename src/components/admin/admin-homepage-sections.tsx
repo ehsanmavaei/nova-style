@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { applyDefaultHomepageSectionOrder } from "@/lib/homepage/default-section-order";
 import { t } from "@/lib/i18n";
+import { homepageSectionTypeLabel } from "@/lib/admin/homepage-section-labels";
 import { readAdminError } from "@/lib/permissions/permission-labels";
 
 type Section = {
@@ -85,7 +86,7 @@ export function AdminHomepageSections() {
       <ul className="space-y-2">
         {items.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-2 rounded border border-gray-200 bg-white p-2">
-            <span className="font-medium">{s.type}</span>
+            <span className="font-medium">{homepageSectionTypeLabel(s.type)}</span>
             <label className="flex items-center gap-1">
               <input type="checkbox" checked={s.isVisible} onChange={() => toggleVisible(s.id)} />
               {t("admin.content.homepage.visible")}
