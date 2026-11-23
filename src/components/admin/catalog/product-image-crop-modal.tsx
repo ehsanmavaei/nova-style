@@ -403,7 +403,7 @@ export function ProductImageCropModal({
               </label>
               {mime !== "image/png" ? (
                 <label className="block text-sm">
-                  {t("catalog.products.outputQuality")} ({Math.round(quality * 100)}٪)
+                  {t("catalog.products.outputQuality")} ({Math.round(quality * 100)}%)
                   <input
                     type="range"
                     min={0.85}

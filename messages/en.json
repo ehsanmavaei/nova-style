@@ -339,6 +339,8 @@
         "fieldTitle": "Title",
         "fieldSubtitle": "Subtitle",
         "fieldCta": "Button text",
+        "ctaPlaceholder": "View products",
+        "placementHero": "HERO (homepage slider)",
         "fieldImage": "Image",
         "fieldLink": "Link (optional)",
         "fieldPlacement": "Placement",
@@ -553,6 +555,212 @@
       "statusMissing": "Not configured",
       "telegramOptional": "Optional / not set",
       "settingsMissing": "Store settings record not found. Run `npx prisma migrate deploy` then `npm run db:seed` first."
+    },
+    "permissions": {
+      "deniedFor": "You need the \"{permission}\" permission for this action.",
+      "groups": {
+        "products": "Products",
+        "catalog": "Categories & brands",
+        "attributes": "Attributes",
+        "inventory": "Inventory",
+        "orders": "Orders",
+        "returns": "Returns",
+        "customers": "Customers",
+        "discounts": "Discounts",
+        "payments": "Payments & shipping",
+        "content": "Content",
+        "reviews": "Reviews",
+        "notifications": "Notifications",
+        "settings": "Settings",
+        "staff": "Staff",
+        "reports": "Reports",
+        "activity": "Activity",
+        "integrations": "Integrations",
+        "other": "Other"
+      },
+      "products": {
+        "read": {
+          "label": "View products",
+          "hint": "Can list and open product details"
+        },
+        "write": {
+          "label": "Edit products",
+          "hint": "Can add and edit products"
+        },
+        "delete": {
+          "label": "Delete products",
+          "hint": "Can permanently remove products"
+        },
+        "import": {
+          "label": "Import products",
+          "hint": "Can import products from a file"
+        }
+      },
+      "categories": {
+        "write": {
+          "label": "Edit categories",
+          "hint": "Can add and edit categories"
+        }
+      },
+      "brands": {
+        "write": {
+          "label": "Edit brands",
+          "hint": "Can add and edit brands"
+        }
+      },
+      "attributes": {
+        "write": {
+          "label": "Edit attributes",
+          "hint": "Can change product attributes"
+        }
+      },
+      "inventory": {
+        "read": {
+          "label": "View inventory",
+          "hint": "Can view stock levels"
+        },
+        "adjust": {
+          "label": "Adjust inventory",
+          "hint": "Can change on-hand quantities"
+        }
+      },
+      "orders": {
+        "read": {
+          "label": "View orders",
+          "hint": "Can list and open orders"
+        },
+        "write": {
+          "label": "Edit orders",
+          "hint": "Can change order status"
+        },
+        "refund": {
+          "label": "Refund orders",
+          "hint": "Can refund customer payments"
+        },
+        "create": {
+          "label": "Create orders",
+          "hint": "Can place orders on behalf of customers"
+        }
+      },
+      "returns": {
+        "manage": {
+          "label": "Manage returns",
+          "hint": "Can review return requests"
+        }
+      },
+      "customers": {
+        "read": {
+          "label": "View customers",
+          "hint": "Can view customer profiles"
+        },
+        "write": {
+          "label": "Edit customers",
+          "hint": "Can update customer details"
+        },
+        "block": {
+          "label": "Block customers",
+          "hint": "Can block customer accounts"
+        }
+      },
+      "discounts": {
+        "manage": {
+          "label": "Manage discounts",
+          "hint": "Can create and edit coupon codes"
+        }
+      },
+      "shipping": {
+        "manage": {
+          "label": "Manage shipping",
+          "hint": "Can configure shipping methods and rates"
+        }
+      },
+      "payments": {
+        "read": {
+          "label": "View payments",
+          "hint": "Can view payment status"
+        },
+        "manage": {
+          "label": "Manage payments",
+          "hint": "Can change payment settings"
+        }
+      },
+      "content": {
+        "manage": {
+          "label": "Manage content",
+          "hint": "Can edit banners, menus, and pages"
+        }
+      },
+      "reviews": {
+        "moderate": {
+          "label": "Moderate reviews",
+          "hint": "Can approve or reject reviews"
+        }
+      },
+      "notifications": {
+        "manage": {
+          "label": "Manage notifications",
+          "hint": "Can configure SMS and alerts"
+        }
+      },
+      "integrations": {
+        "manage": {
+          "label": "Manage integrations",
+          "hint": "Can configure webhooks and external services"
+        }
+      },
+      "settings": {
+        "manage": {
+          "label": "Manage settings",
+          "hint": "Can change store settings"
+        }
+      },
+      "staff": {
+        "manage": {
+          "label": "Manage staff",
+          "hint": "Can manage users and role permissions"
+        }
+      },
+      "reports": {
+        "read": {
+          "label": "View reports",
+          "hint": "Can view sales reports"
+        }
+      },
+      "activity": {
+        "read": {
+          "label": "View activity",
+          "hint": "Can view staff activity logs"
+        }
+      }
+    },
+    "stockLog": {
+      "reason": {
+        "MANUAL": "Manual",
+        "RESTOCK": "Restock",
+        "SALE": "Sale",
+        "RELEASE": "Release",
+        "REFUND": "Refund",
+        "RETURN": "Return",
+        "CANCEL": "Cancel",
+        "DAMAGE": "Damage",
+        "RESERVE": "Reserve"
+      }
+    },
+    "homepageSections": {
+      "BANNER": "Banner",
+      "CATEGORIES": "Categories",
+      "FEATURED": "Featured",
+      "BESTSELLERS": "Bestsellers",
+      "DISCOUNTED": "On sale",
+      "NEW_ARRIVALS": "New arrivals",
+      "BRANDS": "Brands",
+      "TRUST": "Trust",
+      "SOCIAL": "Social"
+    },
+    "errors": {
+      "invalidTransition": "This status change is not allowed.",
+      "outOfStock": "Insufficient stock.",
+      "variantNotFound": "Product variant not found."
     }
   },
   "pages": {
@@ -597,7 +805,10 @@
   "errors": {
     "generic": "An error occurred. Please try again.",
     "loading": "Loading…",
-    "permissionDenied": "You do not have permission to do this."
+    "permissionDenied": "You do not have permission to do this.",
+    "unauthorized": "Please sign in.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "Not found."
   },
   "inventory": {
     "title": "Warehouse inventory",

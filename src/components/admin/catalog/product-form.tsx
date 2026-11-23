@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProductStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { getActiveLocale, t } from "@/lib/i18n";
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -271,7 +271,9 @@ export function ProductForm({ categories, brands, initial }: Props) {
         missing.push(t("catalog.products.scheduledAt"));
       }
       toast.show(
-        t("catalog.products.saveMissingToast", { items: missing.join("، ") }),
+        t("catalog.products.saveMissingToast", {
+          items: new Intl.ListFormat(getActiveLocale(), { style: "long", type: "conjunction" }).format(missing),
+        }),
         "error",
       );
       const target = firstInvalidFocusTarget(form, slugAvailable);

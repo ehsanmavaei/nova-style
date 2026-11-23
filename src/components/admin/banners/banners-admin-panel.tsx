@@ -350,7 +350,12 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
               </label>
               <label className="block space-y-1">
                 <span className="text-sm text-gray-700">{t("admin.content.banners.fieldCta")}</span>
-                <Input value={ctaLabel} onChange={(e) => setCtaLabel(e.target.value)} maxLength={80} placeholder="مشاهده محصولات" />
+                <Input
+                  value={ctaLabel}
+                  onChange={(e) => setCtaLabel(e.target.value)}
+                  maxLength={80}
+                  placeholder={t("admin.content.banners.ctaPlaceholder")}
+                />
               </label>
               <label className="block space-y-1">
                 <span className="text-sm text-gray-700">{t("admin.content.menus.fieldUrl")}</span>
@@ -401,7 +406,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
               <label className="block space-y-1">
                 <span className="text-sm text-gray-700">{t("admin.content.banners.fieldPlacement")}</span>
                 <Select value={placement} onChange={(e) => setPlacement(e.target.value as "HERO" | "MID")}>
-                  <option value="HERO">HERO (اسلایدر صفحه اصلی)</option>
+                  <option value="HERO">{t("admin.content.banners.placementHero")}</option>
                   <option value="MID">MID</option>
                 </Select>
               </label>

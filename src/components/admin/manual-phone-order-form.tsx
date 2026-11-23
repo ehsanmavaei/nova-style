@@ -10,8 +10,8 @@ export function ManualPhoneOrderForm() {
   const [phone, setPhone] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [addressLine, setAddressLine] = useState("");
-  const [provinceName, setProvinceName] = useState("تهران");
-  const [cityName, setCityName] = useState("تهران");
+  const [provinceName, setProvinceName] = useState("");
+  const [cityName, setCityName] = useState("");
   const [variantId, setVariantId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [shippingTotal, setShippingTotal] = useState("0");

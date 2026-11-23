@@ -22,7 +22,7 @@ type Props = {
   imageKey: string | null;
   onImageKeyChange: (key: string | null) => void;
   layout?: "default" | "modal";
-  /** بارگذاری مستقیم برای بنر (بدون نیاز به ذخیرهٔ دسته). */
+  /** Direct upload for banners (category save not required). */
   uploadTarget?: "category" | "banner";
   onBannerUploaded?: (keys: { imageKey: string; mobileImageKey: string | null } | null) => void;
   fieldLabel?: string;
