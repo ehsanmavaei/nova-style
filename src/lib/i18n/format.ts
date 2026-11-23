@@ -68,5 +68,32 @@ export function formatDate(value: unknown, locale: ShopLocale, opts?: FormatDate
   return intl.format(date);
 }
 
+/** Short axis label for admin sales charts (Jalali vs Gregorian). */
+export function formatReportMonthKey(isoMonth: string, locale: ShopLocale): string {
+  const date = new Date(`${isoMonth}-15T12:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+  if (locale === "fa") {
+    return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Tehran",
+    }).format(date);
+  }
+  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(date);
+}
+
+export function formatChartDayLabel(day: string, locale: ShopLocale): string {
+  const date = new Date(`${day}T12:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    return day;
+  }
+  if (locale === "fa") {
+    return new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "short" }).format(date);
+  }
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(date);
+}
+
 /** Re-export for callers that need digit shaping in FA-only paths. */
 export { toPersianDigits };

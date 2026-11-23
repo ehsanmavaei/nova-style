@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+import { getActiveLocale, t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { Input } from "@/components/ui/input";
-import { formatFaDateKey, formatFaDateTime, formatFaMonthKey } from "@/lib/date/format-fa";
-import { formatToman } from "@/lib/money/format-price";
+import { formatChartDayLabel, formatDate, formatMoney, formatReportMonthKey } from "@/lib/i18n/format";
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 
 const REPORT_TYPES = [
@@ -68,23 +67,24 @@ export function ReportsPanel() {
   const headers = rows.length ? Object.keys(rows[0]!) : [];
 
   function formatCell(key: string, value: unknown): string {
+    const locale = getActiveLocale();
     if (value == null) return "—";
-    if (key === "day" && typeof value === "string") return formatFaDateKey(value);
-    if (key === "month" && typeof value === "string") return formatFaMonthKey(value);
+    if (key === "day" && typeof value === "string") return formatChartDayLabel(value, locale);
+    if (key === "month" && typeof value === "string") return formatReportMonthKey(value, locale);
     if (key === "dayFa" || key === "monthFa") return String(value);
     if (typeof value === "boolean") return value ? t("admin.reports.yes") : t("admin.reports.no");
     if (
       typeof value === "number" &&
       (key.includes("total") || key.includes("revenue") || key.includes("valuation") || key === "unitPrice")
     ) {
-      return formatToman(value);
+      return formatMoney(value, locale);
     }
     if (
       typeof value === "string" &&
       (key === "createdAt" || key === "paidAt" || key.endsWith("At")) &&
       !Number.isNaN(Date.parse(value))
     ) {
-      return formatFaDateTime(value);
+      return formatDate(value, locale, { withTime: true });
     }
     return String(value);
   }
