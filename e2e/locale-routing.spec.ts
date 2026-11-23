@@ -34,7 +34,10 @@ test.describe("storefront locale URLs", () => {
     await page.goto(`/en/p/${PRODUCT_SLUG}`);
     await clickLanguageSwitch(page);
     await expect(page).toHaveURL(new RegExp(`/fa/p/${PRODUCT_SLUG}`), { timeout: 15_000 });
-    await clickLanguageSwitch(page);
+    await page.waitForLoadState("networkidle");
+    const switcher = page.getByTestId("language-switcher");
+    await expect(switcher).toBeEnabled({ timeout: 15_000 });
+    await switcher.click();
     await expect(page).toHaveURL(new RegExp(`/en/p/${PRODUCT_SLUG}`), { timeout: 15_000 });
   });
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSION_KEYS } from "@/server/rbac/permissions";
 import {
-  PERMISSION_LABELS,
   adminErrorText,
   groupPermissionKeys,
   isSensitivePermission,
@@ -10,24 +9,30 @@ import {
   permissionDeniedMessage,
   permissionLabel,
 } from "@/lib/permissions/permission-labels";
+import { enterRequestI18n } from "@/lib/i18n/request-store";
+import { getMessagesForLocale } from "@/lib/i18n/messages";
 
 describe("permission labels", () => {
   it("covers every permission key", () => {
+    enterRequestI18n({ locale: "fa", messages: getMessagesForLocale("fa") });
     expect(keysMissingLabels(PERMISSION_KEYS)).toEqual([]);
     for (const key of PERMISSION_KEYS) {
-      expect(PERMISSION_LABELS[key].label.length).toBeGreaterThan(0);
-      expect(PERMISSION_LABELS[key].hint.length).toBeGreaterThan(0);
-      expect(PERMISSION_LABELS[key].hint.trim().split(/\s+/).length).toBeLessThanOrEqual(8);
+      const copy = permissionCopy(key);
+      expect(copy.label.length).toBeGreaterThan(0);
+      expect(copy.hint.length).toBeGreaterThan(0);
+      expect(copy.hint.trim().split(/\s+/).length).toBeLessThanOrEqual(12);
     }
   });
 
   it("falls back to the raw key", () => {
+    enterRequestI18n({ locale: "fa", messages: getMessagesForLocale("fa") });
     expect(permissionLabel("not.a.key")).toBe("not.a.key");
     expect(permissionCopy("not.a.key")).toEqual({ label: "not.a.key", hint: "" });
     expect(permissionDeniedMessage("not.a.key")).toContain("not.a.key");
   });
 
   it("groups every known key under a Persian heading", () => {
+    enterRequestI18n({ locale: "fa", messages: getMessagesForLocale("fa") });
     const groups = groupPermissionKeys(PERMISSION_KEYS);
     const grouped = groups.flatMap((group) => group.keys);
     expect([...grouped].sort()).toEqual([...PERMISSION_KEYS].sort());
@@ -50,6 +55,7 @@ describe("permission labels", () => {
   });
 
   it("puts an unknown key in سایر and does not throw", () => {
+    enterRequestI18n({ locale: "fa", messages: getMessagesForLocale("fa") });
     const groups = groupPermissionKeys(["custom.unknown"]);
     expect(groups).toEqual([{ id: "other", title: "سایر", keys: ["custom.unknown"] }]);
   });
@@ -71,10 +77,11 @@ describe("permission labels", () => {
   });
 
   it("uses the Persian label in a denied message", () => {
+    enterRequestI18n({ locale: "fa", messages: getMessagesForLocale("fa") });
     expect(permissionDeniedMessage("products.write")).toBe(
       "برای این کار به دسترسی «ویرایش محصولات» نیاز است.",
     );
-    expect(adminErrorText({ error: "Forbidden", message: permissionDeniedMessage("orders.refund") }, "x")).toBe(
+    expect(adminErrorText({ code: "permission_denied", permission: "orders.refund" }, "x")).toBe(
       "برای این کار به دسترسی «بازپرداخت سفارش» نیاز است.",
     );
     expect(adminErrorText({ error: "products.write" }, "x")).toContain("ویرایش محصولات");

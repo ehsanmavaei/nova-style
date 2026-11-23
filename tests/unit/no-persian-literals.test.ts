@@ -33,6 +33,15 @@ const SCAN_ROOTS = [
   "src/app/api",
 ];
 
+const ADMIN_SCAN_ROOTS = [
+  "src/app/admin",
+  "src/components/admin",
+  "src/lib/admin",
+  "src/lib/permissions",
+  "src/lib/inventory/stock-log-reason-labels.ts",
+  "src/lib/i18n/admin-error-codes.ts",
+];
+
 function isExcluded(file: string): boolean {
   const norm = file.replace(/\\/g, "/");
   if (norm.includes("/admin/")) return true;
@@ -41,28 +50,40 @@ function isExcluded(file: string): boolean {
   return false;
 }
 
+function scanRoots(roots: string[], excludeAdminApi: boolean) {
+  const files: string[] = [];
+  for (const rootRel of roots) {
+    const abs = path.join(process.cwd(), rootRel);
+    if (!fs.existsSync(abs)) continue;
+    if (fs.statSync(abs).isFile()) files.push(abs);
+    else walk(abs, files);
+  }
+  const offenders: string[] = [];
+  for (const file of files) {
+    if (excludeAdminApi && isExcluded(file)) continue;
+    const rel = path.relative(process.cwd(), file).replace(/\\/g, "/");
+    const content = fs.readFileSync(file, "utf8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      if (line.trimStart().startsWith("//") || line.includes("eslint-disable")) return;
+      if (PERSIAN.test(line)) {
+        offenders.push(`${rel}:${idx + 1}: ${line.trim().slice(0, 120)}`);
+      }
+    });
+  }
+  return offenders;
+}
+
 describe("storefront source has no inline Persian literals", () => {
   it("scans src for Arabic-script characters outside message files", () => {
-    const files: string[] = [];
-    for (const rootRel of SCAN_ROOTS) {
-      const abs = path.join(process.cwd(), rootRel);
-      if (!fs.existsSync(abs)) continue;
-      if (fs.statSync(abs).isFile()) files.push(abs);
-      else walk(abs, files);
-    }
-    const offenders: string[] = [];
-    for (const file of files) {
-      if (isExcluded(file)) continue;
-      const rel = path.relative(process.cwd(), file).replace(/\\/g, "/");
-      const content = fs.readFileSync(file, "utf8");
-      const lines = content.split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        if (line.trimStart().startsWith("//") || line.includes("eslint-disable")) return;
-        if (PERSIAN.test(line)) {
-          offenders.push(`${rel}:${idx + 1}: ${line.trim().slice(0, 120)}`);
-        }
-      });
-    }
+    const offenders = scanRoots(SCAN_ROOTS, true);
+    expect(offenders, offenders.join("\n")).toEqual([]);
+  });
+});
+
+describe("admin source has no inline Persian literals", () => {
+  it("scans admin UI and helpers", () => {
+    const offenders = scanRoots(ADMIN_SCAN_ROOTS, false);
     expect(offenders, offenders.join("\n")).toEqual([]);
   });
 });

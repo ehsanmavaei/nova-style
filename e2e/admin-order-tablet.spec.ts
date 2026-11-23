@@ -23,6 +23,7 @@ test("admin changes order status at tablet width", async ({ page }) => {
     data: { phone: ADMIN_PHONE, password: ADMIN_PASSWORD },
   });
   expect(login.ok()).toBeTruthy();
+  await page.request.post("/api/admin/locale", { data: { locale: "fa" } });
   await page.goto("/admin/dashboard");
   await expect(page).toHaveURL(/\/admin\/dashboard/);
 
@@ -51,7 +52,7 @@ test("admin changes order status at tablet width", async ({ page }) => {
 
   await page.goto(`/admin/orders/${orderId}`);
   await expect(page).toHaveURL(/\/admin\/orders\/[a-f0-9-]+/);
-  const statusSelect = page.getByLabel("وضعیت", { exact: true });
+  const statusSelect = page.getByLabel(/^(وضعیت|Status)$/i);
   await expect(statusSelect).toBeVisible({ timeout: 15_000 });
   await expect(statusSelect).toHaveValue("PROCESSING", { timeout: 15_000 });
   const next = "SHIPPED";
@@ -61,7 +62,7 @@ test("admin changes order status at tablet width", async ({ page }) => {
       (r) => r.url().includes("/status") && r.request().method() === "POST",
       { timeout: 20_000 },
     ),
-    page.getByRole("button", { name: "ثبت وضعیت" }).click(),
+    page.getByRole("button", { name: /^(ثبت وضعیت|Save status)$/i }).click(),
   ]);
   expect(postStatusRes.ok()).toBeTruthy();
   await expect(statusSelect).toHaveValue(next, { timeout: 20_000 });
