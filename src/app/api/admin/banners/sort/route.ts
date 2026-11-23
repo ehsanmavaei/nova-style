@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { BannerPlacement } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -11,7 +12,7 @@ const schema = z.object({
   orderedIds: z.array(z.string().uuid()).min(1),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -35,4 +36,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   );
   revalidateBannersStorefront();
   return NextResponse.json({ ok: true });
-}
+});

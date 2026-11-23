@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import {
@@ -13,7 +14,7 @@ import { t } from "@/lib/i18n";
 
 type Params = { params: Promise<{ id: string; imageId: string }> };
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("products.write");
   if (!guard.ok) {
     return guard.response;
@@ -25,9 +26,9 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
   }
   const images = await listAdminProductImages(productId);
   return NextResponse.json({ ok: true, images });
-}
+});
 
-export async function PUT(req: Request, { params }: Params): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("products.write");
   if (!guard.ok) {
     return guard.response;
@@ -63,4 +64,4 @@ export async function PUT(req: Request, { params }: Params): Promise<NextRespons
   } catch {
     return NextResponse.json({ error: t("catalog.products.imageInvalidType") }, { status: 400 });
   }
-}
+});

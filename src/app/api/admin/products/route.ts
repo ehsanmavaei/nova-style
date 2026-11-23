@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { ProductStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -28,7 +29,7 @@ const schema = z.object({
   variants: z.array(variantSchema).min(1),
 });
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("products.read");
   if (!guard.ok) {
     return guard.response;
@@ -57,9 +58,9 @@ export async function GET(req: Request): Promise<NextResponse> {
     take: 200,
   });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("products.write");
   if (!guard.ok) {
     return guard.response;
@@ -80,4 +81,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
   }
-}
+});

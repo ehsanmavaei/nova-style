@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { removeCategoryImage, replaceCategoryImage } from "@/server/catalog/category-image";
@@ -11,7 +12,7 @@ import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categori
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function POST(req: Request, { params }: Params): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("categories.write");
   if (!guard.ok) {
     return guard.response;
@@ -49,9 +50,9 @@ export async function POST(req: Request, { params }: Params): Promise<NextRespon
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("categories.write");
   if (!guard.ok) {
     return guard.response;
@@ -64,4 +65,4 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});

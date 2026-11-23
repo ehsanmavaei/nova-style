@@ -1,8 +1,9 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("reviews.moderate");
   if (!guard.ok) return guard.response;
   const items = await prisma.review.findMany({
@@ -14,4 +15,4 @@ export async function GET(): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items });
-}
+});

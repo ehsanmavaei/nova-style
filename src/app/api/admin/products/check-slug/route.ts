@@ -1,9 +1,10 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { isValidProductSlug } from "@/lib/catalog/product-slug";
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("products.read");
   if (!guard.ok) {
     return guard.response;
@@ -29,4 +30,4 @@ export async function GET(req: Request): Promise<NextResponse> {
   });
 
   return NextResponse.json({ valid: true, available: !existing });
-}
+});

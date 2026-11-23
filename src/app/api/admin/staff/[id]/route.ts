@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { StaffRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const patchSchema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: Request, { params }: Params): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("staff.manage");
   if (!guard.ok) return guard.response;
   const id = (await params).id;
@@ -39,9 +40,9 @@ export async function PATCH(req: Request, { params }: Params): Promise<NextRespo
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("staff.manage");
   if (!guard.ok) return guard.response;
   const id = (await params).id;
@@ -57,4 +58,4 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});

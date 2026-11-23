@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { parseReportRange, runSalesReport, type ReportType } from "@/server/reports/sales";
@@ -20,7 +21,7 @@ function parseType(v: string | null): ReportType | null {
   return v as ReportType;
 }
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("reports.read");
   if (!guard.ok) return guard.response;
   const url = new URL(req.url);
@@ -41,4 +42,4 @@ export async function GET(req: Request): Promise<NextResponse> {
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});

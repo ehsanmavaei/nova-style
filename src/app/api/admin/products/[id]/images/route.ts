@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -18,7 +19,7 @@ const mainSchema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: Request, { params }: Params): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("products.write");
   if (!guard.ok) {
     return guard.response;
@@ -53,4 +54,4 @@ export async function PATCH(req: Request, { params }: Params): Promise<NextRespo
   } catch {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
-}
+});

@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { loadCsvValidationContext } from "@/server/catalog/csv/context";
@@ -23,7 +24,7 @@ function errorMessage(code: string, detail?: string): string {
   return detail ? msg.replace("{detail}", detail) : msg;
 }
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("products.import");
   if (!guard.ok) {
     return guard.response;
@@ -97,4 +98,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     importedProducts: validated.groups.length,
     importedVariants: validated.groups.reduce((n, g) => n + g.variants.length, 0),
   });
-}
+});

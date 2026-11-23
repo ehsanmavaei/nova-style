@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { processAndStoreProductImage } from "@/server/storage/image-pipeline";
@@ -7,7 +8,7 @@ import {
 } from "@/lib/catalog/product-images";
 import { t } from "@/lib/i18n";
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
 
@@ -42,4 +43,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     imageKey: processed.keyLg,
     mobileImageKey: processed.keyMd,
   });
-}
+});

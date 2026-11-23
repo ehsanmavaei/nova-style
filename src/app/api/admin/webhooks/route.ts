@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
@@ -23,7 +24,7 @@ const patchSchema = z.object({
   rotateSecret: z.boolean().optional(),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("integrations.manage");
   if (!guard.ok) return guard.response;
   const items = await prisma.webhookEndpoint.findMany({
@@ -31,9 +32,9 @@ export async function GET(): Promise<NextResponse> {
     select: { id: true, url: true, events: true, isActive: true },
   });
   return NextResponse.json({ items, availableEvents: EVENTS });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("integrations.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -65,9 +66,9 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
   }
-}
+});
 
-export async function PUT(req: Request): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request) => {
   const guard = await requireStaff("integrations.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -106,9 +107,9 @@ export async function PUT(req: Request): Promise<NextResponse> {
     select: { id: true, url: true, events: true, isActive: true },
   });
   return NextResponse.json({ item, ...(secret ? { secret } : {}) });
-}
+});
 
-export async function DELETE(req: Request): Promise<NextResponse> {
+export const DELETE = adminRoute(async (req: Request) => {
   const guard = await requireStaff("integrations.manage");
   if (!guard.ok) return guard.response;
   const url = new URL(req.url);
@@ -118,4 +119,4 @@ export async function DELETE(req: Request): Promise<NextResponse> {
   }
   await prisma.webhookEndpoint.delete({ where: { id } });
   return NextResponse.json({ ok: true });
-}
+});

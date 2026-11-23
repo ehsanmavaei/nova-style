@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
@@ -29,7 +30,7 @@ const schema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PUT(req: Request, { params }: Params): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("categories.write");
   if (!guard.ok) {
     return guard.response;
@@ -87,9 +88,9 @@ export async function PUT(req: Request, { params }: Params): Promise<NextRespons
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("categories.write");
   if (!guard.ok) {
     return guard.response;
@@ -102,4 +103,4 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
   await prisma.category.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } });
   revalidateCategoryStorefront();
   return NextResponse.json({ ok: true });
-}
+});

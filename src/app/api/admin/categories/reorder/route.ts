@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
@@ -9,7 +10,7 @@ const schema = z.object({
   order: z.array(z.string().uuid()).min(1),
 });
 
-export async function PATCH(req: Request): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request) => {
   const guard = await requireStaff("categories.write");
   if (!guard.ok) {
     return guard.response;
@@ -45,4 +46,4 @@ export async function PATCH(req: Request): Promise<NextResponse> {
 
   revalidateCategoryStorefront();
   return NextResponse.json({ ok: true });
-}
+});

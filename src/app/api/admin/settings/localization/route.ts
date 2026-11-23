@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -9,7 +10,7 @@ const schema = z.object({
   defaultLocale: z.enum(["fa", "en"]),
 });
 
-export async function PUT(req: Request): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request) => {
   await bootstrapRequestI18nFromRequest(req);
 
   const guard = await requireStaff("settings.manage");
@@ -31,4 +32,4 @@ export async function PUT(req: Request): Promise<NextResponse> {
   await updateDefaultLocale(parsed.data.defaultLocale, guard.staff.id);
 
   return NextResponse.json({ ok: true });
-}
+});

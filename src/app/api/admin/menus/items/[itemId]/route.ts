@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -17,7 +18,7 @@ const patchSchema = z.object({
 
 type Ctx = { params: Promise<{ itemId: string }> };
 
-export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const { itemId } = await ctx.params;
@@ -65,9 +66,9 @@ export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
   });
   revalidateStoreShell();
   return NextResponse.json({ item });
-}
+});
 
-export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const { itemId } = await ctx.params;
@@ -81,4 +82,4 @@ export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
   ]);
   revalidateStoreShell();
   return NextResponse.json({ ok: true });
-}
+});

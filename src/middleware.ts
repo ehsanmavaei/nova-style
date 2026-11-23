@@ -118,6 +118,7 @@ export function middleware(req: NextRequest): NextResponse {
   if (!shouldSkipRedirect(path)) {
     if (pathLocale) {
       const requestHeaders = new Headers(req.headers);
+      requestHeaders.set("x-pathname", path);
       requestHeaders.set("x-shop-locale", pathLocale);
       const res = NextResponse.next({ request: { headers: requestHeaders } });
       if (cookieLocale !== pathLocale) {
@@ -147,9 +148,17 @@ export function middleware(req: NextRequest): NextResponse {
   }
 
   const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", path);
   const headerLocale = pathLocale ?? (isShopLocale(cookieLocale) ? cookieLocale : null);
   if (headerLocale) {
     requestHeaders.set("x-shop-locale", headerLocale);
+  }
+
+  if (path.startsWith("/api/admin")) {
+    const existingHeader = requestHeaders.get("x-shop-locale");
+    if (!isShopLocale(existingHeader) && isShopLocale(cookieLocale)) {
+      requestHeaders.set("x-shop-locale", cookieLocale);
+    }
   }
 
   if (path.startsWith("/api/") && !path.startsWith("/api/admin")) {

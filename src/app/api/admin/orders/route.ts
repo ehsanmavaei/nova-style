@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -16,7 +17,7 @@ const manualSchema = z.object({
   lines: z.array(z.object({ variantId: z.string().uuid(), quantity: z.number().int().positive() })).min(1),
 });
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("orders.read");
   if (!guard.ok) return guard.response;
   const url = new URL(req.url);
@@ -36,9 +37,9 @@ export async function GET(req: Request): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("orders.create");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -57,4 +58,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("errors.generic") }, { status: 409 });
   }
-}
+});

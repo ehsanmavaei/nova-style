@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { MenuLocation } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -11,7 +12,7 @@ const createSchema = z.object({
   location: z.nativeEnum(MenuLocation),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const items = await prisma.menu.findMany({
@@ -25,9 +26,9 @@ export async function GET(): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -48,4 +49,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   });
   revalidateStoreShell();
   return NextResponse.json({ item }, { status: 201 });
-}
+});

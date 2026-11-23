@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { HomepageSectionType } from "@prisma/client";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
@@ -16,14 +17,14 @@ const patchSchema = z.object({
   sections: z.array(sectionPatch).min(1),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const items = await prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } });
   return NextResponse.json({ items });
-}
+});
 
-export async function PATCH(req: Request): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -51,9 +52,9 @@ export async function PATCH(req: Request): Promise<NextResponse> {
   revalidatePath("/");
   const items = await prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -79,4 +80,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ item }, { status: 201 });
-}
+});

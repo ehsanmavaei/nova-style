@@ -1,8 +1,9 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("payments.read");
   if (!guard.ok) return guard.response;
   const items = await prisma.payment.findMany({
@@ -11,4 +12,4 @@ export async function GET(): Promise<NextResponse> {
     include: { order: { select: { number: true, phone: true, status: true } } },
   });
   return NextResponse.json({ items });
-}
+});

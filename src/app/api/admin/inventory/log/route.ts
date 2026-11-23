@@ -1,8 +1,9 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("inventory.read");
   if (!guard.ok) {
     return guard.response;
@@ -19,4 +20,4 @@ export async function GET(req: Request): Promise<NextResponse> {
     },
   });
   return NextResponse.json({ items });
-}
+});

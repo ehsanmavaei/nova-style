@@ -34,7 +34,7 @@ export function localeFromCookieHeader(cookieHeader: string | null | undefined):
 let cachedDefaultLocale: { at: number; locale: ShopLocale } | null = null;
 const DEFAULT_TTL_MS = 60_000;
 
-async function getStoreDefaultLocale(): Promise<ShopLocale> {
+export async function getStoreDefaultLocale(): Promise<ShopLocale> {
   const now = Date.now();
   if (cachedDefaultLocale && now - cachedDefaultLocale.at < DEFAULT_TTL_MS) {
     return cachedDefaultLocale.locale;

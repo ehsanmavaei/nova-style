@@ -1,5 +1,8 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
-import { SessionSubject } from "@prisma/client";
+import { SessionSubject, ShopLocale as PrismaShopLocale } from "@prisma/client";
+import { LOCALE_COOKIE, isShopLocale, type ShopLocale } from "@/i18n/config";
+import { isSessionCookieSecure } from "@/server/auth/constants";
 import { z } from "zod";
 import { SESSION_DAYS } from "@/server/auth/constants";
 import { createSession } from "@/server/auth/session";
@@ -16,7 +19,7 @@ const schema = z.object({
   password: z.string().min(1),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
   const rl = memoryRateLimit(`staff-login:${ip}`, 20, 60_000);
   if (!rl.allowed) {
@@ -54,5 +57,21 @@ export async function POST(req: Request): Promise<NextResponse> {
   });
   await setStaffSessionCookie(token);
 
-  return NextResponse.json({ ok: true });
-}
+  const preferred =
+    auth.staff.preferredLocale === PrismaShopLocale.en ||
+    auth.staff.preferredLocale === PrismaShopLocale.fa
+      ? (auth.staff.preferredLocale as ShopLocale)
+      : null;
+
+  const res = NextResponse.json({ ok: true });
+  if (preferred && isShopLocale(preferred)) {
+    res.cookies.set(LOCALE_COOKIE, preferred, {
+      httpOnly: false,
+      sameSite: "lax",
+      secure: isSessionCookieSecure(),
+      path: "/",
+      maxAge: 60 * 60 * 24 * 400,
+    });
+  }
+  return res;
+});

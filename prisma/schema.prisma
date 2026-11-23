@@ -194,6 +194,7 @@ model StaffUser {
   name              String
   passwordHash      String
   role              StaffRole
+  preferredLocale   ShopLocale?
   twoFactorEnabled  Boolean   @default(false)
   isActive          Boolean   @default(true)
   deletedAt         DateTime?

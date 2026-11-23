@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { StaffRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -20,7 +21,7 @@ const rolePermSchema = z.object({
   permissionKeys: z.array(z.string()),
 });
 
-export async function GET(req: Request): Promise<NextResponse> {
+export const GET = adminRoute(async (req: Request) => {
   const guard = await requireStaff("staff.manage");
   if (!guard.ok) return guard.response;
   await ensurePermissionKeysSeeded();
@@ -38,9 +39,9 @@ export async function GET(req: Request): Promise<NextResponse> {
     rolePermissions[role] = await listRolePermissions(role);
   }
   return NextResponse.json({ staff, roles, permissionKeys: PERMISSION_KEYS, rolePermissions });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("staff.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -70,4 +71,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 409 });
   }
-}
+});

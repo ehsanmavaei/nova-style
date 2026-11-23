@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { BannerPlacement } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -21,14 +22,14 @@ const upsertSchema = z.object({
   placement: z.nativeEnum(BannerPlacement),
 });
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const items = await prisma.banner.findMany({ orderBy: { sortOrder: "asc" } });
   return NextResponse.json({ items });
-}
+});
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   let body: unknown;
@@ -62,4 +63,4 @@ export async function POST(req: Request): Promise<NextResponse> {
   });
   revalidateBannersStorefront();
   return NextResponse.json({ item }, { status: 201 });
-}
+});

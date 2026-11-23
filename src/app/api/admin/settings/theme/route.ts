@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -10,7 +11,7 @@ const schema = z.object({
   radius: z.string().min(1).max(32),
 });
 
-export async function PUT(req: Request): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request) => {
   const guard = await requireStaff("settings.manage");
   if (!guard.ok) {
     return guard.response;
@@ -30,4 +31,4 @@ export async function PUT(req: Request): Promise<NextResponse> {
   await updateStoreTheme(parsed.data, guard.staff.id);
 
   return NextResponse.json({ ok: true });
-}
+});

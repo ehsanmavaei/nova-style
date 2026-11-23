@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { ReviewStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -11,7 +12,7 @@ const schema = z.object({
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
   const guard = await requireStaff("reviews.moderate");
   if (!guard.ok) return guard.response;
   const { id } = await ctx.params;
@@ -35,4 +36,4 @@ export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});

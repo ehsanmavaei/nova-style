@@ -1,10 +1,11 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { OrderStatus } from "@prisma/client";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { getDashboardSnapshot } from "@/server/reports/sales";
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("orders.read");
   if (!guard.ok) return guard.response;
   const [needsManual, pendingPayment, snapshot] = await Promise.all([
@@ -23,4 +24,4 @@ export async function GET(): Promise<NextResponse> {
     ...snapshot,
     manualOrders,
   });
-}
+});

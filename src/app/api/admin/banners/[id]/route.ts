@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { BannerPlacement } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -23,7 +24,7 @@ const patchSchema = z.object({
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const { id } = await ctx.params;
@@ -71,9 +72,9 @@ export async function PATCH(req: Request, ctx: Ctx): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});
 
-export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const { id } = await ctx.params;
@@ -84,4 +85,4 @@ export async function DELETE(_req: Request, ctx: Ctx): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
-}
+});

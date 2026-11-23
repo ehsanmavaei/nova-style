@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
@@ -11,7 +12,7 @@ const schema = z.object({
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
   const { id: menuId } = await ctx.params;
@@ -35,4 +36,4 @@ export async function POST(req: Request, ctx: Ctx): Promise<NextResponse> {
   );
   revalidateStoreShell();
   return NextResponse.json({ ok: true });
-}
+});

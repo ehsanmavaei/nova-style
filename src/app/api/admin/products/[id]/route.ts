@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { ProductStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -31,7 +32,7 @@ const schema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Params): Promise<NextResponse> {
+export const GET = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("products.read");
   if (!guard.ok) {
     return guard.response;
@@ -50,9 +51,9 @@ export async function GET(_req: Request, { params }: Params): Promise<NextRespon
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
   return NextResponse.json({ item });
-}
+});
 
-export async function PUT(req: Request, { params }: Params): Promise<NextResponse> {
+export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("products.write");
   if (!guard.ok) {
     return guard.response;
@@ -77,9 +78,9 @@ export async function PUT(req: Request, { params }: Params): Promise<NextRespons
   } catch {
     return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
   }
-}
+});
 
-export async function DELETE(_req: Request, { params }: Params): Promise<NextResponse> {
+export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("products.delete");
   if (!guard.ok) {
     return guard.response;
@@ -90,4 +91,4 @@ export async function DELETE(_req: Request, { params }: Params): Promise<NextRes
     return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
   }
   return NextResponse.json({ ok: true });
-}
+});

@@ -1,8 +1,9 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { buildProductsCsv } from "@/server/catalog/csv/export";
 
-export async function GET(): Promise<NextResponse> {
+export const GET = adminRoute(async () => {
   const guard = await requireStaff("products.read");
   if (!guard.ok) {
     return guard.response;
@@ -14,4 +15,4 @@ export async function GET(): Promise<NextResponse> {
       "Content-Disposition": 'attachment; filename="products-export.csv"',
     },
   });
-}
+});

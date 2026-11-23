@@ -1,3 +1,4 @@
+import { adminRoute } from "@/lib/api/admin-route";
 import { StockLogReason } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const schema = z.object({
   note: z.string().min(2).max(500),
 });
 
-export async function POST(req: Request): Promise<NextResponse> {
+export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("inventory.adjust");
   if (!guard.ok) {
     return guard.response;
@@ -60,4 +61,4 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
     return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
   }
-}
+});
