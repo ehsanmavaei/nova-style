@@ -7,7 +7,7 @@ const OUT = path.join(process.cwd(), "e2e", "screenshots", "pages");
 
 const ROUTES: { name: string; path: string; auth?: boolean }[] = [
   { name: "listing", path: "/fa/c/tshirt" },
-  { name: "product", path: "/fa/p/shomiz-sonia" },
+  { name: "product", path: "/fa/p/shomiz-linen-krem" },
   { name: "cart", path: "/fa/cart" },
   { name: "checkout", path: "/fa/checkout" },
   { name: "login", path: "/fa/login" },

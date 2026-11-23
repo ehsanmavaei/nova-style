@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { t, money } from "@/lib/i18n";
+import { couponErrorMessage } from "@/lib/i18n/storefront-error-codes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -68,7 +69,9 @@ export function CartCouponBox({ couponCode, discountTotal, couponError, onChange
         </div>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && couponError && <p className="text-xs text-red-600">{t("coupon.errors.invalid")}</p>}
+      {!error && couponError && (
+        <p className="text-xs text-red-600">{couponErrorMessage(couponError)}</p>
+      )}
     </div>
   );
 }

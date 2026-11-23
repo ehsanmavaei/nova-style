@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
+import { textDirection } from "@/i18n/config";
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
@@ -9,6 +11,8 @@ function prefersReducedMotion(): boolean {
 }
 
 export function RouteProgress() {
+  const locale = useLocale();
+  const dir = textDirection(locale as "fa" | "en");
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [visible, setVisible] = useState(false);
@@ -96,7 +100,7 @@ export function RouteProgress() {
         className={`h-full bg-[var(--color-primary)] ${reduced ? "" : "transition-[width] duration-200 ease-out"}`}
         style={{
           width: `${progress}%`,
-          transformOrigin: "right center",
+          transformOrigin: dir === "rtl" ? "right center" : "left center",
         }}
       />
     </div>

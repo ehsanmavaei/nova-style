@@ -1,6 +1,9 @@
-import { t } from "@/lib/i18n";
+"use client";
+
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 export function StoreSearchForm({ className = "" }: { className?: string }) {
+  const { t } = useShopI18n();
   return (
     <form action="/search" method="get" className={`flex overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200 ${className}`}>
       <input

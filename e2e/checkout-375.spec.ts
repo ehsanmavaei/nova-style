@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  pickPurchasableVariantId,
+  STARTER_COUPON_CODE,
+  STARTER_PRIMARY_SLUG,
+} from "./helpers/catalog";
 
 const phone = `0919${String(Date.now()).slice(-7)}`;
 const otp = process.env.E2E_OTP_CODE ?? "246810";
@@ -14,22 +19,15 @@ test.describe("customer checkout 375px", () => {
     await page.getByRole("button", { name: "تایید" }).click();
     await expect(page.getByText("دفترچه آدرس")).toBeVisible({ timeout: 20_000 });
 
-    const summary = await page.request.get("/api/storefront/products/shomiz-sade-kremi/summary");
-    expect(summary.ok()).toBeTruthy();
-    const body = (await summary.json()) as {
-      variants: { id: string; sku: string; available: number; allowBackorder: boolean }[];
-    };
-    const variant =
-      body.variants.find((v) => v.available > 0 || v.allowBackorder) ?? body.variants[0];
-    expect(variant).toBeTruthy();
+    const variantId = await pickPurchasableVariantId(page.request, STARTER_PRIMARY_SLUG);
     const add = await page.request.post("/api/cart/items", {
-      data: { variantId: variant!.id, quantity: 1 },
+      data: { variantId, quantity: 1 },
     });
     expect(add.ok()).toBeTruthy();
-    const coupon = await page.request.post("/api/cart/coupon", { data: { code: "NOVA10" } });
+    const coupon = await page.request.post("/api/cart/coupon", { data: { code: STARTER_COUPON_CODE } });
     expect(coupon.ok()).toBeTruthy();
     await page.reload();
-    await expect(page.getByText("NOVA10")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(STARTER_COUPON_CODE)).toBeVisible({ timeout: 15_000 });
 
     const provRes = await page.request.get("/api/geo/provinces");
     const provBody = (await provRes.json()) as { items: { id: string; name: string }[] };

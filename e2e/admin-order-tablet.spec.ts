@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { pickAdminInStockVariantId } from "./helpers/catalog";
 
 function envFromDotenv(key: string): string | undefined {
   const file = path.join(process.cwd(), ".env");
@@ -25,13 +26,7 @@ test("admin changes order status at tablet width", async ({ page }) => {
   await page.goto("/admin/dashboard");
   await expect(page).toHaveURL(/\/admin\/dashboard/);
 
-  const variantRes = await page.request.get("/api/admin/products");
-  expect(variantRes.ok()).toBeTruthy();
-  const variantPayload = (await variantRes.json()) as {
-    items: { id: string; variants: { id: string }[] }[];
-  };
-  const variantId = variantPayload.items[0]?.variants[0]?.id;
-  expect(variantId, "need a starter product variant").toBeTruthy();
+  const variantId = await pickAdminInStockVariantId(page.request);
 
   const createRes = await page.request.post("/api/admin/orders", {
     data: {
@@ -45,14 +40,16 @@ test("admin changes order status at tablet width", async ({ page }) => {
     },
   });
   expect(createRes.ok()).toBeTruthy();
-  const created = (await createRes.json()) as { order: { id: string } };
+  const created = (await createRes.json()) as { order: { orderId: string; orderNumber: string } };
+  const orderId = created.order.orderId;
+  expect(orderId).toBeTruthy();
 
-  const statusRes = await page.request.post(`/api/admin/orders/${created.order.id}/status`, {
-    data: { status: "PROCESSING" },
-  });
-  expect(statusRes.ok()).toBeTruthy();
+  const detailRes = await page.request.get(`/api/admin/orders/${orderId}`);
+  expect(detailRes.ok()).toBeTruthy();
+  const detail = (await detailRes.json()) as { item: { status: string } };
+  expect(detail.item.status).toBe("PROCESSING");
 
-  await page.goto(`/admin/orders/${created.order.id}`);
+  await page.goto(`/admin/orders/${orderId}`);
   await expect(page).toHaveURL(/\/admin\/orders\/[a-f0-9-]+/);
   const statusSelect = page.getByLabel("وضعیت", { exact: true });
   await expect(statusSelect).toBeVisible({ timeout: 15_000 });

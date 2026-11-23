@@ -22,6 +22,7 @@ process.env.E2E_OTP_CODE = process.env.E2E_OTP_CODE ?? "246810";
 export default defineConfig({
   testDir: "e2e",
   globalSetup: "./e2e/global-setup.ts",
+  fullyParallel: false,
   workers: process.env.CI ? 2 : 1,
   timeout: 120_000,
   webServer: {

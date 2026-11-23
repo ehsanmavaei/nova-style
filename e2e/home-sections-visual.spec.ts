@@ -10,7 +10,7 @@ test.describe("home section compares", () => {
     mkdirSync(compareDir, { recursive: true });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/fa", { waitUntil: "networkidle" });
     const trustHeading = page.getByRole("heading", { name: "چرا از نوا استایل خرید کنیم؟" });
     if ((await trustHeading.count()) > 0) {
       await trustHeading.first().scrollIntoViewIfNeeded();
@@ -22,10 +22,11 @@ test.describe("home section compares", () => {
     await page.locator("footer").screenshot({ path: path.join(compareDir, "crop-footer-built.png") });
 
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/", { waitUntil: "networkidle" });
-    const newHeading = page.getByRole("heading", { name: "محصولات جدید" }).first();
-    await newHeading.scrollIntoViewIfNeeded();
-    await expect(newHeading).toBeVisible({ timeout: 30_000 });
+    await page.goto("/fa", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("storefront-home")).toBeVisible({ timeout: 30_000 });
+    const categories = page.getByTestId("home-section-categories");
+    await categories.scrollIntoViewIfNeeded();
+    await expect(categories).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: path.join(compareDir, "home-375-full.png"), fullPage: true });
 
     if (process.env.CI === "1") return;

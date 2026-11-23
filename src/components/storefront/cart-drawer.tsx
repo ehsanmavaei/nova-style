@@ -2,7 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { t, money } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 type CartItem = {
   id: string;
@@ -12,6 +12,7 @@ type CartItem = {
 };
 
 export function CartDrawerTrigger({ startOpen = false }: { startOpen?: boolean }) {
+  const { t, money } = useShopI18n();
   const [open, setOpen] = useState(startOpen);
   const [count, setCount] = useState(0);
   const [subtotal, setSubtotal] = useState(0);
@@ -37,6 +38,7 @@ export function CartDrawerTrigger({ startOpen = false }: { startOpen?: boolean }
     <>
       <button
         type="button"
+        data-testid="cart-drawer-trigger"
         className="relative rounded-2xl border border-gray-200 bg-white px-3 py-1.5 text-sm"
         onClick={() => {
           void refresh();
@@ -51,7 +53,12 @@ export function CartDrawerTrigger({ startOpen = false }: { startOpen?: boolean }
         )}
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" role="dialog" aria-modal="true">
+        <div
+          data-testid="cart-drawer"
+          className="fixed inset-0 z-50 flex justify-end bg-black/40"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="flex h-full w-full max-w-md flex-col bg-[var(--page-bg)] shadow-xl">
             <div className="flex items-center justify-between border-b border-gray-100 p-4">
               <h2 className="font-semibold">{t("cart.drawerTitle")}</h2>

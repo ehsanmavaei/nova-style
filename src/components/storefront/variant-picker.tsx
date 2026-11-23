@@ -1,6 +1,6 @@
 "use client";
 
-import { money } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { variantUnitPrice } from "@/lib/money/variant-price";
 
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export function VariantPicker({ productSlug, variants, selectedSku, onSelect }: Props) {
+  const { money } = useShopI18n();
   return (
     <ul className="flex flex-wrap gap-2">
       {variants.map((v) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { t, money } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Button } from "@/components/ui/button";
 import { VariantPicker } from "@/components/storefront/variant-picker";
 
@@ -31,6 +31,7 @@ export function ProductBuyPanel({
   initialSku,
   lowStockShowBelow,
 }: Props) {
+  const { t, money } = useShopI18n();
   const [sku, setSku] = useState(initialSku);
   useEffect(() => {
     setSku(initialSku);
@@ -139,6 +140,7 @@ function ProductStickyInline({
   busy: boolean;
   onAdd: () => void;
 }) {
+  const { t, money } = useShopI18n();
   if (!selected) return null;
   return (
     <div className="fixed inset-x-0 bottom-14 z-20 border-t border-gray-100 bg-white/95 p-3 shadow-lg backdrop-blur md:bottom-0 md:hidden">

@@ -5,7 +5,7 @@ import type { ShopLocale } from "@/i18n/config";
 import { usePathname as useI18nPathname } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useRouter as useNextRouter } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 
 type Props = {
@@ -22,6 +22,7 @@ export function LanguageSwitcher({
   compact = false,
   variant = "storefront",
 }: Props) {
+  const { t } = useShopI18n();
   const storefrontPathname = useI18nPathname();
   const params = useParams();
   const paramLocale = params?.locale;

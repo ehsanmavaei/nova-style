@@ -33,6 +33,7 @@ export function StoreHeaderLazyMenu({
   return (
     <button
       type="button"
+      data-testid="mobile-menu-toggle"
       className="rounded-md border border-gray-200 px-2 py-1 text-sm lg:hidden"
       onClick={() => void onFirstTap()}
     >
@@ -61,6 +62,7 @@ export function StoreHeaderLazyCart({ variant = "text" }: { variant?: "text" | "
   return (
     <button
       type="button"
+      data-testid="cart-drawer-trigger"
       className={
         variant === "icon"
           ? "inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-gray-200 text-gray-700"

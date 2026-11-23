@@ -1,4 +1,5 @@
 import type { ShopLocale } from "@/i18n/config";
+import { englishHaystackText, matchesEnglishProductQuery } from "@/lib/search/english-haystack";
 import { collatorLocale, normalizeSearchQuery } from "@/lib/search/normalize-query";
 import { normalizeProductSearchName } from "@/lib/persian/normalize-text";
 import { isFuzzySubstring } from "@/lib/search/fuzzy-match";
@@ -11,7 +12,29 @@ export type SearchSuggestion = {
 };
 
 function haystackForItem(item: SearchSuggestion, locale: ShopLocale): string {
-  return locale === "fa" ? item.normalizedName : normalizeSearchQuery(item.name, "en");
+  if (locale === "fa") {
+    return item.normalizedName;
+  }
+  return englishHaystackText(item.name, item.slug);
+}
+
+function itemMatchesQuery(item: SearchSuggestion, query: string, locale: ShopLocale): boolean {
+  const q = normalizeSearchQuery(query, locale);
+  if (q.length < 2) {
+    return false;
+  }
+  if (locale === "en") {
+    if (matchesEnglishProductQuery(query, item.name, item.slug)) {
+      return true;
+    }
+    if (/[\u0600-\u06FF]/.test(query)) {
+      const n = item.normalizedName;
+      return n.includes(q) || isFuzzySubstring(q, n);
+    }
+    return false;
+  }
+  const n = haystackForItem(item, locale);
+  return n.includes(q) || isFuzzySubstring(q, n);
 }
 
 export function rankSearchSuggestions(
@@ -26,10 +49,10 @@ export function rankSearchSuggestions(
   }
   const scored = items
     .map((item) => {
-      const n = haystackForItem(item, locale);
-      if (!n.includes(q) && !isFuzzySubstring(q, n)) {
+      if (!itemMatchesQuery(item, query, locale)) {
         return null;
       }
+      const n = haystackForItem(item, locale);
       let score = 0;
       if (n.startsWith(q)) {
         score += 100;
@@ -60,10 +83,7 @@ export async function searchProductsForStore(
     return { items: [], total: 0, page, pageSize };
   }
   const catalog = await loadPublishedProductNames();
-  const matches = catalog.filter((p) => {
-    const n = haystackForItem(p, locale);
-    return n.includes(q) || isFuzzySubstring(q, n);
-  });
+  const matches = catalog.filter((p) => itemMatchesQuery(p, query, locale));
   const orderedSlugs = rankSearchSuggestions(q, matches, locale, matches.length).map((p) => p.slug);
   const total = orderedSlugs.length;
   const slice = orderedSlugs.slice((page - 1) * pageSize, page * pageSize);

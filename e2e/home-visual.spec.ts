@@ -8,8 +8,9 @@ const compareDir = path.join("e2e", "screenshots", "compare");
 test.describe("home visual", () => {
   test("desktop 1440 screenshot", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "محصولات جدید" }).first()).toBeVisible({ timeout: 20_000 });
+    await page.goto("/fa");
+    await expect(page.getByTestId("storefront-home")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("home-section-categories")).toBeVisible({ timeout: 30_000 });
     mkdirSync(compareDir, { recursive: true });
     const out = path.join(compareDir, "home-1440.png");
     await page.screenshot({ path: out, fullPage: true });
@@ -21,8 +22,9 @@ test.describe("home visual", () => {
 
   test("mobile 375 screenshot", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "محصولات جدید" }).first()).toBeVisible({ timeout: 20_000 });
+    await page.goto("/fa");
+    await expect(page.getByTestId("storefront-home")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("home-section-categories")).toBeVisible({ timeout: 30_000 });
     mkdirSync(compareDir, { recursive: true });
     const out = path.join(compareDir, "home-375.png");
     await page.screenshot({ path: out, fullPage: true });

@@ -26,13 +26,17 @@ function walk(dir: string, out: string[] = []): string[] {
 const SCAN_ROOTS = [
   "src/components/storefront",
   "src/components/shop",
+  "src/components/ui",
   "src/app/[locale]",
   "src/middleware.ts",
+  "src/lib/i18n/storefront-error-codes.ts",
+  "src/app/api",
 ];
 
 function isExcluded(file: string): boolean {
   const norm = file.replace(/\\/g, "/");
   if (norm.includes("/admin/")) return true;
+  if (norm.includes("/api/admin/")) return true;
   if (ALLOWLIST.has(norm)) return true;
   return false;
 }

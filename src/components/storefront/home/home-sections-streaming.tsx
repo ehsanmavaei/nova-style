@@ -64,7 +64,7 @@ async function HomeNewArrivalsSection() {
   }
   const products = filterProductsForHomeCarousel(newest);
   return (
-    <section className="space-y-5">
+    <section className="space-y-5" data-testid="home-section-new-arrivals">
       <NovaSectionHeading title={t("store.sections.newArrivals")} icon={<NovaTitleIcon />} viewAllHref="/search?sort=new" />
       <NovaProductCarousel products={products} />
       <NovaSectionViewAllMobile href="/search?sort=new" label={t("store.sections.viewAll")} />
@@ -173,7 +173,7 @@ function HomeSectionBlock({ section }: { section: Section }) {
       );
     case HomepageSectionType.CATEGORIES:
       return (
-        <div className="space-y-8 md:space-y-10">
+        <div className="space-y-8 md:space-y-10" data-testid="home-section-categories">
           <Suspense fallback={<CategoryStripSkeleton />}>
             <HomeCategoryStrip />
           </Suspense>

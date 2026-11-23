@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 const ProductReviewsBlock = dynamic(
   () => import("@/components/storefront/product-reviews-block").then((m) => m.ProductReviewsBlock),
@@ -22,6 +22,7 @@ type Props = {
 };
 
 export function ProductPageTabs({ productSlug, description, specs = [] }: Props) {
+  const { t } = useShopI18n();
   const [tab, setTab] = useState<Tab>("description");
   const items: { id: Tab; label: string }[] = [
     { id: "description", label: t("store.product.tabDescription") },

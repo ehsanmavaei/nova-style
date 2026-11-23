@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickPurchasableVariantId, STARTER_SECONDARY_SLUG } from "./helpers/catalog";
 
 const phone = `0916${String(Date.now()).slice(-7)}`;
 const otp = process.env.E2E_OTP_CODE ?? "246810";
@@ -12,15 +13,8 @@ test("failed page retry starts payment when logged in", async ({ page }) => {
   await page.getByRole("button", { name: "تایید" }).click();
   await expect(page.getByText("دفترچه آدرس")).toBeVisible({ timeout: 20_000 });
 
-  const summary = await page.request.get("/api/storefront/products/pirahan-astin-boland-mardane/summary");
-  expect(summary.ok()).toBeTruthy();
-  const body = (await summary.json()) as {
-    variants: { id: string; available: number; allowBackorder: boolean }[];
-  };
-  const variant =
-    body.variants.find((v) => v.available > 0 || v.allowBackorder) ?? body.variants[0];
-  expect(variant).toBeTruthy();
-  const add = await page.request.post("/api/cart/items", { data: { variantId: variant!.id, quantity: 1 } });
+  const variantId = await pickPurchasableVariantId(page.request, STARTER_SECONDARY_SLUG);
+  const add = await page.request.post("/api/cart/items", { data: { variantId, quantity: 1 } });
   expect(add.ok()).toBeTruthy();
 
   const provRes = await page.request.get("/api/geo/provinces");

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaUrlFromKey } from "@/lib/media";
+import { useLocale } from "next-intl";
+import { textDirection } from "@/i18n/config";
 import { t } from "@/lib/i18n";
 import type { StoreBanner } from "@/components/storefront/homepage-banner-row";
 
@@ -33,6 +35,7 @@ function preloadBannerImages(banner: StoreBanner) {
 }
 
 export function NovaHomeHeroSlider({ banners }: { banners: StoreBanner[] }) {
+  const dir = textDirection(useLocale() as "fa" | "en");
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -78,7 +81,8 @@ export function NovaHomeHeroSlider({ banners }: { banners: StoreBanner[] }) {
     const end = e.changedTouches[0]?.clientX ?? start;
     const delta = end - start;
     if (Math.abs(delta) < SWIPE_PX) return;
-    if (delta < 0) goNext();
+    const swipeNext = dir === "rtl" ? delta > 0 : delta < 0;
+    if (swipeNext) goNext();
     else goPrev();
   }
 
