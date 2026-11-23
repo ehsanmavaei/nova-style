@@ -7,22 +7,28 @@ import {
   PackageMinus,
   TrendingUp,
 } from "lucide-react";
-import { FaDate } from "@/components/ui/fa-date";
+import { LocaleDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { prisma } from "@/server/db/prisma";
 import { OrderStatus } from "@prisma/client";
-import { t } from "@/lib/i18n";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
+import { formatMoney, formatQuantity } from "@/lib/i18n/format";
+import { translateWithMessages } from "@/lib/i18n/translate";
 import { getDashboardSnapshot, reportSalesByDay } from "@/server/reports/sales";
-import { formatToman } from "@/lib/money/format-price";
-import { formatCount } from "@/lib/money/format-count";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { DashboardSalesChart } from "@/components/admin/dashboard/dashboard-sales-chart";
 import { KpiStatCard } from "@/components/admin/dashboard/kpi-stat-card";
 
 export default async function AdminDashboardPage() {
+  const { locale, messages } = await loadAdminRequestI18n();
+  const st = (key: string, vars?: Record<string, string | number>) =>
+    translateWithMessages(messages, locale, key, vars);
+  const fmtMoney = (amount: number, opts?: { suffix?: string }) =>
+    formatMoney(amount, locale, opts);
+  const fmtQty = (n: number) => formatQuantity(n, locale);
   const weekAgo = new Date(Date.now() - 7 * 86_400_000);
 
   const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders] = await Promise.all([
@@ -40,57 +46,58 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("admin.dashboard.title")} />
+      <AdminPageHeader titleKey="admin.dashboard.title" />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <KpiStatCard
           accent="amber"
-          label={t("admin.dashboard.needsManual")}
-          value={formatCount(needsManual)}
+          label={st("admin.dashboard.needsManual")}
+          value={fmtQty(needsManual)}
           icon={<AlertCircle className="h-5 w-5" aria-hidden />}
         />
         <KpiStatCard
           accent="amber"
-          label={t("admin.dashboard.pendingPayment")}
-          value={formatCount(pendingPayment)}
+          label={st("admin.dashboard.pendingPayment")}
+          value={fmtQty(pendingPayment)}
           icon={<Clock className="h-5 w-5" aria-hidden />}
         />
         <KpiStatCard
-          label={t("admin.dashboard.salesToday")}
+          label={st("admin.dashboard.salesToday")}
           value={
             <>
-              {formatToman(snapshot.sales.today)}{" "}
-              <span className="text-sm font-normal text-gray-500">{t("home.toman")}</span>
+              {fmtMoney(snapshot.sales.today, {
+                suffix: locale === "fa" ? st("home.toman") : undefined,
+              })}
             </>
           }
           icon={<Banknote className="h-5 w-5" aria-hidden />}
           accent="primary"
         />
         <KpiStatCard
-          label={t("admin.dashboard.salesWeek")}
-          value={formatToman(snapshot.sales.week)}
+          label={st("admin.dashboard.salesWeek")}
+          value={fmtMoney(snapshot.sales.week)}
           icon={<TrendingUp className="h-5 w-5" aria-hidden />}
         />
         <KpiStatCard
-          label={t("admin.dashboard.salesMonth")}
-          value={formatToman(snapshot.sales.month)}
+          label={st("admin.dashboard.salesMonth")}
+          value={fmtMoney(snapshot.sales.month)}
           icon={<CalendarRange className="h-5 w-5" aria-hidden />}
         />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <DashboardSalesChart rows={salesByDay} />
+          <DashboardSalesChart rows={salesByDay} locale={locale} />
         </div>
         <Card>
           <h2 className="mb-3 text-base font-semibold text-gray-900">
-            {t("admin.dashboard.ordersByStatus")}
+            {st("admin.dashboard.ordersByStatus")}
           </h2>
           <ul className="space-y-2 text-sm">
             {snapshot.ordersByStatus.map((row) => (
               <li key={row.status} className="flex items-center justify-between gap-2">
                 <OrderStatusBadge status={row.status} />
-                <span className="font-medium text-gray-900">{formatCount(row.count)}</span>
+                <span className="font-medium text-gray-900">{fmtQty(row.count)}</span>
               </li>
             ))}
           </ul>
@@ -100,9 +107,9 @@ export default async function AdminDashboardPage() {
       <section className="grid gap-4 lg:grid-cols-2">
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-gray-900">{t("admin.dashboard.lowStock")}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{st("admin.dashboard.lowStock")}</h2>
             <ButtonLink href="/admin/inventory?stock=low" variant="ghost" className="min-h-9 text-sm">
-              {t("admin.dashboard.viewInventory")}
+              {st("admin.dashboard.viewInventory")}
             </ButtonLink>
           </div>
           <ul className="max-h-52 space-y-2 overflow-y-auto text-sm">
@@ -120,17 +127,17 @@ export default async function AdminDashboardPage() {
                     </span>
                   </span>
                 </span>
-                <span className="font-medium text-amber-900">{formatCount(v.available)}</span>
+                <span className="font-medium text-amber-900">{fmtQty(v.available)}</span>
               </li>
             ))}
             {!snapshot.lowStock.length ? (
-              <li className="text-gray-500">{t("admin.dashboard.lowStockNone")}</li>
+              <li className="text-gray-500">{st("admin.dashboard.lowStockNone")}</li>
             ) : null}
           </ul>
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-base font-semibold text-gray-900">{t("admin.dashboard.topProducts")}</h2>
+          <h2 className="mb-3 text-base font-semibold text-gray-900">{st("admin.dashboard.topProducts")}</h2>
           <ul className="space-y-2 text-sm">
             {snapshot.topProducts.map((p) => (
               <li
@@ -139,7 +146,7 @@ export default async function AdminDashboardPage() {
               >
                 <span className="truncate">{p.productName}</span>
                 <span className="shrink-0 text-gray-700">
-                  {formatCount(p.quantity)} · {formatToman(p.revenue)}
+                  {fmtQty(p.quantity)} · {fmtMoney(p.revenue)}
                 </span>
               </li>
             ))}
@@ -149,17 +156,17 @@ export default async function AdminDashboardPage() {
 
       <Card className="overflow-hidden p-0">
         <div className="border-b border-gray-100 px-4 py-3">
-          <h2 className="text-base font-semibold text-gray-900">{t("admin.dashboard.recentOrders")}</h2>
+          <h2 className="text-base font-semibold text-gray-900">{st("admin.dashboard.recentOrders")}</h2>
         </div>
         <div className="overflow-x-auto">
           <Table className="rounded-none ring-0 shadow-none">
             <THead>
               <Tr>
-                <Th>{t("admin.orders.number")}</Th>
-                <Th>{t("auth.customer.phoneLabel")}</Th>
-                <Th>{t("admin.orders.status")}</Th>
-                <Th>{t("inventory.logWhen")}</Th>
-                <Th>{t("checkout.grandTotal")}</Th>
+                <Th>{st("admin.orders.number")}</Th>
+                <Th>{st("auth.customer.phoneLabel")}</Th>
+                <Th>{st("admin.orders.status")}</Th>
+                <Th>{st("inventory.logWhen")}</Th>
+                <Th>{st("checkout.grandTotal")}</Th>
               </Tr>
             </THead>
             <TBody>
@@ -180,9 +187,9 @@ export default async function AdminDashboardPage() {
                     <OrderStatusBadge status={o.status} />
                   </Td>
                   <Td>
-                    <FaDate value={o.createdAt} withTime />
+                    <LocaleDate value={o.createdAt} withTime />
                   </Td>
-                  <Td>{formatToman(o.grandTotal)}</Td>
+                  <Td>{fmtMoney(o.grandTotal)}</Td>
                 </Tr>
               ))}
             </TBody>
@@ -192,7 +199,7 @@ export default async function AdminDashboardPage() {
 
       {manualOrders.length > 0 ? (
         <Card>
-          <h2 className="mb-3 text-base font-semibold text-gray-900">{t("admin.dashboard.manualListTitle")}</h2>
+          <h2 className="mb-3 text-base font-semibold text-gray-900">{st("admin.dashboard.manualListTitle")}</h2>
           <ul className="space-y-2 text-sm">
             {manualOrders.map((o) => (
               <li key={o.id} className="flex flex-wrap gap-2 rounded-lg bg-amber-50/50 px-3 py-2">

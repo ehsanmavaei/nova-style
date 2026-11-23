@@ -42,7 +42,8 @@ export function LanguageSwitcher({
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch("/api/locale", {
+      const localeEndpoint = variant === "admin" ? "/api/admin/locale" : "/api/locale";
+      const res = await fetch(localeEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",

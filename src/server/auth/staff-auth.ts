@@ -5,7 +5,14 @@ export async function verifyStaffCredentials(
   phone: string,
   password: string,
 ): Promise<
-  | { ok: true; staff: { id: string; role: import("@prisma/client").StaffRole } }
+  | {
+      ok: true;
+      staff: {
+        id: string;
+        role: import("@prisma/client").StaffRole;
+        preferredLocale: import("@prisma/client").ShopLocale | null;
+      };
+    }
   | { ok: false }
 > {
   const staff = await prisma.staffUser.findFirst({
@@ -18,5 +25,8 @@ export async function verifyStaffCredentials(
   if (!match) {
     return { ok: false };
   }
-  return { ok: true, staff: { id: staff.id, role: staff.role } };
+  return {
+    ok: true,
+    staff: { id: staff.id, role: staff.role, preferredLocale: staff.preferredLocale },
+  };
 }

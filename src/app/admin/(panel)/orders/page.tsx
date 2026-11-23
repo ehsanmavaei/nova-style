@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FaDate } from "@/components/ui/fa-date";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { prisma } from "@/server/db/prisma";
-import { formatToman } from "@/lib/money/format-price";
+import { money } from "@/lib/i18n/display";
 import { t } from "@/lib/i18n";
 
 export default async function AdminOrdersPage() {
@@ -58,7 +58,7 @@ export default async function AdminOrdersPage() {
                 <td className="px-3 py-2">
                   <FaDate value={o.createdAt} withTime />
                 </td>
-                <td className="px-3 py-2">{formatToman(o.grandTotal)}</td>
+                <td className="px-3 py-2">{money(o.grandTotal)}</td>
               </tr>
             ))}
           </tbody>

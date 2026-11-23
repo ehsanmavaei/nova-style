@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { FaDate } from "@/components/ui/fa-date";
 import { PrintButton } from "@/components/admin/print-button";
-import { formatToman } from "@/lib/money/format-price";
+import { money } from "@/lib/i18n/display";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
 
@@ -37,7 +37,7 @@ export default async function OrderInvoicePage({ params, searchParams }: Props) 
         {t("admin.orders.invoiceTitle")} {order.number} — <FaDate value={order.createdAt} withTime />
       </p>
       <p>
-        {address.recipientName} — {address.province}، {address.city}
+        {address.recipientName} — {address.province}, {address.city}
         <br />
         {address.line}
       </p>
@@ -47,12 +47,12 @@ export default async function OrderInvoicePage({ params, searchParams }: Props) 
             <tr key={line.id} className="border-b border-gray-200">
               <td className="py-1">{line.productName}</td>
               <td className="py-1 text-end">{line.quantity}</td>
-              <td className="py-1 text-end">{formatToman(line.lineTotal)}</td>
+              <td className="py-1 text-end">{money(line.lineTotal)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-4 font-bold">{t("checkout.grandTotal")}: {formatToman(order.grandTotal)}</p>
+      <p className="mt-4 font-bold">{t("checkout.grandTotal")}: {money(order.grandTotal)}</p>
     </main>
   );
 }

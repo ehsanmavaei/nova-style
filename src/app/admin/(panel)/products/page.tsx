@@ -8,7 +8,7 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { mediaUrlFromKey } from "@/lib/media";
-import { formatToman } from "@/lib/money/format-price";
+import { money } from "@/lib/i18n/display";
 import { formatCount } from "@/lib/money/format-count";
 import { availableToSell } from "@/lib/inventory/availability";
 import { ProductsListToolbar } from "@/components/admin/catalog/products-list-toolbar";
@@ -174,7 +174,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     <Td>
                       {minPrice > 0 ? (
                         <>
-                          {formatToman(minPrice)}{" "}
+                          {money(minPrice)}{" "}
                           <span className="text-xs text-gray-500">{t("home.toman")}</span>
                         </>
                       ) : (

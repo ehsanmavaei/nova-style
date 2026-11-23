@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { OrderDetailPanel } from "@/components/admin/order-detail-panel";
-import { formatToman } from "@/lib/money/format-price";
+import { money } from "@/lib/i18n/display";
 import { prisma } from "@/server/db/prisma";
 import { paymentStatusLabel } from "@/lib/admin/status-labels";
 import { t } from "@/lib/i18n";
@@ -47,7 +47,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
           </div>
           <div>
             <dt>{t("checkout.grandTotal")}</dt>
-            <dd>{formatToman(item.grandTotal)}</dd>
+            <dd>{money(item.grandTotal)}</dd>
           </div>
           <div>
             <dt>{t("inventory.logWhen")}</dt>
@@ -58,7 +58,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
           <div className="sm:col-span-2">
             <dt>{t("checkout.address")}</dt>
             <dd>
-              {address.recipientName} — {address.province}، {address.city} — {address.line}
+              {address.recipientName} — {address.province}, {address.city} — {address.line}
             </dd>
           </div>
         </dl>
@@ -68,7 +68,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
               <span>
                 {line.productName} × {line.quantity}
               </span>
-              <span>{formatToman(line.lineTotal)}</span>
+              <span>{money(line.lineTotal)}</span>
             </li>
           ))}
         </ul>
@@ -94,7 +94,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             <li key={p.id} className="flex flex-wrap gap-2">
               <FaDate value={p.createdAt} withTime className="text-gray-500" />
               <span>
-                {p.provider} — {paymentStatusLabel(p.status)} — {formatToman(p.amount)}
+                {p.provider} — {paymentStatusLabel(p.status)} — {money(p.amount)}
               </span>
             </li>
           ))}
