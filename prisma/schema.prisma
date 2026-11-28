@@ -166,47 +166,47 @@ enum WebhookDeliveryStatus {
 // ---------- Models ----------
 
 model Customer {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone             String      @unique
-  preferredLocale   ShopLocale?
-  firstName         String?
-  lastName          String?
-  blockedAt   DateTime?
-  blockReason String?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone           String      @unique
+  preferredLocale ShopLocale?
+  firstName       String?
+  lastName        String?
+  blockedAt       DateTime?
+  blockReason     String?
+  deletedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
-  addresses          Address[]
-  carts              Cart[]
-  orders             Order[]
-  reviews            Review[]
-  questions          Question[]
-  wishlistItems      WishlistItem[]
-  returnRequests     ReturnRequest[]
-  recentlyViewed     RecentlyViewed[]
-  backInStockSubs    BackInStockSubscription[]
+  addresses       Address[]
+  carts           Cart[]
+  orders          Order[]
+  reviews         Review[]
+  questions       Question[]
+  wishlistItems   WishlistItem[]
+  returnRequests  ReturnRequest[]
+  recentlyViewed  RecentlyViewed[]
+  backInStockSubs BackInStockSubscription[]
 }
 
 model StaffUser {
-  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone             String    @unique
-  name              String
-  passwordHash      String
-  role              StaffRole
-  preferredLocale   ShopLocale?
-  twoFactorEnabled  Boolean   @default(false)
-  isActive          Boolean   @default(true)
-  deletedAt         DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone            String      @unique
+  name             String
+  passwordHash     String
+  role             StaffRole
+  preferredLocale  ShopLocale?
+  twoFactorEnabled Boolean     @default(false)
+  isActive         Boolean     @default(true)
+  deletedAt        DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
-  stockLogs       StockLog[]
-  orderEvents     OrderStatusEvent[]
-  orderNotes      OrderNote[]
-  refunds         Refund[]
-  activityLogs    ActivityLog[]
-  answeredQuestions Question[] @relation("StaffAnsweredQuestions")
+  stockLogs         StockLog[]
+  orderEvents       OrderStatusEvent[]
+  orderNotes        OrderNote[]
+  refunds           Refund[]
+  activityLogs      ActivityLog[]
+  answeredQuestions Question[]         @relation("StaffAnsweredQuestions")
 }
 
 model Permission {
@@ -215,22 +215,22 @@ model Permission {
 }
 
 model RolePermission {
-  role           StaffRole
-  permissionKey  String
-  permission     Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+  role          StaffRole
+  permissionKey String
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
 
   @@id([role, permissionKey])
 }
 
 model Session {
-  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   subjectType SessionSubject
-  subjectId  String         @db.Uuid
-  tokenHash  String         @unique
-  expiresAt  DateTime
-  userAgent  String?
-  ip         String?
-  createdAt  DateTime       @default(now())
+  subjectId   String         @db.Uuid
+  tokenHash   String         @unique
+  expiresAt   DateTime
+  userAgent   String?
+  ip          String?
+  createdAt   DateTime       @default(now())
 
   @@index([subjectType, subjectId])
 }
@@ -248,92 +248,97 @@ model OtpChallenge {
 }
 
 model Province {
-  id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name  String
-  slug  String @unique
-  cities City[]
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  slug          String                 @unique
+  cities        City[]
   zoneLocations ShippingZoneLocation[]
   addresses     Address[]
+  translations  ProvinceTranslation[]
 }
 
 model City {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  provinceId String   @db.Uuid
-  province   Province @relation(fields: [provinceId], references: [id], onDelete: Cascade)
-  name       String
-  slug       String
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provinceId    String                 @db.Uuid
+  province      Province               @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
   zoneLocations ShippingZoneLocation[]
   addresses     Address[]
+  translations  CityTranslation[]
 
   @@unique([provinceId, name])
   @@unique([provinceId, slug])
 }
 
 model ShippingZone {
-  id        String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String
-  isActive  Boolean                @default(true)
-  locations ShippingZoneLocation[]
-  rates     ShippingRate[]
+  id           String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  isActive     Boolean                   @default(true)
+  locations    ShippingZoneLocation[]
+  rates        ShippingRate[]
+  translations ShippingZoneTranslation[]
 }
 
 model ShippingZoneLocation {
-  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  zoneId     String        @db.Uuid
-  zone       ShippingZone  @relation(fields: [zoneId], references: [id], onDelete: Cascade)
-  provinceId String        @db.Uuid
-  province   Province      @relation(fields: [provinceId], references: [id], onDelete: Cascade)
-  cityId     String?       @db.Uuid
-  city       City?         @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  zoneId     String       @db.Uuid
+  zone       ShippingZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  provinceId String       @db.Uuid
+  province   Province     @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  cityId     String?      @db.Uuid
+  city       City?        @relation(fields: [cityId], references: [id], onDelete: Cascade)
 
   @@unique([zoneId, provinceId, cityId])
 }
 
 model ShippingMethod {
-  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name            String
   provider        ShippingProvider
   estimateDaysMin Int?
   estimateDaysMax Int?
-  isActive        Boolean           @default(true)
-  sortOrder       Int               @default(0)
+  isActive        Boolean                     @default(true)
+  sortOrder       Int                         @default(0)
   rates           ShippingRate[]
+  translations    ShippingMethodTranslation[]
 }
 
 model ShippingRate {
-  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  methodId   String             @db.Uuid
-  method     ShippingMethod     @relation(fields: [methodId], references: [id], onDelete: Cascade)
-  zoneId     String             @db.Uuid
-  zone       ShippingZone       @relation(fields: [zoneId], references: [id], onDelete: Cascade)
-  basis      ShippingRateBasis
-  minValue   Int
-  maxValue   Int
-  cost       Int
-  freeAbove  Int?
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  methodId  String            @db.Uuid
+  method    ShippingMethod    @relation(fields: [methodId], references: [id], onDelete: Cascade)
+  zoneId    String            @db.Uuid
+  zone      ShippingZone      @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  basis     ShippingRateBasis
+  minValue  Int
+  maxValue  Int
+  cost      Int
+  freeAbove Int?
 }
 
 model Category {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  parentId      String?    @db.Uuid
-  parent        Category?  @relation("CategoryTree", fields: [parentId], references: [id])
-  children      Category[] @relation("CategoryTree")
-  name          String
-  slug          String     @unique
-  description   String?
-  imageKey      String?
-  iconName      String?
-  showInHomeStripWhenEmpty Boolean @default(false)
-  showInHomeCards        Boolean @default(false)
-  seoTitle      String?
-  seoDescription String?
-  sortOrder     Int        @default(0)
-  isActive      Boolean    @default(true)
-  deletedAt     DateTime?
+  id                       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parentId                 String?    @db.Uuid
+  parent                   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children                 Category[] @relation("CategoryTree")
+  name                     String
+  slug                     String     @unique
+  description              String?
+  imageKey                 String?
+  iconName                 String?
+  showInHomeStripWhenEmpty Boolean    @default(false)
+  showInHomeCards          Boolean    @default(false)
+  seoTitle                 String?
+  seoDescription           String?
+  sortOrder                Int        @default(0)
+  isActive                 Boolean    @default(true)
+  deletedAt                DateTime?
 
-  primaryProducts Product[]         @relation("PrimaryCategory")
+  primaryProducts Product[]             @relation("PrimaryCategory")
   productLinks    ProductCategory[]
   discountTargets DiscountTarget[]
+  translations    CategoryTranslation[]
 }
 
 model Brand {
@@ -347,77 +352,82 @@ model Brand {
   isActive       Boolean   @default(true)
   deletedAt      DateTime?
 
-  products Product[]
+  products     Product[]
+  translations BrandTranslation[]
 }
 
 model Attribute {
-  id      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name    String
-  slug    String           @unique
-  sortOrder Int            @default(0)
-  values  AttributeValue[]
-  options ProductOption[]
+  id           String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  slug         String                 @unique
+  sortOrder    Int                    @default(0)
+  values       AttributeValue[]
+  options      ProductOption[]
+  translations AttributeTranslation[]
 }
 
 model AttributeValue {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  attributeId String      @db.Uuid
-  attribute   Attribute   @relation(fields: [attributeId], references: [id], onDelete: Cascade)
-  value       String
-  slug        String
-  sortOrder   Int         @default(0)
-  colorHex    String?
+  id           String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attributeId  String                      @db.Uuid
+  attribute    Attribute                   @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value        String
+  slug         String
+  sortOrder    Int                         @default(0)
+  colorHex     String?
+  variantLinks VariantValue[]
+  translations AttributeValueTranslation[]
 
   @@unique([attributeId, slug])
-  variantLinks VariantValue[]
 }
 
 model Tag {
-  id       String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name     String
-  slug     String       @unique
-  products ProductTag[]
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  slug         String           @unique
+  products     ProductTag[]
+  translations TagTranslation[]
 }
 
 model Product {
-  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  brandId            String?       @db.Uuid
-  brand              Brand?        @relation(fields: [brandId], references: [id])
-  primaryCategoryId  String        @db.Uuid
-  primaryCategory    Category      @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
-  name               String
-  slug               String        @unique
-  shortDescription   String?
-  description        String?
-  status             ProductStatus @default(DRAFT)
-  publishedAt        DateTime?
-  scheduledAt        DateTime?
-  seoTitle           String?
-  seoDescription     String?
-  weightGrams        Int?
-  lengthMm           Int?
-  widthMm            Int?
-  heightMm           Int?
-  lowStockThreshold  Int           @default(0)
-  allowBackorder     Boolean       @default(false)
-  isFeatured         Boolean       @default(false)
-  normalizedName     String        @default("")
-  deletedAt          DateTime?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  brandId           String?       @db.Uuid
+  brand             Brand?        @relation(fields: [brandId], references: [id])
+  primaryCategoryId String        @db.Uuid
+  primaryCategory   Category      @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
+  name              String
+  slug              String        @unique
+  shortDescription  String?
+  description       String?
+  status            ProductStatus @default(DRAFT)
+  publishedAt       DateTime?
+  scheduledAt       DateTime?
+  seoTitle          String?
+  seoDescription    String?
+  weightGrams       Int?
+  lengthMm          Int?
+  widthMm           Int?
+  heightMm          Int?
+  lowStockThreshold Int           @default(0)
+  allowBackorder    Boolean       @default(false)
+  isFeatured        Boolean       @default(false)
+  normalizedName    String        @default("")
+  deletedAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
-  categories   ProductCategory[]
-  images       ProductImage[]
-  options      ProductOption[]
-  variants     ProductVariant[]
-  specs        ProductSpec[]
-  tags         ProductTag[]
-  reviews      Review[]
-  questions    Question[]
+  categories      ProductCategory[]
+  images          ProductImage[]
+  options         ProductOption[]
+  variants        ProductVariant[]
+  specs           ProductSpec[]
+  tags            ProductTag[]
+  reviews         Review[]
+  questions       Question[]
   discountTargets DiscountTarget[]
   wishlistItems   WishlistItem[]
   recentlyViewed  RecentlyViewed[]
   orderItems      OrderItem[]
+  translations    ProductTranslation[]
 }
 
 model ProductCategory {
@@ -430,18 +440,19 @@ model ProductCategory {
 }
 
 model ProductImage {
-  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId  String          @db.Uuid
-  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variantId  String?         @db.Uuid
-  variant    ProductVariant? @relation(fields: [variantId], references: [id])
-  alt        String          @default("")
-  sortOrder  Int             @default(0)
-  width      Int?
-  height     Int?
-  keyThumb   String
-  keyMd      String
-  keyLg      String
+  id           String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId    String                    @db.Uuid
+  product      Product                   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId    String?                   @db.Uuid
+  variant      ProductVariant?           @relation(fields: [variantId], references: [id])
+  alt          String                    @default("")
+  sortOrder    Int                       @default(0)
+  width        Int?
+  height       Int?
+  keyThumb     String
+  keyMd        String
+  keyLg        String
+  translations ProductImageTranslation[]
 }
 
 model ProductOption {
@@ -456,22 +467,22 @@ model ProductOption {
 }
 
 model ProductVariant {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId     String    @db.Uuid
-  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-  sku           String    @unique
-  barcode       String?
-  price         Int
-  salePrice     Int?
-  saleStartsAt  DateTime?
-  saleEndsAt    DateTime?
-  weightGrams   Int?
-  onHand        Int       @default(0)
-  reserved      Int       @default(0)
-  isActive      Boolean   @default(true)
-  sortOrder     Int       @default(0)
-  lowStockAlertActive Boolean @default(false)
-  deletedAt     DateTime?
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId           String    @db.Uuid
+  product             Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku                 String    @unique
+  barcode             String?
+  price               Int
+  salePrice           Int?
+  saleStartsAt        DateTime?
+  saleEndsAt          DateTime?
+  weightGrams         Int?
+  onHand              Int       @default(0)
+  reserved            Int       @default(0)
+  isActive            Boolean   @default(true)
+  sortOrder           Int       @default(0)
+  lowStockAlertActive Boolean   @default(false)
+  deletedAt           DateTime?
 
   images            ProductImage[]
   values            VariantValue[]
@@ -480,7 +491,7 @@ model ProductVariant {
   stockReservations StockReservation[]
   backInStock       BackInStockSubscription[]
 
-  orderItems OrderItem[]
+  orderItems    OrderItem[]
   wishlistItems WishlistItem[]
 }
 
@@ -494,12 +505,13 @@ model VariantValue {
 }
 
 model ProductSpec {
-  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId String  @db.Uuid
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  name      String
-  value     String
-  sortOrder Int     @default(0)
+  id           String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId    String                   @db.Uuid
+  product      Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name         String
+  value        String
+  sortOrder    Int                      @default(0)
+  translations ProductSpecTranslation[]
 }
 
 model ProductTag {
@@ -512,9 +524,9 @@ model ProductTag {
 }
 
 model SlugRedirect {
-  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fromPath String  @unique
-  toPath   String
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromPath  String   @unique
+  toPath    String
   createdAt DateTime @default(now())
 }
 
@@ -536,16 +548,16 @@ model StockLog {
 }
 
 model StockReservation {
-  id         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  variantId  String                 @db.Uuid
-  variant    ProductVariant         @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  orderId    String                 @db.Uuid
-  order      Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  quantity   Int
-  status     StockReservationStatus
-  expiresAt  DateTime
-  createdAt  DateTime               @default(now())
-  closedAt   DateTime?
+  id        String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  variantId String                 @db.Uuid
+  variant   ProductVariant         @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  orderId   String                 @db.Uuid
+  order     Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  quantity  Int
+  status    StockReservationStatus
+  expiresAt DateTime
+  createdAt DateTime               @default(now())
+  closedAt  DateTime?
 
   @@index([status, expiresAt])
 }
@@ -563,47 +575,48 @@ model Cart {
 }
 
 model CartItem {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cartId         String   @db.Uuid
-  cart           Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variantId      String   @db.Uuid
-  variant        ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  quantity       Int
-  savedForLater  Boolean  @default(false)
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cartId        String         @db.Uuid
+  cart          Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId     String         @db.Uuid
+  variant       ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity      Int
+  savedForLater Boolean        @default(false)
 
   @@unique([cartId, variantId, savedForLater])
 }
 
 model Discount {
-  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                String?           @unique
-  name                String
-  kind                DiscountKind
-  value               Int
-  minOrderAmount      Int               @default(0)
-  maxDiscountAmount   Int?
-  startsAt            DateTime
-  endsAt              DateTime
-  usageLimitTotal     Int?
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                  String?           @unique
+  name                  String
+  kind                  DiscountKind
+  value                 Int
+  minOrderAmount        Int               @default(0)
+  maxDiscountAmount     Int?
+  startsAt              DateTime
+  endsAt                DateTime
+  usageLimitTotal       Int?
   usageLimitPerCustomer Int?
-  usedCount           Int               @default(0)
-  stackable           Boolean           @default(false)
-  isAutomatic         Boolean           @default(false)
-  isActive            Boolean           @default(true)
-  appliesTo           DiscountAppliesTo @default(ALL)
+  usedCount             Int               @default(0)
+  stackable             Boolean           @default(false)
+  isAutomatic           Boolean           @default(false)
+  isActive              Boolean           @default(true)
+  appliesTo             DiscountAppliesTo @default(ALL)
 
-  targets     DiscountTarget[]
-  redemptions DiscountRedemption[]
+  targets      DiscountTarget[]
+  redemptions  DiscountRedemption[]
+  translations DiscountTranslation[]
 }
 
 model DiscountTarget {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  discountId String   @db.Uuid
-  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
-  categoryId String?  @db.Uuid
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  discountId String    @db.Uuid
+  discount   Discount  @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  categoryId String?   @db.Uuid
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  productId  String?  @db.Uuid
-  product    Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId  String?   @db.Uuid
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
 model DiscountRedemption {
@@ -619,21 +632,22 @@ model DiscountRedemption {
 }
 
 model Order {
-  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number             String      @unique
-  customerId         String      @db.Uuid
-  customer           Customer    @relation(fields: [customerId], references: [id])
-  phone              String
-  status             OrderStatus @default(PENDING_PAYMENT)
-  needsManualAction  Boolean     @default(false)
-  manualActionNote   String?
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number            String      @unique
+  customerId        String      @db.Uuid
+  customer          Customer    @relation(fields: [customerId], references: [id])
+  phone             String
+  status            OrderStatus @default(PENDING_PAYMENT)
+  needsManualAction Boolean     @default(false)
+  manualActionNote  String?
+  locale            ShopLocale  @default(fa)
 
-  subtotal      Int
-  discountTotal Int
-  shippingTotal Int
-  vatTotal      Int
-  grandTotal    Int
-  couponCode    String?
+  subtotal       Int
+  discountTotal  Int
+  shippingTotal  Int
+  vatTotal       Int
+  grandTotal     Int
+  couponCode     String?
   idempotencyKey String? @unique
 
   shippingMethodName String
@@ -652,15 +666,15 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items           OrderItem[]
-  statusEvents    OrderStatusEvent[]
-  notes           OrderNote[]
-  payments        Payment[]
-  refunds         Refund[]
-  reservations    StockReservation[]
-  returnRequests  ReturnRequest[]
+  items               OrderItem[]
+  statusEvents        OrderStatusEvent[]
+  notes               OrderNote[]
+  payments            Payment[]
+  refunds             Refund[]
+  reservations        StockReservation[]
+  returnRequests      ReturnRequest[]
   discountRedemptions DiscountRedemption[]
-  stockLogs       StockLog[]
+  stockLogs           StockLog[]
 
   @@index([status, createdAt])
   @@index([customerId, createdAt])
@@ -669,36 +683,36 @@ model Order {
 }
 
 model OrderItem {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId        String   @db.Uuid
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId      String?  @db.Uuid
-  product        Product? @relation(fields: [productId], references: [id])
-  variantId      String?  @db.Uuid
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId        String          @db.Uuid
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?         @db.Uuid
+  product        Product?        @relation(fields: [productId], references: [id])
+  variantId      String?         @db.Uuid
   variant        ProductVariant? @relation(fields: [variantId], references: [id])
   productName    String
-  variantLabel   String   @default("")
+  variantLabel   String          @default("")
   sku            String
   imageKey       String?
   unitPrice      Int
-  discountAmount Int      @default(0)
+  discountAmount Int             @default(0)
   quantity       Int
   lineTotal      Int
-  backorderedQty Int      @default(0)
+  backorderedQty Int             @default(0)
   returnItems    ReturnItem[]
   reviews        Review[]
 }
 
 model OrderStatusEvent {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId   String      @db.Uuid
-  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId    String       @db.Uuid
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
   fromStatus OrderStatus?
   toStatus   OrderStatus
-  staffId   String?     @db.Uuid
-  staff     StaffUser?  @relation(fields: [staffId], references: [id])
-  note      String?
-  createdAt DateTime    @default(now())
+  staffId    String?      @db.Uuid
+  staff      StaffUser?   @relation(fields: [staffId], references: [id])
+  note       String?
+  createdAt  DateTime     @default(now())
 }
 
 model OrderNote {
@@ -731,18 +745,18 @@ model Payment {
 }
 
 model Refund {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId   String      @db.Uuid
-  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  paymentId String      @db.Uuid
-  payment   Payment     @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId   String     @db.Uuid
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentId String     @db.Uuid
+  payment   Payment    @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   amount    Int
   kind      RefundKind
   reason    String?
-  restock   Boolean     @default(false)
-  staffId   String      @db.Uuid
-  staff     StaffUser   @relation(fields: [staffId], references: [id])
-  createdAt DateTime    @default(now())
+  restock   Boolean    @default(false)
+  staffId   String     @db.Uuid
+  staff     StaffUser  @relation(fields: [staffId], references: [id])
+  createdAt DateTime   @default(now())
 }
 
 model ReturnRequest {
@@ -763,42 +777,42 @@ model ReturnRequest {
 }
 
 model ReturnItem {
-  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  returnRequestId  String        @db.Uuid
-  returnRequest    ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
-  orderItemId      String        @db.Uuid
-  orderItem        OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
-  quantity         Int
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  returnRequestId String        @db.Uuid
+  returnRequest   ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  orderItemId     String        @db.Uuid
+  orderItem       OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  quantity        Int
 }
 
 model Address {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  customerId    String   @db.Uuid
-  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId    String    @db.Uuid
+  customer      Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   title         String
   recipientName String
   phone         String
-  provinceId    String   @db.Uuid
-  province      Province @relation(fields: [provinceId], references: [id])
-  cityId        String   @db.Uuid
-  city          City     @relation(fields: [cityId], references: [id])
+  provinceId    String    @db.Uuid
+  province      Province  @relation(fields: [provinceId], references: [id])
+  cityId        String    @db.Uuid
+  city          City      @relation(fields: [cityId], references: [id])
   line          String
   postalCode    String?
   plaque        String?
   unit          String?
-  isDefault     Boolean  @default(false)
+  isDefault     Boolean   @default(false)
   deletedAt     DateTime?
 }
 
 model WishlistItem {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  customerId String    @db.Uuid
-  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  productId  String    @db.Uuid
-  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variantId  String?   @db.Uuid
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String          @db.Uuid
+  customer   Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String          @db.Uuid
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId  String?         @db.Uuid
   variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime        @default(now())
 
   @@unique([customerId, productId, variantId])
 }
@@ -815,18 +829,18 @@ model RecentlyViewed {
 }
 
 model Review {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId    String       @db.Uuid
-  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  customerId   String       @db.Uuid
-  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  orderItemId  String?      @db.Uuid
-  orderItem    OrderItem?   @relation(fields: [orderItemId], references: [id])
-  rating       Int
-  title        String?
-  body         String?
-  status       ReviewStatus @default(PENDING)
-  createdAt    DateTime     @default(now())
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId   String       @db.Uuid
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId  String       @db.Uuid
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderItemId String?      @db.Uuid
+  orderItem   OrderItem?   @relation(fields: [orderItemId], references: [id])
+  rating      Int
+  title       String?
+  body        String?
+  status      ReviewStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
 
   images ReviewImage[]
 }
@@ -839,18 +853,18 @@ model ReviewImage {
 }
 
 model Question {
-  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId   String         @db.Uuid
-  product     Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
-  customerId  String?        @db.Uuid
-  customer    Customer?      @relation(fields: [customerId], references: [id])
-  authorName  String
-  body        String
-  answer      String?
-  status      QuestionStatus @default(PENDING)
-  answeredById String?       @db.Uuid
-  answeredBy   StaffUser?    @relation("StaffAnsweredQuestions", fields: [answeredById], references: [id])
-  createdAt   DateTime       @default(now())
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId    String         @db.Uuid
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId   String?        @db.Uuid
+  customer     Customer?      @relation(fields: [customerId], references: [id])
+  authorName   String
+  body         String
+  answer       String?
+  status       QuestionStatus @default(PENDING)
+  answeredById String?        @db.Uuid
+  answeredBy   StaffUser?     @relation("StaffAnsweredQuestions", fields: [answeredById], references: [id])
+  createdAt    DateTime       @default(now())
 }
 
 model BackInStockSubscription {
@@ -865,80 +879,85 @@ model BackInStockSubscription {
 }
 
 model Banner {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title          String
   subtitle       String?
   ctaLabel       String?
   imageKey       String
   mobileImageKey String?
   link           String?
-  sortOrder      Int             @default(0)
+  sortOrder      Int                 @default(0)
   startsAt       DateTime?
   endsAt         DateTime?
-  isActive       Boolean         @default(true)
+  isActive       Boolean             @default(true)
   placement      BannerPlacement
+  translations   BannerTranslation[]
 }
 
 model Menu {
-  id     String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name   String
+  id       String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String
   location MenuLocation
-  items  MenuItem[]
+  items    MenuItem[]
 }
 
 model MenuItem {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  menuId     String   @db.Uuid
-  menu       Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
-  parentId   String?  @db.Uuid
-  parent     MenuItem? @relation("MenuTree", fields: [parentId], references: [id])
-  children   MenuItem[] @relation("MenuTree")
-  label      String
-  href       String
-  categoryId String?  @db.Uuid
-  sortOrder  Int      @default(0)
-  isActive   Boolean  @default(true)
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menuId       String                @db.Uuid
+  menu         Menu                  @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parentId     String?               @db.Uuid
+  parent       MenuItem?             @relation("MenuTree", fields: [parentId], references: [id])
+  children     MenuItem[]            @relation("MenuTree")
+  label        String
+  href         String
+  categoryId   String?               @db.Uuid
+  sortOrder    Int                   @default(0)
+  isActive     Boolean               @default(true)
+  translations MenuItemTranslation[]
 }
 
 model Page {
-  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug           String  @unique
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String            @unique
   title          String
   body           String
   seoTitle       String?
   seoDescription String?
-  isPublished    Boolean @default(false)
+  isPublished    Boolean           @default(false)
+  translations   PageTranslation[]
 }
 
 model Faq {
-  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  question   String
-  answer     String
-  sortOrder  Int     @default(0)
-  isPublished Boolean @default(true)
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question     String
+  answer       String
+  sortOrder    Int              @default(0)
+  isPublished  Boolean          @default(true)
+  translations FaqTranslation[]
 }
 
 model HomepageSection {
-  id        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  type      HomepageSectionType
-  sortOrder Int                  @default(0)
-  isVisible Boolean              @default(true)
-  config    Json                 @default("{}")
+  id           String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type         HomepageSectionType
+  sortOrder    Int                          @default(0)
+  isVisible    Boolean                      @default(true)
+  config       Json                         @default("{}")
+  translations HomepageSectionTranslation[]
 }
 
 model NewsletterSubscriber {
-  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phone           String    @unique
-  unsubscribedAt  DateTime?
-  createdAt       DateTime  @default(now())
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone          String    @unique
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 model SmsTemplate {
-  id                String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  event             String  @unique
-  body              String
-  providerTemplate  String?
-  isActive          Boolean @default(true)
+  id               String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event            String  @unique
+  body             String
+  providerTemplate String?
+  isActive         Boolean @default(true)
 }
 
 model SmsLog {
@@ -952,29 +971,252 @@ model SmsLog {
 }
 
 model WebhookEndpoint {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  url             String
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  url              String
   secretCiphertext String
-  events          String[]
-  isActive        Boolean  @default(true)
-  deliveries      WebhookDelivery[]
+  events           String[]
+  isActive         Boolean           @default(true)
+  deliveries       WebhookDelivery[]
 }
 
 model WebhookDelivery {
-  id           String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  endpointId   String                 @db.Uuid
-  endpoint     WebhookEndpoint        @relation(fields: [endpointId], references: [id], onDelete: Cascade)
-  event        String
-  payload      Json
-  status       WebhookDeliveryStatus  @default(PENDING)
-  attempts     Int                    @default(0)
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  endpointId    String                @db.Uuid
+  endpoint      WebhookEndpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  event         String
+  payload       Json
+  status        WebhookDeliveryStatus @default(PENDING)
+  attempts      Int                   @default(0)
   nextAttemptAt DateTime?
-  createdAt    DateTime               @default(now())
+  createdAt     DateTime              @default(now())
+}
+
+// ---------- Phase 6: localized content (FA rows = source; EN optional per field) ----------
+
+model ProductTranslation {
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId        String     @db.Uuid
+  product          Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale           ShopLocale
+  name             String
+  shortDescription String?
+  description      String?
+  seoTitle         String?
+  seoDescription   String?
+  normalizedName   String     @default("")
+  slug             String?
+
+  @@unique([productId, locale])
+  @@unique([locale, slug])
+  @@index([productId])
+}
+
+model ProductImageTranslation {
+  id      String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  imageId String       @db.Uuid
+  image   ProductImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  locale  ShopLocale
+  alt     String       @default("")
+
+  @@unique([imageId, locale])
+}
+
+model ProductSpecTranslation {
+  id     String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  specId String      @db.Uuid
+  spec   ProductSpec @relation(fields: [specId], references: [id], onDelete: Cascade)
+  locale ShopLocale
+  name   String
+  value  String
+
+  @@unique([specId, locale])
+}
+
+model CategoryTranslation {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoryId     String     @db.Uuid
+  category       Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale         ShopLocale
+  name           String
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  slug           String?
+
+  @@unique([categoryId, locale])
+  @@unique([locale, slug])
+}
+
+model BrandTranslation {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  brandId        String     @db.Uuid
+  brand          Brand      @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  locale         ShopLocale
+  name           String
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  slug           String?
+
+  @@unique([brandId, locale])
+  @@unique([locale, slug])
+}
+
+model AttributeTranslation {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attributeId String     @db.Uuid
+  attribute   Attribute  @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  locale      ShopLocale
+  name        String
+
+  @@unique([attributeId, locale])
+}
+
+model AttributeValueTranslation {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attributeValueId String         @db.Uuid
+  attributeValue   AttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Cascade)
+  locale           ShopLocale
+  value            String
+
+  @@unique([attributeValueId, locale])
+}
+
+model TagTranslation {
+  id     String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tagId  String     @db.Uuid
+  tag    Tag        @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  locale ShopLocale
+  name   String
+
+  @@unique([tagId, locale])
+}
+
+model BannerTranslation {
+  id       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bannerId String     @db.Uuid
+  banner   Banner     @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  locale   ShopLocale
+  title    String
+  subtitle String?
+  ctaLabel String?
+
+  @@unique([bannerId, locale])
+}
+
+model MenuItemTranslation {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menuItemId String     @db.Uuid
+  menuItem   MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  locale     ShopLocale
+  label      String
+
+  @@unique([menuItemId, locale])
+}
+
+model PageTranslation {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pageId         String     @db.Uuid
+  page           Page       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  locale         ShopLocale
+  title          String
+  body           String
+  seoTitle       String?
+  seoDescription String?
+  slug           String?
+
+  @@unique([pageId, locale])
+  @@unique([locale, slug])
+}
+
+model FaqTranslation {
+  id       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  faqId    String     @db.Uuid
+  faq      Faq        @relation(fields: [faqId], references: [id], onDelete: Cascade)
+  locale   ShopLocale
+  question String
+  answer   String
+
+  @@unique([faqId, locale])
+}
+
+model DiscountTranslation {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  discountId String     @db.Uuid
+  discount   Discount   @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  locale     ShopLocale
+  name       String
+
+  @@unique([discountId, locale])
+}
+
+model ShippingMethodTranslation {
+  id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  methodId String         @db.Uuid
+  method   ShippingMethod @relation(fields: [methodId], references: [id], onDelete: Cascade)
+  locale   ShopLocale
+  name     String
+
+  @@unique([methodId, locale])
+}
+
+model ShippingZoneTranslation {
+  id     String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  zoneId String       @db.Uuid
+  zone   ShippingZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  locale ShopLocale
+  name   String
+
+  @@unique([zoneId, locale])
+}
+
+model StoreSettingsTranslation {
+  id                    Int           @id @default(autoincrement())
+  settingsId            Int           @default(1)
+  settings              StoreSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  locale                ShopLocale
+  storeName             String
+  address               String?
+  defaultSeoTitle       String?
+  defaultSeoDescription String?
+  maintenanceMessage    String?
+
+  @@unique([settingsId, locale])
+}
+
+model HomepageSectionTranslation {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sectionId String          @db.Uuid
+  section   HomepageSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  locale    ShopLocale
+  config    Json            @default("{}")
+
+  @@unique([sectionId, locale])
+}
+
+model ProvinceTranslation {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provinceId String     @db.Uuid
+  province   Province   @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  locale     ShopLocale
+  name       String
+
+  @@unique([provinceId, locale])
+}
+
+model CityTranslation {
+  id     String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cityId String     @db.Uuid
+  city   City       @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  locale ShopLocale
+  name   String
+
+  @@unique([cityId, locale])
 }
 
 model StoreSettings {
-  id                    Int     @id @default(1)
-  storeName             String  @default("فروشگاه")
+  id                    Int                        @id @default(1)
+  storeName             String                     @default("فروشگاه")
   supportPhone          String?
   ownerPhone            String?
   address               String?
@@ -982,41 +1224,42 @@ model StoreSettings {
   telegram              String?
   logoKey               String?
   faviconKey            String?
-  primaryColor          String  @default("#2563eb")
-  accentColor           String  @default("#0d9488")
-  radius                String  @default("0.75rem")
+  primaryColor          String                     @default("#2563eb")
+  accentColor           String                     @default("#0d9488")
+  radius                String                     @default("0.75rem")
   enamadHtml            String?
   samandehiHtml         String?
-  vatEnabled            Boolean @default(false)
-  vatRateBps            Int     @default(900)
-  reservationMinutes    Int     @default(15)
-  unpaidCancelMinutes   Int     @default(1440)
-  restockOnCancel       Boolean @default(true)
-  restockOnRefund       Boolean @default(true)
-  restockOnReturn       Boolean @default(true)
+  vatEnabled            Boolean                    @default(false)
+  vatRateBps            Int                        @default(900)
+  reservationMinutes    Int                        @default(15)
+  unpaidCancelMinutes   Int                        @default(1440)
+  restockOnCancel       Boolean                    @default(true)
+  restockOnRefund       Boolean                    @default(true)
+  restockOnReturn       Boolean                    @default(true)
   freeShippingThreshold Int?
-  paymentTestMode       Boolean @default(true)
+  paymentTestMode       Boolean                    @default(true)
   gaMeasurementId       String?
   matomoUrl             String?
   matomoSiteId          String?
   defaultSeoTitle       String?
   defaultSeoDescription String?
-  maintenanceEnabled    Boolean     @default(false)
+  maintenanceEnabled    Boolean                    @default(false)
   maintenanceMessage    String?
-  lowStockNotify        Boolean     @default(true)
-  defaultLocale         ShopLocale  @default(fa)
+  lowStockNotify        Boolean                    @default(true)
+  defaultLocale         ShopLocale                 @default(fa)
+  translations          StoreSettingsTranslation[]
 }
 
 model ActivityLog {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  staffId    String?   @db.Uuid
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId    String?    @db.Uuid
   staff      StaffUser? @relation(fields: [staffId], references: [id])
   action     String
   entityType String
   entityId   String
   diff       Json?
   ip         String?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime   @default(now())
 
   @@index([entityType, entityId])
   @@index([createdAt])
