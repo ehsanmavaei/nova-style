@@ -12,6 +12,7 @@ import {
 } from "@prisma/client";
 import { normalizeProductSearchName } from "../src/lib/persian/normalize-text";
 import { storeStarterImage } from "./starter-images";
+import { seedStarterEnTranslations } from "./seed-starter-en-translations";
 import {
   STARTER_BANNER_KEYS,
   STARTER_BRAND_SLUGS,
@@ -519,4 +520,6 @@ export async function runSeedStarterCatalog(prisma: PrismaClient): Promise<void>
       },
     });
   }
+
+  await seedStarterEnTranslations(prisma);
 }

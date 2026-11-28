@@ -16,8 +16,8 @@ export const GET = storefrontRoute(async (req: Request): Promise<NextResponse> =
   if (q.length < 2) {
     return NextResponse.json({ items: [] });
   }
-  const catalog = await loadPublishedProductNames();
   const locale = await resolveLocaleFromRequest(req);
+  const catalog = await loadPublishedProductNames(locale);
   const ranked = rankSearchSuggestions(q, catalog, locale, 10);
   return NextResponse.json({
     items: ranked.map((r) => ({ slug: r.slug, name: r.name })),

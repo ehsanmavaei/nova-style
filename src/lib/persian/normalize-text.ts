@@ -45,3 +45,7 @@ export function normalizePersianText(input: string): string {
 export function normalizeProductSearchName(name: string): string {
   return normalizePersianText(name);
 }
+
+export function normalizeEnglishSearchName(name: string): string {
+  return name.trim().normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+}

@@ -1,21 +1,27 @@
 import type { ShopLocale } from "@/i18n/config";
 import { englishHaystackText, matchesEnglishProductQuery } from "@/lib/search/english-haystack";
 import { collatorLocale, normalizeSearchQuery } from "@/lib/search/normalize-query";
-import { normalizeProductSearchName } from "@/lib/persian/normalize-text";
+import { normalizeEnglishSearchName, normalizeProductSearchName } from "@/lib/persian/normalize-text";
 import { isFuzzySubstring } from "@/lib/search/fuzzy-match";
 import { prisma } from "@/server/db/prisma";
+import { mapListingProduct } from "@/server/content/listing-product";
+import { groupProductTranslations, localizeProductText } from "@/server/content/product";
 
 export type SearchSuggestion = {
+  productId: string;
+  sharedSlug: string;
   slug: string;
   name: string;
   normalizedName: string;
+  normalizedNameFa: string;
+  normalizedNameEn: string;
 };
 
 function haystackForItem(item: SearchSuggestion, locale: ShopLocale): string {
   if (locale === "fa") {
-    return item.normalizedName;
+    return item.normalizedNameFa;
   }
-  return englishHaystackText(item.name, item.slug);
+  return `${item.normalizedNameEn} ${englishHaystackText(item.name, item.slug)}`.trim();
 }
 
 function itemMatchesQuery(item: SearchSuggestion, query: string, locale: ShopLocale): boolean {
@@ -23,18 +29,26 @@ function itemMatchesQuery(item: SearchSuggestion, query: string, locale: ShopLoc
   if (q.length < 2) {
     return false;
   }
+  const primaryHaystack = haystackForItem(item, locale);
+  if (primaryHaystack.includes(q) || isFuzzySubstring(q, primaryHaystack)) {
+    return true;
+  }
+  if (locale === "en" && matchesEnglishProductQuery(query, item.name, item.slug)) {
+    return true;
+  }
   if (locale === "en") {
-    if (matchesEnglishProductQuery(query, item.name, item.slug)) {
+    const faHaystack = item.normalizedNameFa;
+    if (faHaystack.includes(q) || isFuzzySubstring(q, faHaystack)) {
       return true;
     }
-    if (/[\u0600-\u06FF]/.test(query)) {
-      const n = item.normalizedName;
-      return n.includes(q) || isFuzzySubstring(q, n);
-    }
-    return false;
   }
-  const n = haystackForItem(item, locale);
-  return n.includes(q) || isFuzzySubstring(q, n);
+  if (locale === "fa" && /[a-z]/i.test(query)) {
+    const enHaystack = item.normalizedNameEn;
+    if (enHaystack.includes(q.toLowerCase()) || isFuzzySubstring(q.toLowerCase(), enHaystack)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function rankSearchSuggestions(
@@ -82,38 +96,65 @@ export async function searchProductsForStore(
   if (q.length < 2) {
     return { items: [], total: 0, page, pageSize };
   }
-  const catalog = await loadPublishedProductNames();
+  const catalog = await loadPublishedProductNames(locale);
   const matches = catalog.filter((p) => itemMatchesQuery(p, query, locale));
-  const orderedSlugs = rankSearchSuggestions(q, matches, locale, matches.length).map((p) => p.slug);
-  const total = orderedSlugs.length;
-  const slice = orderedSlugs.slice((page - 1) * pageSize, page * pageSize);
+  const ordered = rankSearchSuggestions(q, matches, locale, matches.length);
+  const total = ordered.length;
+  const slice = ordered.slice((page - 1) * pageSize, page * pageSize);
   if (!slice.length) {
     return { items: [], total: 0, page, pageSize };
   }
   const rows = await prisma.product.findMany({
-    where: { slug: { in: slice }, deletedAt: null, status: "PUBLISHED" },
+    where: { id: { in: slice.map((s) => s.productId) }, deletedAt: null, status: "PUBLISHED" },
     include: {
-      brand: { select: { name: true, slug: true } },
+      translations: { where: { locale: { in: [locale, "fa"] } } },
+      brand: { select: { id: true, slug: true, translations: { where: { locale: { in: [locale, "fa"] } } } } },
       variants: {
         where: { deletedAt: null, isActive: true },
         orderBy: { sortOrder: "asc" },
         take: 1,
       },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      images: { orderBy: { sortOrder: "asc" }, take: 1, include: { translations: { where: { locale: { in: [locale, "fa"] } } } } },
     },
   });
-  const bySlug = new Map(rows.map((r) => [r.slug, r]));
-  const items = slice.map((s) => bySlug.get(s)).filter((r) => r != null);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const items = slice
+    .map((s) => byId.get(s.productId))
+    .filter((r): r is NonNullable<typeof r> => r != null)
+    .map((raw) => mapListingProduct(raw, locale));
   return { items, total, page, pageSize };
 }
 
-export async function loadPublishedProductNames(): Promise<SearchSuggestion[]> {
+export async function loadPublishedProductNames(locale: ShopLocale): Promise<SearchSuggestion[]> {
   const products = await prisma.product.findMany({
     where: { deletedAt: null, status: "PUBLISHED" },
-    select: { slug: true, name: true, normalizedName: true },
+    select: {
+      id: true,
+      slug: true,
+      translations: { where: { locale: { in: ["fa", "en", locale] } } },
+    },
   });
-  return products.map((p) => ({
-    ...p,
-    normalizedName: p.normalizedName || normalizeProductSearchName(p.name),
-  }));
+  return products.map((p) => {
+    const grouped = groupProductTranslations(
+      p.translations.map((t) => ({ ...t, productId: p.id })),
+      locale,
+    );
+    const text = localizeProductText(p.slug, locale, grouped.get(p.id));
+    const faRow = grouped.get(p.id)?.fa;
+    const enRow = p.translations.find((t) => t.locale === "en");
+    const faName = faRow?.name ?? text.name;
+    const enName = enRow?.name ?? "";
+    return {
+      productId: p.id,
+      sharedSlug: p.slug,
+      slug: text.storefrontSlug,
+      name: text.name,
+      normalizedName:
+        locale === "fa"
+          ? faRow?.normalizedName || normalizeProductSearchName(faName)
+          : enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
+      normalizedNameFa: faRow?.normalizedName || normalizeProductSearchName(faName),
+      normalizedNameEn: enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
+    };
+  });
 }
