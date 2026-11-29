@@ -2,7 +2,7 @@ import { CartStatus, OrderStatus, StockReservationStatus, type ShopLocale } from
 import type { ShopLocale as ContentLocale } from "@/i18n/config";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
-import { resolveLocale } from "@/lib/i18n/resolve-locale";
+import { resolveCheckoutLocaleForCustomer, resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
 import {
   localizedGeoName,
@@ -43,7 +43,9 @@ export async function createCheckoutOrder(
   idempotencyKey?: string,
   checkoutLocale?: ContentLocale,
 ) {
-  const locale = (checkoutLocale ?? (await resolveLocale())) as ShopLocale;
+  const preferred = await resolveCheckoutLocaleForCustomer(customerId);
+  const requestLocale = (checkoutLocale ?? (await resolveLocale())) as ShopLocale;
+  const locale = (preferred ?? requestLocale) as ShopLocale;
   if (idempotencyKey) {
     const existing = await prisma.order.findUnique({
       where: { idempotencyKey },
@@ -71,7 +73,7 @@ export async function createCheckoutOrder(
 
   let quote;
   try {
-    quote = await buildCheckoutQuote(customerId, input.addressId, input.shippingMethodId);
+    quote = await buildCheckoutQuote(customerId, input.addressId, input.shippingMethodId, locale);
   } catch (e) {
     if (e instanceof QuoteError) {
       throw new CheckoutError(e.code, e.code === "out_of_stock" || e.code === "price_changed" ? 409 : 400);
@@ -106,7 +108,16 @@ export async function createCheckoutOrder(
         include: {
           variant: {
             include: {
-              product: true,
+              product: {
+                select: {
+                  id: true,
+                  slug: true,
+                  deletedAt: true,
+                  status: true,
+                  allowBackorder: true,
+                  weightGrams: true,
+                },
+              },
               values: { include: { attributeValue: true } },
             },
           },

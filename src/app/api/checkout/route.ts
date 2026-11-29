@@ -1,4 +1,6 @@
 import { storefrontRoute } from "@/lib/api/storefront-route";
+import { resolveLocaleFromRequest } from "@/lib/i18n/resolve-locale";
+import type { ShopLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
@@ -41,7 +43,8 @@ export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> 
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
   try {
-    const order = await createCheckoutOrder(customer.id, parsed.data, idempotencyKey);
+    const checkoutLocale = (await resolveLocaleFromRequest(req)) as ShopLocale;
+    const order = await createCheckoutOrder(customer.id, parsed.data, idempotencyKey, checkoutLocale);
     return NextResponse.json({ order });
   } catch (e) {
     if (e instanceof CheckoutError) {

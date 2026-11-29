@@ -4,20 +4,15 @@ import {
   STARTER_COUPON_CODE,
   STARTER_PRIMARY_SLUG,
 } from "./helpers/catalog";
+import { openLoggedInCheckout } from "./helpers/customer-auth";
 
 const phone = `0919${String(Date.now()).slice(-7)}`;
-const otp = process.env.E2E_OTP_CODE ?? "246810";
 
 test.describe("customer checkout 375px", () => {
   test("otp, cart, coupon, address, shipping, order", async ({ page }) => {
     test.setTimeout(180_000);
 
-    await page.goto("/fa/checkout");
-    await page.getByPlaceholder("09").first().fill(phone);
-    await page.getByRole("button", { name: "ارسال کد" }).click();
-    await page.getByLabel("کد ۶ رقمی").fill(otp);
-    await page.getByRole("button", { name: "تایید" }).click();
-    await expect(page.getByText("دفترچه آدرس")).toBeVisible({ timeout: 20_000 });
+    await openLoggedInCheckout(page, phone, "fa");
 
     const variantId = await pickPurchasableVariantId(page.request, STARTER_PRIMARY_SLUG);
     const add = await page.request.post("/api/cart/items", {

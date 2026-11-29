@@ -253,6 +253,7 @@ export async function upsertProductFaTranslationDb(
   db: Db,
   product: {
     id: string;
+    slug?: string | null;
     name: string;
     shortDescription: string | null;
     description: string | null;
@@ -261,6 +262,7 @@ export async function upsertProductFaTranslationDb(
     normalizedName: string;
   },
 ) {
+  const slug = product.slug?.trim() || null;
   await db.productTranslation.upsert({
     where: { productId_locale: { productId: product.id, locale: FA } },
     create: {
@@ -272,6 +274,7 @@ export async function upsertProductFaTranslationDb(
       seoTitle: product.seoTitle,
       seoDescription: product.seoDescription,
       normalizedName: product.normalizedName || normalizeProductSearchName(product.name),
+      slug,
     },
     update: {
       name: product.name,
@@ -280,6 +283,7 @@ export async function upsertProductFaTranslationDb(
       seoTitle: product.seoTitle,
       seoDescription: product.seoDescription,
       normalizedName: product.normalizedName || normalizeProductSearchName(product.name),
+      slug,
     },
   });
 }
