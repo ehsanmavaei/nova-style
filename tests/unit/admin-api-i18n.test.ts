@@ -13,6 +13,21 @@ function walkRoutes(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+describe("admin API routes return stable error codes", () => {
+  it("does not embed localized error strings in JSON responses", () => {
+    const routes = walkRoutes(API_ROOT);
+    const offenders: string[] = [];
+    for (const abs of routes) {
+      const rel = path.relative(process.cwd(), abs).replace(/\\/g, "/");
+      const content = fs.readFileSync(abs, "utf8");
+      if (/error:\s*t\(/.test(content) || /message:\s*t\(/.test(content)) {
+        offenders.push(rel);
+      }
+    }
+    expect(offenders, offenders.join("\n")).toEqual([]);
+  });
+});
+
 describe("admin API routes use adminRoute wrapper", () => {
   it("fails when a route defines handlers without adminRoute", () => {
     const routes = walkRoutes(API_ROOT);

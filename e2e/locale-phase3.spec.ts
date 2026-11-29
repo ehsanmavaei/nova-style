@@ -89,7 +89,7 @@ test.describe("Phase 3 locale behavior", () => {
   });
 
   test("EN search suggest returns ranked items", async ({ request }) => {
-    const res = await request.get("/api/search/suggest?q=%D8%B4%D9%88%D9%85", {
+    const res = await request.get("/api/search/suggest?q=linen", {
       headers: {
         cookie: `${LOCALE_COOKIE}=en`,
         "x-shop-locale": "en",

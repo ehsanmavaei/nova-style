@@ -10,12 +10,12 @@ const ALLOWLIST = new Set<string>([
 
 const SKIP_DIRS = new Set(["admin", "node_modules", ".next", ".next-dev"]);
 
-function walk(dir: string, out: string[] = []): string[] {
+function walk(dir: string, out: string[] = [], allowAdminDir = false): string[] {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(ent.name)) continue;
+    if (!allowAdminDir && SKIP_DIRS.has(ent.name)) continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) {
-      walk(full, out);
+      walk(full, out, allowAdminDir);
     } else if (/\.(tsx?|jsx?)$/.test(ent.name)) {
       out.push(full);
     }
@@ -50,13 +50,13 @@ function isExcluded(file: string): boolean {
   return false;
 }
 
-function scanRoots(roots: string[], excludeAdminApi: boolean) {
+function scanRoots(roots: string[], excludeAdminApi: boolean, allowAdminDir = false) {
   const files: string[] = [];
   for (const rootRel of roots) {
     const abs = path.join(process.cwd(), rootRel);
     if (!fs.existsSync(abs)) continue;
     if (fs.statSync(abs).isFile()) files.push(abs);
-    else walk(abs, files);
+    else walk(abs, files, allowAdminDir);
   }
   const offenders: string[] = [];
   for (const file of files) {
@@ -83,7 +83,7 @@ describe("storefront source has no inline Persian literals", () => {
 
 describe("admin source has no inline Persian literals", () => {
   it("scans admin UI and helpers", () => {
-    const offenders = scanRoots(ADMIN_SCAN_ROOTS, false);
+    const offenders = scanRoots(ADMIN_SCAN_ROOTS, false, true);
     expect(offenders, offenders.join("\n")).toEqual([]);
   });
 });
