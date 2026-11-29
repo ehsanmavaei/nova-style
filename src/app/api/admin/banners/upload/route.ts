@@ -6,7 +6,6 @@ import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
   PRODUCT_IMAGE_MAX_BYTES,
 } from "@/lib/catalog/product-images";
-import { t } from "@/lib/i18n";
 
 export const POST = adminRoute(async (req: Request) => {
   const guard = await requireStaff("content.manage");
@@ -16,18 +15,18 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     form = await req.formData();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
 
   const file = form.get("file");
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   if (file.size > PRODUCT_IMAGE_MAX_BYTES) {
-    return NextResponse.json({ error: t("catalog.upload.tooLarge") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_upload_too_large" }, { status: 400 });
   }
   if (!PRODUCT_IMAGE_ALLOWED_TYPES.has(file.type)) {
-    return NextResponse.json({ error: t("catalog.products.imageInvalidType") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_image_invalid_type" }, { status: 400 });
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -35,7 +34,7 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     processed = await processAndStoreProductImage(buffer, "banners");
   } catch {
-    return NextResponse.json({ error: t("catalog.products.imageInvalidType") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_image_invalid_type" }, { status: 400 });
   }
 
   return NextResponse.json({

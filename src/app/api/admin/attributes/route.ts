@@ -4,7 +4,10 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { t } from "@/lib/i18n";
+import {
+  upsertAttributeFaTranslation,
+  upsertAttributeValueFaTranslation,
+} from "@/server/content/sync-fa";
 
 const valueSchema = z.object({
   value: z.string().min(1).max(120),
@@ -41,34 +44,41 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   try {
-    const item = await prisma.attribute.create({
-      data: {
-        name: parsed.data.name.trim(),
-        slug,
-        sortOrder: parsed.data.sortOrder ?? 0,
-        values: parsed.data.values
-          ? {
-              create: parsed.data.values.map((v, idx) => ({
-                value: v.value.trim(),
-                slug: v.slug?.trim() || slugifyPersian(v.value),
-                sortOrder: v.sortOrder ?? idx,
-                colorHex: v.colorHex ?? null,
-              })),
-            }
-          : undefined,
-      },
-      include: { values: true },
+    const item = await prisma.$transaction(async (tx) => {
+      const created = await tx.attribute.create({
+        data: {
+          name: parsed.data.name.trim(),
+          slug,
+          sortOrder: parsed.data.sortOrder ?? 0,
+          values: parsed.data.values
+            ? {
+                create: parsed.data.values.map((v, idx) => ({
+                  value: v.value.trim(),
+                  slug: v.slug?.trim() || slugifyPersian(v.value),
+                  sortOrder: v.sortOrder ?? idx,
+                  colorHex: v.colorHex ?? null,
+                })),
+              }
+            : undefined,
+        },
+        include: { values: true },
+      });
+      await upsertAttributeFaTranslation(tx, created);
+      for (const v of created.values) {
+        await upsertAttributeValueFaTranslation(tx, v);
+      }
+      return created;
     });
     return NextResponse.json({ item }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
+    return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

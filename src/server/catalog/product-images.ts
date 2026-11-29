@@ -4,6 +4,7 @@ import { processAndStoreProductImage } from "@/server/storage/image-pipeline";
 import { mediaUrlFromKey } from "@/server/storage/config";
 import { PRODUCT_MAX_IMAGES } from "@/lib/catalog/product-images";
 import type { AdminProductImageJson } from "@/lib/catalog/admin-product-image";
+import { upsertProductImageFaTranslation } from "@/server/content/sync-fa";
 
 export function versionFromImageKey(keyThumb: string): string {
   const parts = keyThumb.split("/");
@@ -81,16 +82,20 @@ export async function replaceProductImage(
   }
   const processed = await processAndStoreProductImage(buffer);
   const oldKeys = { keyThumb: row.keyThumb, keyMd: row.keyMd, keyLg: row.keyLg };
-  await prisma.productImage.update({
-    where: { id: imageId },
-    data: {
-      alt: alt || row.alt,
-      width: processed.width,
-      height: processed.height,
-      keyThumb: processed.keyThumb,
-      keyMd: processed.keyMd,
-      keyLg: processed.keyLg,
-    },
+  const altText = alt || row.alt;
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.productImage.update({
+      where: { id: imageId },
+      data: {
+        alt: altText,
+        width: processed.width,
+        height: processed.height,
+        keyThumb: processed.keyThumb,
+        keyMd: processed.keyMd,
+        keyLg: processed.keyLg,
+      },
+    });
+    await upsertProductImageFaTranslation(tx, updated);
   });
   await deleteImageObjects(oldKeys);
   return true;

@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
+import { upsertHomepageSectionFaTranslation } from "@/server/content/sync-fa";
 
 const sectionPatch = z.object({
   id: z.string().uuid(),
@@ -31,11 +31,11 @@ export const PATCH = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   await prisma.$transaction(
     parsed.data.sections.map((s) =>
@@ -61,7 +61,7 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const schema = z.object({
     type: z.nativeEnum(HomepageSectionType),
@@ -70,14 +70,21 @@ export const POST = adminRoute(async (req: Request) => {
   });
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
-  const item = await prisma.homepageSection.create({
-    data: {
-      type: parsed.data.type,
-      sortOrder: parsed.data.sortOrder ?? 0,
-      isVisible: parsed.data.isVisible ?? true,
-    },
+  const item = await prisma.$transaction(async (tx) => {
+    const created = await tx.homepageSection.create({
+      data: {
+        type: parsed.data.type,
+        sortOrder: parsed.data.sortOrder ?? 0,
+        isVisible: parsed.data.isVisible ?? true,
+      },
+    });
+    await upsertHomepageSectionFaTranslation(tx, {
+      id: created.id,
+      config: created.config as object,
+    });
+    return created;
   });
   return NextResponse.json({ item }, { status: 201 });
 });

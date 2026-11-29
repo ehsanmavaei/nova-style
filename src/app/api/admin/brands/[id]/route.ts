@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { t } from "@/lib/i18n";
+import { upsertBrandFaTranslation } from "@/server/content/sync-fa";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -25,27 +25,36 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   try {
-    const item = await prisma.brand.update({
-      where: { id },
-      data: {
-        name: parsed.data.name.trim(),
-        slug,
-        description: parsed.data.description?.trim() || null,
-        isActive: parsed.data.isActive,
-        deletedAt: null,
-      },
+    const item = await prisma.$transaction(async (tx) => {
+      const updated = await tx.brand.update({
+        where: { id },
+        data: {
+          name: parsed.data.name.trim(),
+          slug,
+          description: parsed.data.description?.trim() || null,
+          isActive: parsed.data.isActive,
+          deletedAt: null,
+        },
+      });
+      await upsertBrandFaTranslation(tx, {
+        id: updated.id,
+        name: updated.name,
+        description: updated.description,
+        slug: updated.slug,
+      });
+      return updated;
     });
     return NextResponse.json({ item });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });
 
@@ -57,7 +66,7 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const id = (await params).id;
   const exists = await prisma.brand.findFirst({ where: { id, deletedAt: null } });
   if (!exists) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   await prisma.brand.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } });
   return NextResponse.json({ ok: true });

@@ -4,7 +4,10 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { t } from "@/lib/i18n";
+import {
+  upsertAttributeFaTranslation,
+  upsertAttributeValueFaTranslation,
+} from "@/server/content/sync-fa";
 
 const valueSchema = z.object({
   id: z.string().uuid().optional(),
@@ -33,20 +36,20 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   const attr = await prisma.attribute.findUnique({ where: { id }, include: { values: true } });
   if (!attr) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 
   await prisma.$transaction(async (tx) => {
-    await tx.attribute.update({
+    const updatedAttr = await tx.attribute.update({
       where: { id },
       data: {
         name: parsed.data.name.trim(),
@@ -54,6 +57,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         sortOrder: parsed.data.sortOrder,
       },
     });
+    await upsertAttributeFaTranslation(tx, updatedAttr);
     if (parsed.data.values) {
       const keep = new Set(parsed.data.values.map((v) => v.id).filter(Boolean) as string[]);
       for (const old of attr.values) {
@@ -69,9 +73,11 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
           colorHex: v.colorHex ?? null,
         };
         if (v.id) {
-          await tx.attributeValue.update({ where: { id: v.id }, data });
+          const updatedVal = await tx.attributeValue.update({ where: { id: v.id }, data });
+          await upsertAttributeValueFaTranslation(tx, updatedVal);
         } else {
-          await tx.attributeValue.create({ data: { ...data, attributeId: id } });
+          const createdVal = await tx.attributeValue.create({ data: { ...data, attributeId: id } });
+          await upsertAttributeValueFaTranslation(tx, createdVal);
         }
       }
     }
@@ -94,6 +100,6 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
     await prisma.attribute.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });

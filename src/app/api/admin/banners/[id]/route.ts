@@ -6,7 +6,7 @@ import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
-import { t } from "@/lib/i18n";
+import { upsertBannerFaTranslation } from "@/server/content/sync-fa";
 
 const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -32,45 +32,49 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   if (parsed.data.link !== undefined && parsed.data.link) {
     const href = parsed.data.link.trim();
     if (!isValidMenuHref(href)) {
-      return NextResponse.json({ error: t("admin.content.menus.errors.invalidHref") }, { status: 400 });
+      return NextResponse.json({ code: "admin_content_menus_errors_invalidHref" }, { status: 400 });
     }
   }
   try {
-    const item = await prisma.banner.update({
-      where: { id },
-      data: {
-        ...(parsed.data.title !== undefined ? { title: parsed.data.title.trim() } : {}),
-        ...(parsed.data.subtitle !== undefined ? { subtitle: parsed.data.subtitle?.trim() || null } : {}),
-        ...(parsed.data.ctaLabel !== undefined ? { ctaLabel: parsed.data.ctaLabel?.trim() || null } : {}),
-        ...(parsed.data.imageKey !== undefined ? { imageKey: parsed.data.imageKey.trim() } : {}),
-        ...(parsed.data.mobileImageKey !== undefined
-          ? { mobileImageKey: parsed.data.mobileImageKey?.trim() || null }
-          : {}),
-        ...(parsed.data.link !== undefined ? { link: parsed.data.link?.trim() || null } : {}),
-        ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
-        ...(parsed.data.startsAt !== undefined
-          ? { startsAt: parsed.data.startsAt ? new Date(parsed.data.startsAt) : null }
-          : {}),
-        ...(parsed.data.endsAt !== undefined
-          ? { endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null }
-          : {}),
-        ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
-        ...(parsed.data.placement !== undefined ? { placement: parsed.data.placement } : {}),
-      },
+    const item = await prisma.$transaction(async (tx) => {
+      const updated = await tx.banner.update({
+        where: { id },
+        data: {
+          ...(parsed.data.title !== undefined ? { title: parsed.data.title.trim() } : {}),
+          ...(parsed.data.subtitle !== undefined ? { subtitle: parsed.data.subtitle?.trim() || null } : {}),
+          ...(parsed.data.ctaLabel !== undefined ? { ctaLabel: parsed.data.ctaLabel?.trim() || null } : {}),
+          ...(parsed.data.imageKey !== undefined ? { imageKey: parsed.data.imageKey.trim() } : {}),
+          ...(parsed.data.mobileImageKey !== undefined
+            ? { mobileImageKey: parsed.data.mobileImageKey?.trim() || null }
+            : {}),
+          ...(parsed.data.link !== undefined ? { link: parsed.data.link?.trim() || null } : {}),
+          ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
+          ...(parsed.data.startsAt !== undefined
+            ? { startsAt: parsed.data.startsAt ? new Date(parsed.data.startsAt) : null }
+            : {}),
+          ...(parsed.data.endsAt !== undefined
+            ? { endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null }
+            : {}),
+          ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
+          ...(parsed.data.placement !== undefined ? { placement: parsed.data.placement } : {}),
+        },
+      });
+      await upsertBannerFaTranslation(tx, updated);
+      return updated;
     });
     revalidateBannersStorefront();
     return NextResponse.json({ item });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });
 
@@ -83,6 +87,6 @@ export const DELETE = adminRoute(async (_req: Request, ctx: Ctx) => {
     revalidateBannersStorefront();
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });

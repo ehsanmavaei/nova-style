@@ -4,7 +4,6 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
-import { t } from "@/lib/i18n";
 
 const schema = z.object({
   orderedIds: z.array(z.string().uuid()).min(1),
@@ -20,11 +19,11 @@ export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   await prisma.$transaction(
     parsed.data.orderedIds.map((itemId, index) =>

@@ -5,7 +5,6 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
-import { t } from "@/lib/i18n";
 
 const schema = z.object({
   placement: z.nativeEnum(BannerPlacement),
@@ -19,11 +18,11 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const { placement, orderedIds } = parsed.data;
   await prisma.$transaction(

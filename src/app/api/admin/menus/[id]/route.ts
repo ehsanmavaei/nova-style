@@ -7,6 +7,7 @@ import { prisma } from "@/server/db/prisma";
 import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 import { isValidMenuHref, menuHrefErrorKey } from "@/lib/admin/menu-href";
 import { t } from "@/lib/i18n";
+import { upsertMenuItemFaTranslation } from "@/server/content/sync-fa";
 
 const patchSchema = z.object({
   name: z.string().min(1).max(120).optional(),
@@ -32,11 +33,11 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const item = await prisma.menu.update({
@@ -49,7 +50,7 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
     revalidateStoreShell();
     return NextResponse.json({ item });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });
 
@@ -61,25 +62,25 @@ export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = itemSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   if (!isValidMenuHref(parsed.data.href)) {
-    return NextResponse.json({ error: t(menuHrefErrorKey()) }, { status: 400 });
+    return NextResponse.json({ code: "menu_href_invalid" }, { status: 400 });
   }
   const menu = await prisma.menu.findUnique({ where: { id: menuId } });
   if (!menu) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   if (parsed.data.parentId) {
     const parent = await prisma.menuItem.findFirst({
       where: { id: parsed.data.parentId, menuId },
     });
     if (!parent) {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
   }
   const maxOrder = await prisma.menuItem.aggregate({
@@ -87,16 +88,20 @@ export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
     _max: { sortOrder: true },
   });
   const nextOrder = parsed.data.sortOrder ?? (maxOrder._max.sortOrder ?? -1) + 1;
-  const item = await prisma.menuItem.create({
-    data: {
-      menuId,
-      label: parsed.data.label.trim(),
-      href: parsed.data.href.trim(),
-      parentId: parsed.data.parentId ?? null,
-      categoryId: parsed.data.categoryId ?? null,
-      sortOrder: nextOrder,
-      isActive: parsed.data.isActive ?? true,
-    },
+  const item = await prisma.$transaction(async (tx) => {
+    const created = await tx.menuItem.create({
+      data: {
+        menuId,
+        label: parsed.data.label.trim(),
+        href: parsed.data.href.trim(),
+        parentId: parsed.data.parentId ?? null,
+        categoryId: parsed.data.categoryId ?? null,
+        sortOrder: nextOrder,
+        isActive: parsed.data.isActive ?? true,
+      },
+    });
+    await upsertMenuItemFaTranslation(tx, created);
+    return created;
   });
   revalidateStoreShell();
   return NextResponse.json({ item }, { status: 201 });

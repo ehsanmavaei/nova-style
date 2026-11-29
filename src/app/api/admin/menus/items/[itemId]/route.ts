@@ -6,6 +6,7 @@ import { prisma } from "@/server/db/prisma";
 import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 import { isValidMenuHref, menuHrefErrorKey } from "@/lib/admin/menu-href";
 import { t } from "@/lib/i18n";
+import { upsertMenuItemFaTranslation } from "@/server/content/sync-fa";
 
 const patchSchema = z.object({
   label: z.string().min(1).max(120).optional(),
@@ -26,43 +27,47 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const existing = await prisma.menuItem.findUnique({ where: { id: itemId } });
   if (!existing) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 
   if (parsed.data.href !== undefined && !isValidMenuHref(parsed.data.href)) {
-    return NextResponse.json({ error: t(menuHrefErrorKey()) }, { status: 400 });
+    return NextResponse.json({ code: "menu_href_invalid" }, { status: 400 });
   }
 
   if (parsed.data.parentId) {
     if (parsed.data.parentId === itemId) {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
     const parent = await prisma.menuItem.findFirst({
       where: { id: parsed.data.parentId, menuId: existing.menuId },
     });
     if (!parent) {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
   }
 
-  const item = await prisma.menuItem.update({
-    where: { id: itemId },
-    data: {
-      ...(parsed.data.label !== undefined ? { label: parsed.data.label.trim() } : {}),
-      ...(parsed.data.href !== undefined ? { href: parsed.data.href.trim() } : {}),
-      ...(parsed.data.parentId !== undefined ? { parentId: parsed.data.parentId } : {}),
-      ...(parsed.data.categoryId !== undefined ? { categoryId: parsed.data.categoryId } : {}),
-      ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
-      ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
-    },
+  const item = await prisma.$transaction(async (tx) => {
+    const updated = await tx.menuItem.update({
+      where: { id: itemId },
+      data: {
+        ...(parsed.data.label !== undefined ? { label: parsed.data.label.trim() } : {}),
+        ...(parsed.data.href !== undefined ? { href: parsed.data.href.trim() } : {}),
+        ...(parsed.data.parentId !== undefined ? { parentId: parsed.data.parentId } : {}),
+        ...(parsed.data.categoryId !== undefined ? { categoryId: parsed.data.categoryId } : {}),
+        ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
+        ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
+      },
+    });
+    await upsertMenuItemFaTranslation(tx, updated);
+    return updated;
   });
   revalidateStoreShell();
   return NextResponse.json({ item });
@@ -74,7 +79,7 @@ export const DELETE = adminRoute(async (_req: Request, ctx: Ctx) => {
   const { itemId } = await ctx.params;
   const existing = await prisma.menuItem.findUnique({ where: { id: itemId } });
   if (!existing) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   await prisma.$transaction([
     prisma.menuItem.deleteMany({ where: { parentId: itemId } }),

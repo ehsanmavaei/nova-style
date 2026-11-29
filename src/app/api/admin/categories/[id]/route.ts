@@ -7,7 +7,7 @@ import { isAllowedCategoryIconName } from "@/lib/catalog/category-icons";
 import { slugifyPersian } from "@/lib/catalog/slug";
 import { assertCanEnableHomeCard } from "@/server/catalog/category-home-cards";
 import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categories";
-import { t } from "@/lib/i18n";
+import { upsertCategoryFaTranslation } from "@/server/content/sync-fa";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -40,14 +40,14 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   if (parsed.data.parentId === id) {
-    return NextResponse.json({ error: t("catalog.errors.invalidParent") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_invalid_parent" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   if (parsed.data.showInHomeCards === true) {
@@ -64,29 +64,38 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         ? null
         : iconRaw.trim();
   try {
-    const row = await prisma.category.update({
-      where: { id },
-      data: {
-        name: parsed.data.name.trim(),
-        slug,
-        parentId: parsed.data.parentId ?? null,
-        description: parsed.data.description?.trim() || null,
-        sortOrder: parsed.data.sortOrder,
-        isActive: parsed.data.isActive,
-        ...(iconName !== undefined ? { iconName } : {}),
-        ...(parsed.data.showInHomeStripWhenEmpty !== undefined
-          ? { showInHomeStripWhenEmpty: parsed.data.showInHomeStripWhenEmpty }
-          : {}),
-        ...(parsed.data.showInHomeCards !== undefined
-          ? { showInHomeCards: parsed.data.showInHomeCards }
-          : {}),
-        deletedAt: null,
-      },
+    const row = await prisma.$transaction(async (tx) => {
+      const updated = await tx.category.update({
+        where: { id },
+        data: {
+          name: parsed.data.name.trim(),
+          slug,
+          parentId: parsed.data.parentId ?? null,
+          description: parsed.data.description?.trim() || null,
+          sortOrder: parsed.data.sortOrder,
+          isActive: parsed.data.isActive,
+          ...(iconName !== undefined ? { iconName } : {}),
+          ...(parsed.data.showInHomeStripWhenEmpty !== undefined
+            ? { showInHomeStripWhenEmpty: parsed.data.showInHomeStripWhenEmpty }
+            : {}),
+          ...(parsed.data.showInHomeCards !== undefined
+            ? { showInHomeCards: parsed.data.showInHomeCards }
+            : {}),
+          deletedAt: null,
+        },
+      });
+      await upsertCategoryFaTranslation(tx, {
+        id: updated.id,
+        name: updated.name,
+        description: updated.description,
+        slug: updated.slug,
+      });
+      return updated;
     });
     revalidateCategoryStorefront();
     return NextResponse.json({ item: row });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });
 
@@ -98,7 +107,7 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const id = (await params).id;
   const exists = await prisma.category.findFirst({ where: { id, deletedAt: null } });
   if (!exists) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   await prisma.category.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } });
   revalidateCategoryStorefront();

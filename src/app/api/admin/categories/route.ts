@@ -7,7 +7,7 @@ import { isAllowedCategoryIconName } from "@/lib/catalog/category-icons";
 import { slugifyPersian } from "@/lib/catalog/slug";
 import { assertCanEnableHomeCard } from "@/server/catalog/category-home-cards";
 import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categories";
-import { t } from "@/lib/i18n";
+import { upsertCategoryFaTranslation } from "@/server/content/sync-fa";
 
 const writeSchema = z.object({
   name: z.string().min(1).max(200),
@@ -50,11 +50,11 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = writeSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   const homeCards = parsed.data.showInHomeCards ?? false;
@@ -64,22 +64,31 @@ export const POST = adminRoute(async (req: Request) => {
   }
   try {
     const iconName = parsed.data.iconName?.trim() || null;
-    const row = await prisma.category.create({
-      data: {
-        name: parsed.data.name.trim(),
-        slug,
-        parentId: parsed.data.parentId ?? null,
-        description: parsed.data.description?.trim() || null,
-        sortOrder: parsed.data.sortOrder ?? 0,
-        isActive: parsed.data.isActive ?? true,
-        iconName: iconName && isAllowedCategoryIconName(iconName) ? iconName : null,
-        showInHomeStripWhenEmpty: parsed.data.showInHomeStripWhenEmpty ?? false,
-        showInHomeCards: homeCards,
-      },
+    const row = await prisma.$transaction(async (tx) => {
+      const created = await tx.category.create({
+        data: {
+          name: parsed.data.name.trim(),
+          slug,
+          parentId: parsed.data.parentId ?? null,
+          description: parsed.data.description?.trim() || null,
+          sortOrder: parsed.data.sortOrder ?? 0,
+          isActive: parsed.data.isActive ?? true,
+          iconName: iconName && isAllowedCategoryIconName(iconName) ? iconName : null,
+          showInHomeStripWhenEmpty: parsed.data.showInHomeStripWhenEmpty ?? false,
+          showInHomeCards: homeCards,
+        },
+      });
+      await upsertCategoryFaTranslation(tx, {
+        id: created.id,
+        name: created.name,
+        description: created.description,
+        slug: created.slug,
+      });
+      return created;
     });
     revalidateCategoryStorefront();
     return NextResponse.json({ item: row }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
+    return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

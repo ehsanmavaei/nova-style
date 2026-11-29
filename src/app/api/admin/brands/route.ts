@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { t } from "@/lib/i18n";
+import { upsertBrandFaTranslation } from "@/server/content/sync-fa";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -34,24 +34,33 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   try {
-    const item = await prisma.brand.create({
-      data: {
-        name: parsed.data.name.trim(),
-        slug,
-        description: parsed.data.description?.trim() || null,
-        isActive: parsed.data.isActive ?? true,
-      },
+    const item = await prisma.$transaction(async (tx) => {
+      const created = await tx.brand.create({
+        data: {
+          name: parsed.data.name.trim(),
+          slug,
+          description: parsed.data.description?.trim() || null,
+          isActive: parsed.data.isActive ?? true,
+        },
+      });
+      await upsertBrandFaTranslation(tx, {
+        id: created.id,
+        name: created.name,
+        description: created.description,
+        slug: created.slug,
+      });
+      return created;
     });
     return NextResponse.json({ item }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
+    return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

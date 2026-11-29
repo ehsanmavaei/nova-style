@@ -5,6 +5,8 @@ import { prisma } from "@/server/db/prisma";
 import { recordProductSlugRedirect } from "./slug-redirect";
 import { invalidateProduct } from "@/server/cache/invalidate-product";
 import { logActivity } from "@/server/activity/write";
+import { upsertProductFaTranslation } from "@/server/content/sync-fa-product";
+import { upsertProductFaTranslationDb, upsertProductImageFaTranslation } from "@/server/content/sync-fa";
 
 export type VariantInput = {
   id?: string;
@@ -41,35 +43,40 @@ function parseOptionalDate(s: string | null | undefined): Date | null {
 export async function createProduct(input: ProductWriteInput) {
   const slug = input.slug?.trim() || slugifyPersian(input.name);
   const publishedAt = input.status === ProductStatus.PUBLISHED ? new Date() : null;
-  return prisma.product.create({
-    data: {
-      name: input.name.trim(),
-      slug,
-      normalizedName: normalizeProductSearchName(input.name),
-      primaryCategoryId: input.primaryCategoryId,
-      brandId: input.brandId ?? null,
-      status: input.status,
-      scheduledAt:
-        input.status === ProductStatus.SCHEDULED ? parseOptionalDate(input.scheduledAt) : null,
-      publishedAt,
-      shortDescription: input.shortDescription?.trim() || null,
-      description: input.description?.trim() || null,
-      categories: { create: { categoryId: input.primaryCategoryId } },
-      variants: {
-        create: input.variants.map((v, idx) => ({
-          sku: v.sku.trim(),
-          price: v.price,
-          salePrice: v.salePrice ?? null,
-          saleStartsAt: parseOptionalDate(v.saleStartsAt),
-          saleEndsAt: parseOptionalDate(v.saleEndsAt),
-          onHand: v.onHand,
-          isActive: v.isActive ?? true,
-          sortOrder: v.sortOrder ?? idx,
-        })),
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.product.create({
+      data: {
+        name: input.name.trim(),
+        slug,
+        normalizedName: normalizeProductSearchName(input.name),
+        primaryCategoryId: input.primaryCategoryId,
+        brandId: input.brandId ?? null,
+        status: input.status,
+        scheduledAt:
+          input.status === ProductStatus.SCHEDULED ? parseOptionalDate(input.scheduledAt) : null,
+        publishedAt,
+        shortDescription: input.shortDescription?.trim() || null,
+        description: input.description?.trim() || null,
+        categories: { create: { categoryId: input.primaryCategoryId } },
+        variants: {
+          create: input.variants.map((v, idx) => ({
+            sku: v.sku.trim(),
+            price: v.price,
+            salePrice: v.salePrice ?? null,
+            saleStartsAt: parseOptionalDate(v.saleStartsAt),
+            saleEndsAt: parseOptionalDate(v.saleEndsAt),
+            onHand: v.onHand,
+            isActive: v.isActive ?? true,
+            sortOrder: v.sortOrder ?? idx,
+          })),
+        },
       },
-    },
-    include: { variants: true },
+      include: { variants: true },
+    });
+    await upsertProductFaTranslationDb(tx, row);
+    return row;
   });
+  return created;
 }
 
 export async function updateProduct(id: string, input: ProductWriteInput, staffId?: string) {
@@ -134,6 +141,11 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
         });
       }
     }
+
+    const synced = await tx.product.findUnique({ where: { id } });
+    if (synced) {
+      await upsertProductFaTranslationDb(tx, synced);
+    }
   });
 
   const item = await prisma.product.findUnique({
@@ -141,6 +153,15 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
     include: { variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } } },
   });
   if (item) {
+    await upsertProductFaTranslation({
+      id: item.id,
+      name: item.name,
+      shortDescription: item.shortDescription,
+      description: item.description,
+      seoTitle: item.seoTitle,
+      seoDescription: item.seoDescription,
+      normalizedName: item.normalizedName,
+    });
     await invalidateProduct(item.id, item.slug);
   }
   if (staffId && item) {
@@ -242,16 +263,20 @@ export async function attachProductImage(
     where: { productId },
     _max: { sortOrder: true },
   });
-  return prisma.productImage.create({
-    data: {
-      productId,
-      alt,
-      sortOrder: (max._max.sortOrder ?? -1) + 1,
-      width: processed.width,
-      height: processed.height,
-      keyThumb: processed.keyThumb,
-      keyMd: processed.keyMd,
-      keyLg: processed.keyLg,
-    },
+  return prisma.$transaction(async (tx) => {
+    const img = await tx.productImage.create({
+      data: {
+        productId,
+        alt,
+        sortOrder: (max._max.sortOrder ?? -1) + 1,
+        width: processed.width,
+        height: processed.height,
+        keyThumb: processed.keyThumb,
+        keyMd: processed.keyMd,
+        keyLg: processed.keyLg,
+      },
+    });
+    await upsertProductImageFaTranslation(tx, img);
+    return img;
   });
 }
