@@ -6,10 +6,11 @@ import {
   filterProductsForHomeCarousel,
   MIN_HOME_CAROUSEL_PRODUCTS,
 } from "@/lib/homepage/carousel-products";
-import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { t } from "@/lib/i18n";
 
-type ProductRow = Product & { variants: ProductVariant[]; images: ProductImage[] };
+import type { NovaCarouselProduct } from "./nova-product-card";
+
+type ProductRow = NovaCarouselProduct;
 
 type Props = {
   products: ProductRow[];

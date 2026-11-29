@@ -1,7 +1,15 @@
 import { unstable_cache } from "next/cache";
 import { MenuLocation, ProductStatus } from "@prisma/client";
+import type { ShopLocale } from "@/i18n/config";
+import { getActiveLocale } from "@/lib/i18n";
 import { prisma } from "@/server/db/prisma";
 import { PAID_ORDER_STATUSES } from "@/server/orders/paid-statuses";
+import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { groupTranslationsByParent, mergedName, mergedSlug } from "@/server/content/entity-merge";
+import { listingProductInclude, mapListingProducts } from "@/server/content/listing-product";
+import { localizedMenuItemLabel } from "@/server/content/menu-map";
+import { resolveHomepageSectionConfig } from "@/server/content/homepage-section-map";
+import { mapStoreSettingsText } from "@/server/content/store-settings-map";
 import type { StoreFooterGroup, StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
 
 export type { StoreFooterGroup, StoreHeaderLink, StoreNavCategory };
@@ -12,16 +20,28 @@ function storefrontCacheEnabled(): boolean {
   return process.env.VITEST !== "true";
 }
 
-async function loadStoreShellDataUncached() {
-  const [settings, menu, footerMenu, categories] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 1 } }),
+const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
+
+function resolveLocale(locale?: ShopLocale): ShopLocale {
+  return locale ?? getActiveLocale();
+}
+
+async function loadStoreShellDataUncached(locale: ShopLocale) {
+  const [settingsRow, menu, footerMenu, categories] = await Promise.all([
+    prisma.storeSettings.findUnique({
+      where: { id: 1 },
+      include: { translations: trLocales(locale) },
+    }),
     prisma.menu.findFirst({
       where: { location: MenuLocation.HEADER },
       include: {
         items: {
           where: { parentId: null },
           orderBy: { sortOrder: "asc" },
-          include: { children: { orderBy: { sortOrder: "asc" } } },
+          include: {
+            translations: trLocales(locale),
+            children: { orderBy: { sortOrder: "asc" }, include: { translations: trLocales(locale) } },
+          },
         },
       },
     }),
@@ -31,7 +51,10 @@ async function loadStoreShellDataUncached() {
         items: {
           where: { parentId: null },
           orderBy: { sortOrder: "asc" },
-          include: { children: { orderBy: { sortOrder: "asc" } } },
+          include: {
+            translations: trLocales(locale),
+            children: { orderBy: { sortOrder: "asc" }, include: { translations: trLocales(locale) } },
+          },
         },
       },
     }),
@@ -42,26 +65,31 @@ async function loadStoreShellDataUncached() {
         parentId: null,
       },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { name: true, slug: true },
+      select: { id: true, slug: true, translations: trLocales(locale) },
     }),
   ]);
+
+  const settings = settingsRow ? mapStoreSettingsText(settingsRow, locale) : null;
 
   const headerLinks =
     menu?.items
       .filter((item) => item.isActive)
       .map((item) => ({
-        label: item.label,
+        label: localizedMenuItemLabel(item, locale),
         href: item.href,
         children: item.children
           .filter((c) => c.isActive)
-          .map((c) => ({ label: c.label, href: c.href })),
+          .map((c) => ({ label: localizedMenuItemLabel(c, locale), href: c.href })),
       })) ?? [];
 
-  const navCategories: StoreNavCategory[] = categories.map((c) => ({
-    name: c.name,
-    slug: c.slug,
-    href: `/c/${c.slug}`,
-  }));
+  const navCategories: StoreNavCategory[] = categories.map((c) => {
+    const mapped = mapCategoryForStorefront(c, c.translations, locale);
+    return {
+      name: mapped.name,
+      slug: mapped.slug,
+      href: `/c/${mapped.slug}`,
+    };
+  });
 
   const footerLinks =
     footerMenu?.items
@@ -70,92 +98,97 @@ async function loadStoreShellDataUncached() {
         item.children?.length
           ? item.children
               .filter((c) => c.isActive)
-              .map((c) => ({ label: c.label, href: c.href }))
-          : [{ label: item.label, href: item.href }],
+              .map((c) => ({ label: localizedMenuItemLabel(c, locale), href: c.href }))
+          : [{ label: localizedMenuItemLabel(item, locale), href: item.href }],
       ) ?? [];
 
   const footerGroups: StoreFooterGroup[] =
     footerMenu?.items
       .filter((item) => item.isActive && item.children.length > 0)
       .map((item) => ({
-        title: item.label,
+        title: localizedMenuItemLabel(item, locale),
         links: item.children
           .filter((c) => c.isActive)
-          .map((c) => ({ label: c.label, href: c.href })),
+          .map((c) => ({ label: localizedMenuItemLabel(c, locale), href: c.href })),
       }))
       .filter((g) => g.links.length > 0) ?? [];
 
   return { settings, headerLinks, footerLinks, footerGroups, navCategories };
 }
 
-export function loadStoreShellData() {
-  if (!storefrontCacheEnabled()) return loadStoreShellDataUncached();
-  return unstable_cache(loadStoreShellDataUncached, ["store-shell-v2"], {
+export function loadStoreShellData(locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadStoreShellDataUncached(loc);
+  return unstable_cache(() => loadStoreShellDataUncached(loc), ["store-shell-v3", loc], {
     revalidate: STOREFRONT_CACHE_SEC,
     tags: ["store-shell"],
   })();
 }
 
-async function loadHomepageSectionsUncached() {
-  return prisma.homepageSection.findMany({
+async function loadHomepageSectionsUncached(locale: ShopLocale) {
+  const rows = await prisma.homepageSection.findMany({
     where: { isVisible: true },
     orderBy: { sortOrder: "asc" },
+    include: { translations: trLocales(locale) },
   });
+  return rows.map((s) => ({
+    ...s,
+    config: resolveHomepageSectionConfig(s, locale),
+  }));
 }
 
-export function loadHomepageSections() {
-  if (!storefrontCacheEnabled()) return loadHomepageSectionsUncached();
-  return unstable_cache(loadHomepageSectionsUncached, ["homepage-sections-v1"], {
+export function loadHomepageSections(locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadHomepageSectionsUncached(loc);
+  return unstable_cache(() => loadHomepageSectionsUncached(loc), ["homepage-sections-v2", loc], {
     revalidate: STOREFRONT_CACHE_SEC,
     tags: ["homepage"],
   })();
 }
 
-async function loadFeaturedProductsUncached(limit = 8) {
-  return prisma.product.findMany({
+async function loadFeaturedProductsUncached(locale: ShopLocale, limit = 8) {
+  const rows = await prisma.product.findMany({
     where: { deletedAt: null, status: ProductStatus.PUBLISHED, isFeatured: true },
     orderBy: { publishedAt: "desc" },
     take: limit,
-    include: {
-      variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" }, take: 1 },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
+  return mapListingProducts(rows, locale);
 }
 
-export function loadFeaturedProducts(limit = 8) {
-  if (!storefrontCacheEnabled()) return loadFeaturedProductsUncached(limit);
+export function loadFeaturedProducts(limit = 8, locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadFeaturedProductsUncached(loc, limit);
   return unstable_cache(
-    () => loadFeaturedProductsUncached(limit),
-    ["featured-products-v1", String(limit)],
+    () => loadFeaturedProductsUncached(loc, limit),
+    ["featured-products-v2", loc, String(limit)],
     { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
   )();
 }
 
-async function loadNewArrivalsUncached(limit = 8) {
-  return prisma.product.findMany({
+async function loadNewArrivalsUncached(locale: ShopLocale, limit = 8) {
+  const rows = await prisma.product.findMany({
     where: { deletedAt: null, status: ProductStatus.PUBLISHED },
     orderBy: { publishedAt: "desc" },
     take: limit,
-    include: {
-      variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" }, take: 1 },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
+  return mapListingProducts(rows, locale);
 }
 
-export function loadNewArrivals(limit = 8) {
-  if (!storefrontCacheEnabled()) return loadNewArrivalsUncached(limit);
+export function loadNewArrivals(limit = 8, locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadNewArrivalsUncached(loc, limit);
   return unstable_cache(
-    () => loadNewArrivalsUncached(limit),
-    ["new-arrivals-v1", String(limit)],
+    () => loadNewArrivalsUncached(loc, limit),
+    ["new-arrivals-v2", loc, String(limit)],
     { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
   )();
 }
 
-async function loadDiscountedProductsUncached(limit = 8) {
+async function loadDiscountedProductsUncached(locale: ShopLocale, limit = 8) {
   const now = new Date();
-  return prisma.product.findMany({
+  const rows = await prisma.product.findMany({
     where: {
       deletedAt: null,
       status: ProductStatus.PUBLISHED,
@@ -175,28 +208,22 @@ async function loadDiscountedProductsUncached(limit = 8) {
     },
     orderBy: { updatedAt: "desc" },
     take: limit,
-    include: {
-      variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" }, take: 1 },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
+  return mapListingProducts(rows, locale);
 }
 
-export function loadDiscountedProducts(limit = 8) {
-  if (!storefrontCacheEnabled()) return loadDiscountedProductsUncached(limit);
+export function loadDiscountedProducts(limit = 8, locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadDiscountedProductsUncached(loc, limit);
   return unstable_cache(
-    () => loadDiscountedProductsUncached(limit),
-    ["discounted-products-v1", String(limit)],
+    () => loadDiscountedProductsUncached(loc, limit),
+    ["discounted-products-v2", loc, String(limit)],
     { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
   )();
 }
 
-const homeProductCarouselInclude = {
-  variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" as const }, take: 1 },
-  images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
-};
-
-async function loadBestsellersUncached(limit = 12) {
+async function loadBestsellersUncached(locale: ShopLocale, limit = 12) {
   const since = new Date();
   since.setDate(since.getDate() - 90);
 
@@ -225,11 +252,11 @@ async function loadBestsellersUncached(limit = 12) {
       deletedAt: null,
       status: ProductStatus.PUBLISHED,
     },
-    include: homeProductCarouselInclude,
+    include: listingProductInclude(locale),
   });
 
   const byId = new Map(products.map((p) => [p.id, p]));
-  const ordered: typeof products = [];
+  const ordered: (typeof products)[number][] = [];
   for (const id of orderedIds) {
     const product = byId.get(id);
     if (product && product.images.length > 0) {
@@ -237,14 +264,15 @@ async function loadBestsellersUncached(limit = 12) {
       if (ordered.length >= limit) break;
     }
   }
-  return ordered;
+  return mapListingProducts(ordered, locale);
 }
 
-export function loadBestsellers(limit = 12) {
-  if (!storefrontCacheEnabled()) return loadBestsellersUncached(limit);
+export function loadBestsellers(limit = 12, locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadBestsellersUncached(loc, limit);
   return unstable_cache(
-    () => loadBestsellersUncached(limit),
-    ["bestsellers-v1", String(limit)],
+    () => loadBestsellersUncached(loc, limit),
+    ["bestsellers-v2", loc, String(limit)],
     { revalidate: STOREFRONT_CACHE_SEC, tags: ["homepage", "products"] },
   )();
 }
@@ -255,18 +283,29 @@ export type HomeBrandItem = {
   logoKey: string | null;
 };
 
-async function loadHomeBrandsUncached(): Promise<HomeBrandItem[]> {
-  return prisma.brand.findMany({
+async function loadHomeBrandsUncached(locale: ShopLocale): Promise<HomeBrandItem[]> {
+  const rows = await prisma.brand.findMany({
     where: { deletedAt: null, isActive: true },
     orderBy: { name: "asc" },
     take: 12,
-    select: { name: true, slug: true, logoKey: true },
+    select: { id: true, slug: true, logoKey: true, translations: trLocales(locale) },
+  });
+  return rows.map((b) => {
+    const grouped = groupTranslationsByParent(
+      b.translations.map((t) => ({ ...t, brandId: b.id })),
+      "brandId",
+      locale,
+    ).get(b.id);
+    const name = mergedName(locale, grouped, "brand");
+    const slug = mergedSlug(b.slug, locale, grouped?.active?.slug ?? null);
+    return { name, slug, logoKey: b.logoKey };
   });
 }
 
-export function loadHomeBrands() {
-  if (!storefrontCacheEnabled()) return loadHomeBrandsUncached();
-  return unstable_cache(loadHomeBrandsUncached, ["home-brands-v1"], {
+export function loadHomeBrands(locale?: ShopLocale) {
+  const loc = resolveLocale(locale);
+  if (!storefrontCacheEnabled()) return loadHomeBrandsUncached(loc);
+  return unstable_cache(() => loadHomeBrandsUncached(loc), ["home-brands-v2", loc], {
     revalidate: STOREFRONT_CACHE_SEC,
     tags: ["homepage", "products"],
   })();

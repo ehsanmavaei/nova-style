@@ -2,27 +2,37 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
-import { prisma } from "@/server/db/prisma";
+import { resolvePublishedPageIdBySlug } from "@/server/content/resolve-page-slug";
+import { loadCmsPageById } from "@/server/storefront/load-cms-page";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = bindRequestI18nFromParam(raw);
-  const page = await prisma.page.findUnique({ where: { slug } });
-  if (!page || !page.isPublished) {
+  const pageId = await resolvePublishedPageIdBySlug(slug, locale);
+  if (!pageId) {
     return { title: slug };
   }
-  return buildStorefrontMetadata(locale, `/page/${slug}`, {
+  const page = await loadCmsPageById(pageId, locale);
+  if (!page) {
+    return { title: slug };
+  }
+  return buildStorefrontMetadata(locale, `/page/${page.slug}`, {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? undefined,
   });
 }
 
 export default async function StaticContentPage({ params }: Props) {
-  const { slug } = await params;
-  const page = await prisma.page.findUnique({ where: { slug } });
-  if (!page || !page.isPublished) {
+  const { locale: raw, slug } = await params;
+  const locale = bindRequestI18nFromParam(raw);
+  const pageId = await resolvePublishedPageIdBySlug(slug, locale);
+  if (!pageId) {
+    notFound();
+  }
+  const page = await loadCmsPageById(pageId, locale);
+  if (!page) {
     notFound();
   }
   return (

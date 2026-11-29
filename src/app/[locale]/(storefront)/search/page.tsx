@@ -32,7 +32,9 @@ export default async function SearchPage({ searchParams }: Props) {
 
   const isSearch = q.length >= 2;
 
-  let items: Awaited<ReturnType<typeof browsePublishedProducts>>["items"];
+  let items: Awaited<ReturnType<typeof searchProductsForStore>>["items"] | Awaited<
+    ReturnType<typeof browsePublishedProducts>
+  >["items"];
   let total: number;
   let navCategories: Awaited<ReturnType<typeof loadStoreShellData>>["navCategories"] = [];
 
@@ -40,9 +42,10 @@ export default async function SearchPage({ searchParams }: Props) {
     const locale = await resolveLocale();
     ({ items, total } = await searchProductsForStore(q, locale, page));
   } else {
+    const locale = await resolveLocale();
     const [browse, shell] = await Promise.all([
-      browsePublishedProducts({ page, categorySlug, sort }),
-      loadStoreShellData(),
+      browsePublishedProducts({ page, categorySlug, sort }, locale),
+      loadStoreShellData(locale),
     ]);
     ({ items, total } = browse);
     navCategories = shell.navCategories;

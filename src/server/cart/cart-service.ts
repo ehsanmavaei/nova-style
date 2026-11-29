@@ -2,7 +2,10 @@ import { CartStatus, ProductStatus } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { CouponError, couponLineContext, validateCartCoupon } from "@/server/checkout/coupon";
+import type { ShopLocale } from "@/i18n/config";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
+import { groupProductTranslations, localizeProductText } from "@/server/content/product";
 import { resolveActiveCartId } from "./resolve-cart";
 
 function emptyCartView() {
@@ -17,6 +20,7 @@ function emptyCartView() {
 }
 
 export async function getCartView(opts?: { customerId?: string; createIfMissing?: boolean }) {
+  const locale = (await resolveLocale()) as ShopLocale;
   const cartId = await resolveActiveCartId({ createIfMissing: opts?.createIfMissing });
   if (!cartId) {
     return emptyCartView();
@@ -29,7 +33,16 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
         include: {
           variant: {
             include: {
-              product: { select: { id: true, name: true, slug: true, allowBackorder: true, status: true, deletedAt: true } },
+              product: {
+                select: {
+                  id: true,
+                  slug: true,
+                  allowBackorder: true,
+                  status: true,
+                  deletedAt: true,
+                  translations: { where: { locale: { in: [locale, "fa"] } } },
+                },
+              },
             },
           },
         },
@@ -46,11 +59,16 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
       const v = row.variant;
       const unitPrice = effectiveUnitPriceToman(v, now);
       const available = availableToSell(v.onHand, v.reserved);
+      const grouped = groupProductTranslations(
+        v.product.translations.map((t) => ({ ...t, productId: v.product.id })),
+        locale,
+      );
+      const localized = localizeProductText(v.product.slug, locale, grouped.get(v.product.id));
       return {
         id: row.id,
         variantId: v.id,
-        productSlug: v.product.slug,
-        productName: v.product.name,
+        productSlug: localized.storefrontSlug,
+        productName: localized.name,
         sku: v.sku,
         quantity: row.quantity,
         unitPrice,

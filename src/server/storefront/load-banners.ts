@@ -1,10 +1,15 @@
 import { unstable_cache } from "next/cache";
 import type { BannerPlacement } from "@prisma/client";
+import type { ShopLocale } from "@/i18n/config";
+import { getActiveLocale } from "@/lib/i18n";
+import { mapBannersForStorefront } from "@/server/content/banner-map";
 import { prisma } from "@/server/db/prisma";
 
-async function loadActiveBannersUncached(placement: BannerPlacement) {
+const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
+
+async function loadActiveBannersUncached(placement: BannerPlacement, locale: ShopLocale) {
   const now = new Date();
-  return prisma.banner.findMany({
+  const rows = await prisma.banner.findMany({
     where: {
       placement,
       isActive: true,
@@ -14,14 +19,17 @@ async function loadActiveBannersUncached(placement: BannerPlacement) {
       ],
     },
     orderBy: { sortOrder: "asc" },
+    include: { translations: trLocales(locale) },
   });
+  return mapBannersForStorefront(rows, locale);
 }
 
-export function loadActiveBanners(placement: BannerPlacement) {
-  if (process.env.VITEST === "true") return loadActiveBannersUncached(placement);
+export function loadActiveBanners(placement: BannerPlacement, locale?: ShopLocale) {
+  const loc = locale ?? getActiveLocale();
+  if (process.env.VITEST === "true") return loadActiveBannersUncached(placement, loc);
   return unstable_cache(
-    () => loadActiveBannersUncached(placement),
-    ["active-banners-v1", placement],
+    () => loadActiveBannersUncached(placement, loc),
+    ["active-banners-v2", placement, loc],
     { revalidate: 300, tags: ["banners"] },
   )();
 }

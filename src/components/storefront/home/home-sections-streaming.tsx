@@ -37,12 +37,13 @@ import {
   filterProductsForHomeCarousel,
   hasHomeCarouselProducts,
 } from "@/lib/homepage/carousel-products";
-import { t } from "@/lib/i18n";
+import { getActiveLocale, t } from "@/lib/i18n";
 
 type Section = { type: HomepageSectionType; sortOrder: number };
 
 async function HomeBannerSection() {
-  const heroBanners = await loadActiveBanners(BannerPlacement.HERO);
+  const locale = getActiveLocale();
+  const heroBanners = await loadActiveBanners(BannerPlacement.HERO, locale);
   if (heroBanners.length === 0) {
     return null;
   }
@@ -50,7 +51,7 @@ async function HomeBannerSection() {
 }
 
 async function HomeGenderCardsSection() {
-  const homeCategoryCards = await loadHomeCategoryCards();
+  const homeCategoryCards = await loadHomeCategoryCards(getActiveLocale());
   if (!homeCategoryCards.length) {
     return null;
   }
@@ -58,7 +59,7 @@ async function HomeGenderCardsSection() {
 }
 
 async function HomeNewArrivalsSection() {
-  const newest = await loadNewArrivals(24);
+  const newest = await loadNewArrivals(24, getActiveLocale());
   if (!hasHomeCarouselProducts(newest)) {
     return null;
   }
@@ -73,7 +74,7 @@ async function HomeNewArrivalsSection() {
 }
 
 async function HomeDiscountedSection() {
-  const discounted = await loadDiscountedProducts(24);
+  const discounted = await loadDiscountedProducts(24, getActiveLocale());
   if (!hasHomeCarouselProducts(discounted)) {
     return null;
   }
@@ -92,17 +93,17 @@ async function HomeDiscountedSection() {
 }
 
 async function HomeSocialSection() {
-  const { settings } = await loadStoreShellData();
+  const { settings } = await loadStoreShellData(getActiveLocale());
   return <NovaInstagramStrip handle={settings?.instagram} />;
 }
 
 async function HomeTrustSection() {
-  const { settings } = await loadStoreShellData();
+  const { settings } = await loadStoreShellData(getActiveLocale());
   return <NovaTrustSection title={settings?.storeName} body={settings?.defaultSeoDescription} />;
 }
 
 async function HomeFeaturedSection() {
-  const featured = await loadFeaturedProducts(24);
+  const featured = await loadFeaturedProducts(24, getActiveLocale());
   if (!hasHomeCarouselProducts(featured)) {
     return null;
   }
@@ -116,7 +117,7 @@ async function HomeFeaturedSection() {
 }
 
 async function HomeBestsellersSection() {
-  const bestsellers = await loadBestsellers(24);
+  const bestsellers = await loadBestsellers(24, getActiveLocale());
   if (!hasHomeCarouselProducts(bestsellers)) {
     return null;
   }

@@ -57,11 +57,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryListingPage({ params, searchParams }: Props) {
   const { locale: raw, slug } = await params;
-  bindRequestI18nFromParam(raw);
+  const locale = bindRequestI18nFromParam(raw);
   const sp = await searchParams;
   const view = param(sp, "view") === "list" ? "list" : "grid";
   const filters = parseFilters(sp);
-  const data = await listProductsInCategory(slug, filters);
+  const data = await listProductsInCategory(slug, filters, locale);
   if (!data) {
     notFound();
   }

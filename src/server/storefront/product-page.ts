@@ -1,32 +1,35 @@
 import { unstable_cache } from "next/cache";
+import type { ShopLocale } from "@/i18n/config";
 import { ProductStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
+import { mapStoreProduct, storeProductInclude } from "@/server/content/product-map";
+import { resolvePublishedProductIdBySlug } from "@/server/content/resolve-product-slug";
 
-async function loadStoreProductUncached(slug: string) {
+async function loadStoreProductUncached(slug: string, locale: ShopLocale) {
+  const resolved = await resolvePublishedProductIdBySlug(slug, locale);
+  if (!resolved) {
+    return null;
+  }
+
   const product = await prisma.product.findFirst({
-    where: { slug, deletedAt: null, status: ProductStatus.PUBLISHED },
-    include: {
-      brand: { select: { name: true, slug: true } },
-      primaryCategory: { select: { name: true, slug: true } },
-      categories: { include: { category: { select: { name: true, slug: true } } } },
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: {
-        where: { deletedAt: null, isActive: true },
-        orderBy: { sortOrder: "asc" },
-        include: {
-          values: { include: { attributeValue: { include: { attribute: true } } } },
-        },
-      },
-    },
+    where: { id: resolved.productId, deletedAt: null, status: ProductStatus.PUBLISHED },
+    include: storeProductInclude(locale),
   });
-  return product;
+  if (!product) {
+    return null;
+  }
+  return mapStoreProduct(product, locale);
 }
 
-export function loadStoreProduct(slug: string) {
-  if (process.env.VITEST === "true") return loadStoreProductUncached(slug);
+export function loadStoreProduct(slug: string, locale: ShopLocale) {
+  if (process.env.VITEST === "true") {
+    return loadStoreProductUncached(slug, locale);
+  }
   return unstable_cache(
-    () => loadStoreProductUncached(slug),
-    ["store-product-v1", slug],
+    () => loadStoreProductUncached(slug, locale),
+    ["store-product-v2", slug, locale],
     { revalidate: 300, tags: [`product:${slug}`] },
   )();
 }
+
+export type { StoreProduct } from "@/server/content/product-map";

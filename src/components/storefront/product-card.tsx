@@ -1,11 +1,7 @@
-import type { Product, ProductImage, ProductVariant } from "@prisma/client";
-import { NovaProductCard } from "@/components/storefront/nova/nova-product-card";
+import { NovaProductCard, type NovaCarouselProduct } from "@/components/storefront/nova/nova-product-card";
 
 type Props = {
-  product: Product & {
-    variants: ProductVariant[];
-    images: ProductImage[];
-  };
+  product: NovaCarouselProduct;
   showDiscountBadge?: boolean;
 };
 

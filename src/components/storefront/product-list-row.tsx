@@ -1,12 +1,12 @@
 import { money } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
-import type { Product, ProductImage, ProductVariant } from "@prisma/client";
+import type { NovaCarouselProduct } from "@/components/storefront/nova/nova-product-card";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { mediaUrlFromKey } from "@/lib/media";
 
 type Props = {
-  product: Product & { variants: ProductVariant[]; images: ProductImage[] };
+  product: NovaCarouselProduct;
 };
 
 export function ProductListRow({ product }: Props) {

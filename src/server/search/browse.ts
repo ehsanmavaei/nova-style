@@ -1,32 +1,30 @@
 import { ProductStatus } from "@prisma/client";
+import type { ShopLocale } from "@/i18n/config";
+import { listingProductInclude, mapListingProducts } from "@/server/content/listing-product";
+import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
 import { prisma } from "@/server/db/prisma";
 
 export type BrowseSort = "new" | "sale";
 
-export async function browsePublishedProducts(options: {
-  page?: number;
-  pageSize?: number;
-  categorySlug?: string;
-  sort?: BrowseSort;
-}) {
+export async function browsePublishedProducts(
+  options: {
+    page?: number;
+    pageSize?: number;
+    categorySlug?: string;
+    sort?: BrowseSort;
+  },
+  locale: ShopLocale = "fa",
+) {
   const page = Math.max(1, options.page ?? 1);
   const pageSize = options.pageSize ?? 24;
   const sort = options.sort === "sale" ? "sale" : "new";
 
   let categoryId: string | undefined;
   if (options.categorySlug?.trim()) {
-    const category = await prisma.category.findFirst({
-      where: {
-        slug: options.categorySlug.trim(),
-        deletedAt: null,
-        isActive: true,
-      },
-      select: { id: true },
-    });
-    if (!category) {
+    categoryId = (await resolveActiveCategoryIdBySlug(options.categorySlug.trim(), locale)) ?? undefined;
+    if (!categoryId) {
       return { items: [], total: 0, page, pageSize };
     }
-    categoryId = category.id;
   }
 
   const now = new Date();
@@ -54,21 +52,13 @@ export async function browsePublishedProducts(options: {
   };
 
   const total = await prisma.product.count({ where });
-  const items = await prisma.product.findMany({
+  const rows = await prisma.product.findMany({
     where,
     orderBy: sort === "sale" ? { updatedAt: "desc" } : { publishedAt: "desc" },
     skip: (page - 1) * pageSize,
     take: pageSize,
-    include: {
-      brand: { select: { name: true, slug: true } },
-      variants: {
-        where: { deletedAt: null, isActive: true },
-        orderBy: { sortOrder: "asc" },
-        take: 1,
-      },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
 
-  return { items, total, page, pageSize };
+  return { items: mapListingProducts(rows, locale), total, page, pageSize };
 }

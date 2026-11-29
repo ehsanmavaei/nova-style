@@ -3,8 +3,11 @@ import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import type { ShopLocale } from "@/i18n/config";
 import { collatorLocale } from "@/lib/search/normalize-query";
-import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
+import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { groupTranslationsByParent, mergedName, mergedSlug, mergedTextField, requireFaRow } from "@/server/content/entity-merge";
+import { listingProductInclude, mapListingProduct, mapListingProducts } from "@/server/content/listing-product";
+import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
 
 export type ListingSort = "new" | "price_asc" | "price_desc" | "name";
 
@@ -26,6 +29,8 @@ export type ListingAttributeOption = {
   valueSlug: string;
   valueLabel: string;
 };
+
+const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
 
 function parseAttrFilter(raw?: string): { attributeSlug: string; valueSlug: string } | null {
   if (!raw?.includes(":")) {
@@ -63,13 +68,24 @@ function sortProductsSync<T extends { name: string; publishedAt: Date | null; mi
   return copy;
 }
 
-export async function listProductsInCategory(categorySlug: string, filters: ListingFilters) {
-  const category = await prisma.category.findFirst({
-    where: { slug: categorySlug, deletedAt: null, isActive: true },
-  });
-  if (!category) {
+export async function listProductsInCategory(
+  categorySlug: string,
+  filters: ListingFilters,
+  locale: ShopLocale,
+) {
+  const categoryId = await resolveActiveCategoryIdBySlug(categorySlug, locale);
+  if (!categoryId) {
     return null;
   }
+
+  const categoryRow = await prisma.category.findFirst({
+    where: { id: categoryId, deletedAt: null, isActive: true },
+    select: { id: true, slug: true, translations: trLocales(locale) },
+  });
+  if (!categoryRow) {
+    return null;
+  }
+  const category = mapCategoryForStorefront(categoryRow, categoryRow.translations, locale);
 
   const attr = parseAttrFilter(filters.attr);
   const products = await prisma.product.findMany({
@@ -100,22 +116,19 @@ export async function listProductsInCategory(categorySlug: string, filters: List
         ? { variants: { some: { deletedAt: null, isActive: true, salePrice: { not: null } } } }
         : {}),
     },
-    include: {
-      brand: { select: { name: true, slug: true } },
-      variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" } },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
 
   const now = new Date();
   const mapped = products.map((p) => {
-    const prices = p.variants.map((v) => effectiveUnitPriceToman(v, now));
+    const localized = mapListingProduct(p, locale);
+    const prices = localized.variants.map((v) => effectiveUnitPriceToman(v, now));
     const minPrice = prices.length ? Math.min(...prices) : 0;
     const maxAvailable = Math.max(
-      ...p.variants.map((v) => availableToSell(v.onHand, v.reserved)),
+      ...localized.variants.map((v) => availableToSell(v.onHand, v.reserved)),
       0,
     );
-    return { product: p, minPrice, maxAvailable };
+    return { product: localized, minPrice, maxAvailable };
   });
 
   const filtered = mapped.filter((row) => {
@@ -128,7 +141,6 @@ export async function listProductsInCategory(categorySlug: string, filters: List
   });
 
   const sort = filters.sort ?? "new";
-  const locale = await resolveLocale();
   const sorted = sortProductsSync(
     filtered.map((r) => ({
       ...r.product,
@@ -160,18 +172,35 @@ export async function listProductsInCategory(categorySlug: string, filters: List
         },
       },
     },
-    include: { attribute: { select: { slug: true, name: true } } },
+    include: {
+      translations: trLocales(locale),
+      attribute: { select: { id: true, slug: true, translations: trLocales(locale) } },
+    },
     orderBy: [{ attribute: { sortOrder: "asc" } }, { sortOrder: "asc" }],
   });
 
-  const attributes: ListingAttributeOption[] = attributeOptions.map((v) => ({
-    attributeSlug: v.attribute.slug,
-    attributeName: v.attribute.name,
-    valueSlug: v.slug,
-    valueLabel: v.value,
-  }));
+  const attributes: ListingAttributeOption[] = attributeOptions.map((v) => {
+    const attrGrouped = groupTranslationsByParent(
+      v.attribute.translations.map((t) => ({ ...t, attributeId: v.attribute.id })),
+      "attributeId",
+      locale,
+    ).get(v.attribute.id);
+    const valGrouped = groupTranslationsByParent(
+      v.translations.map((t) => ({ ...t, attributeValueId: v.id })),
+      "attributeValueId",
+      locale,
+    ).get(v.id);
+    const attrFa = requireFaRow(attrGrouped, "attribute");
+    const valFa = requireFaRow(valGrouped, "attribute_value");
+    return {
+      attributeSlug: v.attribute.slug,
+      attributeName: mergedTextField(locale, attrFa.name, attrGrouped?.active?.name) ?? attrFa.name,
+      valueSlug: v.slug,
+      valueLabel: mergedTextField(locale, valFa.value, valGrouped?.active?.value) ?? valFa.value,
+    };
+  });
 
-  const brands = await prisma.brand.findMany({
+  const brandRows = await prisma.brand.findMany({
     where: {
       deletedAt: null,
       isActive: true,
@@ -183,45 +212,60 @@ export async function listProductsInCategory(categorySlug: string, filters: List
         },
       },
     },
-    orderBy: { name: "asc" },
-    select: { name: true, slug: true },
+    select: { id: true, slug: true, translations: trLocales(locale) },
   });
+
+  const brands = brandRows
+    .map((b) => {
+      const grouped = groupTranslationsByParent(
+        b.translations.map((t) => ({ ...t, brandId: b.id })),
+        "brandId",
+        locale,
+      ).get(b.id);
+      const name = mergedName(locale, grouped, "brand");
+      const slug = mergedSlug(b.slug, locale, grouped?.active?.slug ?? null);
+      return { name, slug };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, collatorLocale(locale)));
 
   return { category, products: slice, total, page, pageSize, brands, attributes };
 }
 
-export async function listBrandProducts(brandSlug: string, filters: ListingFilters) {
-  const brand = await prisma.brand.findFirst({
+export async function listBrandProducts(brandSlug: string, filters: ListingFilters, locale: ShopLocale) {
+  const brandRow = await prisma.brand.findFirst({
     where: { slug: brandSlug, deletedAt: null, isActive: true },
+    select: { id: true, slug: true, translations: trLocales(locale) },
   });
-  if (!brand) {
+  if (!brandRow) {
     return null;
   }
+  const grouped = groupTranslationsByParent(
+    brandRow.translations.map((t) => ({ ...t, brandId: brandRow.id })),
+    "brandId",
+    locale,
+  ).get(brandRow.id);
+  const brand = {
+    id: brandRow.id,
+    slug: mergedSlug(brandRow.slug, locale, grouped?.active?.slug ?? null),
+    name: mergedName(locale, grouped, "brand"),
+  };
+
   const products = await prisma.product.findMany({
     where: {
       deletedAt: null,
       status: ProductStatus.PUBLISHED,
       brandId: brand.id,
     },
-    include: {
-      brand: { select: { name: true, slug: true } },
-      variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" } },
-      images: { orderBy: { sortOrder: "asc" }, take: 1 },
-    },
+    include: listingProductInclude(locale),
   });
   const now = new Date();
-  const mapped = products.map((p) => {
-    const prices = p.variants.map((v) => effectiveUnitPriceToman(v, now));
+  const mapped = mapListingProducts(products, locale).map((product) => {
+    const prices = product.variants.map((v) => effectiveUnitPriceToman(v, now));
     const minPrice = prices.length ? Math.min(...prices) : 0;
-    return { product: p, minPrice };
+    return { ...product, minPrice };
   });
   const sort = filters.sort ?? "new";
-  const locale = await resolveLocale();
-  const sorted = sortProductsSync(
-    mapped.map((r) => ({ ...r.product, minPrice: r.minPrice })),
-    sort,
-    locale,
-  );
+  const sorted = sortProductsSync(mapped, sort, locale);
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = filters.pageSize ?? 24;
   return {

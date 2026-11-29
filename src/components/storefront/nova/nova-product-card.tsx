@@ -1,12 +1,26 @@
 import { getActiveLocale, money, quantity, t } from "@/lib/i18n";
 import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
-import type { Product, ProductImage, ProductVariant } from "@prisma/client";
 import { effectiveUnitPriceToman, isSalePriceActive } from "@/lib/catalog/sale-price";
 import { mediaUrlFromKey } from "@/lib/media";
 
+export type NovaCarouselProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  images: Array<{ keyThumb: string; keyMd?: string; alt?: string }>;
+  variants: Array<{
+    price: number;
+    salePrice: number | null;
+    saleStartsAt: Date | null;
+    saleEndsAt: Date | null;
+    onHand: number;
+    reserved: number;
+  }>;
+};
+
 type Props = {
-  product: Product & { variants: ProductVariant[]; images: ProductImage[] };
+  product: NovaCarouselProduct;
   showDiscountBadge?: boolean;
   className?: string;
 };
@@ -37,7 +51,7 @@ export function NovaProductCard({ product, showDiscountBadge, className = "" }: 
         ) : null}
         {image ? (
           <StorefrontImage
-            src={mediaUrlFromKey(image.keyMd)}
+            src={mediaUrlFromKey(image.keyMd ?? image.keyThumb)}
             alt={image.alt || product.name}
             fill
             sizes="(max-width: 640px) 45vw, (max-width: 1280px) 220px, 240px"

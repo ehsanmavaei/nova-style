@@ -30,7 +30,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = bindRequestI18nFromParam(raw);
-  const product = await loadStoreProduct(slug);
+  const product = await loadStoreProduct(slug, locale);
   if (!product) {
     return { title: t("pages.notFound.title") };
   }
@@ -44,7 +44,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { locale: raw, slug } = await params;
   const locale = bindRequestI18nFromParam(raw);
   const sp = await searchParams;
-  const product = await loadStoreProduct(slug);
+  const product = await loadStoreProduct(slug, locale);
   if (!product) {
     await maybeRedirectSlug(`/p/${slug}`, locale);
     notFound();
@@ -59,7 +59,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const related =
     product.primaryCategory != null
       ? (
-          await listProductsInCategory(product.primaryCategory.slug, { page: 1, pageSize: 8, sort: "new" })
+          await listProductsInCategory(product.primaryCategory.slug, { page: 1, pageSize: 8, sort: "new" }, locale)
         )?.products.filter((p) => p.id !== product.id).slice(0, 8) ?? []
       : [];
 

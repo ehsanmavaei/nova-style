@@ -1,7 +1,15 @@
-import { CartStatus, OrderStatus, StockReservationStatus } from "@prisma/client";
+import { CartStatus, OrderStatus, StockReservationStatus, type ShopLocale } from "@prisma/client";
+import type { ShopLocale as ContentLocale } from "@/i18n/config";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
+import {
+  localizedGeoName,
+  localizedProductName,
+  localizedShippingMethodName,
+  localizedVariantLabel,
+} from "@/server/content/checkout-snapshots";
 import { storefrontErrorMessage } from "@/lib/i18n/storefront-error-codes";
 import { buildCheckoutQuote, QuoteError } from "./build-quote";
 import { scheduleReservationReleaseJob } from "@/jobs/schedule-reservation-release";
@@ -33,7 +41,9 @@ export async function createCheckoutOrder(
   customerId: string,
   input: CheckoutInput,
   idempotencyKey?: string,
+  checkoutLocale?: ContentLocale,
 ) {
+  const locale = (checkoutLocale ?? (await resolveLocale())) as ShopLocale;
   if (idempotencyKey) {
     const existing = await prisma.order.findUnique({
       where: { idempotencyKey },
@@ -110,6 +120,23 @@ export async function createCheckoutOrder(
 
   const now = new Date();
 
+  const [provinceName, cityName, shippingMethodName] = await Promise.all([
+    localizedGeoName("province", address.provinceId, locale as ContentLocale),
+    localizedGeoName("city", address.cityId, locale as ContentLocale),
+    localizedShippingMethodName(input.shippingMethodId, locale as ContentLocale),
+  ]);
+
+  const preparedLines = await Promise.all(
+    cart.items.map(async (item) => {
+      const v = item.variant;
+      const [productName, variantLabel] = await Promise.all([
+        localizedProductName(v.productId, locale as ContentLocale),
+        localizedVariantLabel(v.id, locale as ContentLocale),
+      ]);
+      return { item, v, productName, variantLabel };
+    }),
+  );
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       for (const item of cart.items) {
@@ -122,8 +149,7 @@ export async function createCheckoutOrder(
       }
 
       const lineSnapshots = [];
-      for (const item of cart.items) {
-        const v = item.variant;
+      for (const { item, v, productName, variantLabel } of preparedLines) {
         const rows = await tx.$queryRaw<
           { id: string; onHand: number; reserved: number; allowBackorder: boolean }[]
         >`
@@ -148,12 +174,11 @@ export async function createCheckoutOrder(
           data: { reserved: newReserved },
         });
         const unitPrice = effectiveUnitPriceToman(v, now);
-        const label = v.values.map((vv) => vv.attributeValue.value).join(" / ") || v.sku;
         lineSnapshots.push({
           variantId: v.id,
           productId: v.productId,
-          productName: v.product.name,
-          variantLabel: label,
+          productName,
+          variantLabel,
           sku: v.sku,
           quantity: item.quantity,
           unitPrice,
@@ -166,6 +191,7 @@ export async function createCheckoutOrder(
           number: orderNumber(),
           customerId,
           phone: customer.phone,
+          locale,
           status: OrderStatus.PENDING_PAYMENT,
           subtotal: quote.subtotal,
           discountTotal: quote.discountTotal,
@@ -174,14 +200,14 @@ export async function createCheckoutOrder(
           grandTotal: quote.grandTotal,
           couponCode: quote.couponCode,
           idempotencyKey: idempotencyKey ?? null,
-          shippingMethodName: quote.selectedMethodName,
+          shippingMethodName: shippingMethodName || quote.selectedMethodName,
           shippingSnapshot: quote.selectedSnapshot,
           addressSnapshot: {
             recipientName: address.recipientName,
             phone: address.phone,
             line: address.line,
-            province: address.province.name,
-            city: address.city.name,
+            province: provinceName,
+            city: cityName,
             postalCode: address.postalCode,
           },
           customerNote: input.customerNote?.trim() || null,

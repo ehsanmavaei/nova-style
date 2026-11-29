@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BrandPage({ params }: Props) {
   const { locale: raw, slug } = await params;
-  bindRequestI18nFromParam(raw);
-  const data = await listBrandProducts(slug, {});
+  const locale = bindRequestI18nFromParam(raw);
+  const data = await listBrandProducts(slug, {}, locale);
   if (!data) {
     notFound();
   }
