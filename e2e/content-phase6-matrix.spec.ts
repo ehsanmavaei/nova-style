@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { STARTER_PRIMARY_SLUG, STARTER_SECONDARY_SLUG, pickPurchasableVariantId } from "./helpers/catalog";
 import { loadAdminProductByCanonicalSlug } from "./helpers/admin-product";
+import { searchSuggestHeaders } from "./helpers/search";
 import { openLoggedInCheckout } from "./helpers/customer-auth";
 import { adminLogin } from "./helpers/store-locale";
 
@@ -162,14 +163,14 @@ test.describe("Phase 6 content locale matrix", () => {
 
   test("search EN and FA", async ({ request }) => {
     const en = await request.get("/api/search/suggest?q=linen", {
-      headers: { "x-shop-locale": "en" },
+      headers: searchSuggestHeaders("en"),
     });
     const enBody = (await en.json()) as { items: { name: string }[] };
     expect(enBody.items.length).toBeGreaterThan(0);
     expect(enBody.items[0]!.name.toLowerCase()).toContain("linen");
 
     const fa = await request.get("/api/search/suggest?q=پیراهن", {
-      headers: { "x-shop-locale": "fa" },
+      headers: searchSuggestHeaders("fa"),
     });
     const faBody = (await fa.json()) as { items: { name: string }[] };
     expect(faBody.items.length).toBeGreaterThan(0);

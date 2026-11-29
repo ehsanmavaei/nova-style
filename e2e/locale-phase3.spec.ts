@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { searchSuggestHeaders } from "./helpers/search";
 import { STARTER_PRIMARY_SLUG } from "./helpers/catalog";
 import { adminLogin, ensureStoreDefaultLocaleFa } from "./helpers/store-locale";
 
@@ -77,20 +78,18 @@ test.describe("Phase 3 locale behavior", () => {
 
   test("language switch preserves path and query", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("/en/search?sort=sale&q=shirt", { waitUntil: "networkidle" });
+    await page.goto("/en/search?sort=sale&q=shirt", { waitUntil: "domcontentloaded" });
     const switcher = page.getByTestId("language-switcher");
-    await switcher.waitFor({ state: "visible" });
-    await Promise.all([
-      page.waitForURL(/\/fa\/search/, { timeout: 20_000 }),
-      switcher.click(),
-    ]);
+    await expect(switcher).toBeVisible({ timeout: 15_000 });
+    await switcher.click();
+    await expect(page).toHaveURL(/\/fa\/search/, { timeout: 20_000 });
     expect(page.url()).toContain("sort=sale");
     expect(page.url()).toContain("q=shirt");
   });
 
   test("EN search suggest returns ranked items", async ({ request }) => {
     const res = await request.get("/api/search/suggest?q=linen", {
-      headers: { "x-shop-locale": "en" },
+      headers: searchSuggestHeaders("en"),
     });
     expect(res.ok()).toBeTruthy();
     const data = (await res.json()) as { items: { slug: string; name: string }[] };

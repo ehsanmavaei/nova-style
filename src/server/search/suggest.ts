@@ -134,17 +134,23 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
       translations: { where: { locale: { in: ["fa", "en", locale] } } },
     },
   });
-  return products.map((p) => {
+  const out: SearchSuggestion[] = [];
+  for (const p of products) {
     const grouped = groupProductTranslations(
       p.translations.map((t) => ({ ...t, productId: p.id })),
       locale,
     );
-    const text = localizeProductText(p.slug, locale, grouped.get(p.id));
+    let text;
+    try {
+      text = localizeProductText(p.slug, locale, grouped.get(p.id));
+    } catch {
+      continue;
+    }
     const faRow = grouped.get(p.id)?.fa;
     const enRow = p.translations.find((t) => t.locale === "en");
     const faName = faRow?.name ?? text.name;
     const enName = enRow?.name ?? "";
-    return {
+    out.push({
       productId: p.id,
       sharedSlug: p.slug,
       slug: text.storefrontSlug,
@@ -155,6 +161,7 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
           : enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
       normalizedNameFa: faRow?.normalizedName || normalizeProductSearchName(faName),
       normalizedNameEn: enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
-    };
-  });
+    });
+  }
+  return out;
 }
