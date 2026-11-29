@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/drawer";
 import type { ShopLocale } from "@/i18n/config";
 import type { AdminNavLink } from "@/server/rbac/admin-nav";
-import { t } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { AdminSidebar, adminSidebarWidth } from "./admin-sidebar";
 import { AdminTopbar } from "./admin-topbar";
 
-const TITLE_BY_HREF: Record<string, Parameters<typeof t>[0]> = {
+const TITLE_BY_HREF: Record<string, MessageKey> = {
   "/admin/dashboard": "admin.dashboard.title",
   "/admin/products": "catalog.products.title",
   "/admin/categories": "catalog.categories.title",
@@ -32,16 +33,17 @@ const TITLE_BY_HREF: Record<string, Parameters<typeof t>[0]> = {
   "/admin/settings/theme": "admin.nav.settingsTheme",
   "/admin/settings/localization": "admin.localization.title",
   "/admin/webhooks": "admin.webhooks.title",
+  "/admin/orders/manual": "admin.orders.manualTitle",
 };
 
-function resolvePageTitle(pathname: string): string {
+function resolvePageTitle(pathname: string, tr: (key: string) => string): string {
   const sorted = Object.keys(TITLE_BY_HREF).sort((a, b) => b.length - a.length);
   for (const href of sorted) {
     if (pathname === href || pathname.startsWith(`${href}/`)) {
-      return t(TITLE_BY_HREF[href]!);
+      return tr(TITLE_BY_HREF[href]!);
     }
   }
-  return t("admin.shell.defaultTitle");
+  return tr("admin.shell.defaultTitle");
 }
 
 type Props = {
@@ -53,10 +55,11 @@ type Props = {
 };
 
 export function AdminShell({ links, staffName, staffPhone, locale, children }: Props) {
+  const { t } = useShopI18n();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pageTitle = useMemo(() => resolvePageTitle(pathname), [pathname]);
+  const pageTitle = useMemo(() => resolvePageTitle(pathname, t), [pathname, t]);
   const showInventorySearch =
     pathname === "/admin/inventory" || pathname.startsWith("/admin/inventory/");
   const marginEnd = adminSidebarWidth(collapsed);

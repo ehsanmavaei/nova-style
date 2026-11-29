@@ -1,8 +1,9 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useCallback, useEffect, useState } from "react";
 import { StaffRole } from "@prisma/client";
-import { t } from "@/lib/i18n";
+
 import { FaDate } from "@/components/ui/fa-date";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,8 @@ type StaffRow = {
 const ROLES: StaffRole[] = ["OWNER", "MANAGER", "ORDER_HANDLER", "CONTENT_EDITOR"];
 
 export function StaffPanel() {
+  const { t } = useShopI18n();
+
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [permissionKeys, setPermissionKeys] = useState<string[]>([]);
   const [rolePermissions, setRolePermissions] = useState<Record<string, string[]>>({});

@@ -1,7 +1,8 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useCallback, useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,8 @@ type WebhookRow = {
 const EVENT_OPTS = ["order.created", "order.status_changed"];
 
 export function WebhooksPanel() {
+  const { t } = useShopI18n();
+
   const [items, setItems] = useState<WebhookRow[]>([]);
   const [url, setUrl] = useState("");
   const [events, setEvents] = useState<string[]>(["order.created"]);

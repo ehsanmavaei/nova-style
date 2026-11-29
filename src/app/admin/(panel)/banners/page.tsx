@@ -1,10 +1,11 @@
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BannersAdminPanel, type BannerRow } from "@/components/admin/banners/banners-admin-panel";
 import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminBannersPage() {
+  await loadAdminRequestI18n();
   const [banners, categories, pages] = await Promise.all([
     prisma.banner.findMany({ orderBy: [{ placement: "asc" }, { sortOrder: "asc" }] }),
     prisma.category.findMany({
@@ -49,7 +50,7 @@ export default async function AdminBannersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("admin.content.banners.title")} description={t("admin.content.banners.description")} />
+      <AdminPageHeader titleKey="admin.content.banners.title" descriptionKey="admin.content.banners.description" />
       <BannersAdminPanel initialBanners={initialBanners} linkOptions={linkOptions} />
     </div>
   );

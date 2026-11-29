@@ -7,7 +7,6 @@ import { AdminI18nGate } from "@/components/admin/admin-i18n-gate";
 import { AdminShell } from "@/components/admin/layout/admin-shell";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { ToastProvider } from "@/components/ui/toast";
-import { getActiveLocale } from "@/lib/i18n";
 import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminPanelLayout({
@@ -47,7 +46,7 @@ async function AdminPanelChrome({
   return (
     <LocaleProvider locale={locale} messages={messages}>
       <ToastProvider>
-        <AdminShell links={links} staffName={staffName} staffPhone={staffPhone} locale={getActiveLocale()}>
+        <AdminShell links={links} staffName={staffName} staffPhone={staffPhone} locale={locale}>
           {children}
         </AdminShell>
       </ToastProvider>

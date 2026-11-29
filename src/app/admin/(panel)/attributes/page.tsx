@@ -2,8 +2,10 @@ import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
 import { Card } from "@/components/ui/card";
 import { SimpleEntityForm } from "@/components/admin/catalog/simple-entity-form";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminAttributesPage() {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const attributes = await prisma.attribute.findMany({
     orderBy: { sortOrder: "asc" },
     include: { values: { orderBy: { sortOrder: "asc" } } },
@@ -11,13 +13,13 @@ export default async function AdminAttributesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-900">{t("catalog.attributes.title")}</h1>
+      <h1 className="text-xl font-semibold text-gray-900">{st("catalog.attributes.title")}</h1>
       <div className="grid gap-4 lg:grid-cols-2">
         <SimpleEntityForm
-          title={t("catalog.attributes.add")}
-          nameLabel={t("catalog.attributes.name")}
-          slugLabel={t("catalog.attributes.slug")}
-          addLabel={t("catalog.attributes.add")}
+          title={st("catalog.attributes.add")}
+          nameLabel={st("catalog.attributes.name")}
+          slugLabel={st("catalog.attributes.slug")}
+          addLabel={st("catalog.attributes.add")}
           apiPath="/api/admin/attributes"
         />
         <Card className="space-y-3 p-4">

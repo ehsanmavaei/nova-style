@@ -1,4 +1,5 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Cropper, { type Area, type MediaSize } from "react-easy-crop";
@@ -9,7 +10,7 @@ import {
   RotateCw,
   Loader2,
 } from "lucide-react";
-import { t } from "@/lib/i18n";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -52,6 +53,8 @@ export function ProductImageCropModal({
   onSkip,
   onApply,
 }: Props) {
+  const { t } = useShopI18n();
+
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -470,6 +473,7 @@ function FieldGroup({ title, children }: { title: string; children: React.ReactN
 }
 
 function PreviewFrame({ url, label }: { url: string | null; label: string }) {
+  const { t } = useShopI18n();
   return (
     <figure className="space-y-1">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-[var(--surface-muted,#f3f4f6)]">

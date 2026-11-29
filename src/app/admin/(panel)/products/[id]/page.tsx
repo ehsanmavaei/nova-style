@@ -1,3 +1,4 @@
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 import { notFound } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
 import { ProductForm } from "@/components/admin/catalog/product-form";
@@ -5,6 +6,7 @@ import { ProductForm } from "@/components/admin/catalog/product-form";
 type Props = { params: Promise<{ id: string }> };
 
 export default async function EditProductPage({ params }: Props) {
+  await loadAdminRequestI18n();
   const id = (await params).id;
   const [product, categories, brands] = await Promise.all([
     prisma.product.findFirst({

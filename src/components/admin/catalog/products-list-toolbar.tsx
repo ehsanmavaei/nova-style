@@ -1,8 +1,10 @@
+"use client";
+
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { PRODUCT_STATUS_OPTIONS, productStatusLabel } from "@/lib/admin/status-labels";
-import { t } from "@/lib/i18n";
+import { PRODUCT_STATUS_OPTIONS } from "@/lib/admin/status-labels";
 
 type CategoryOption = { id: string; name: string };
 
@@ -14,6 +16,7 @@ type Props = {
 };
 
 export function ProductsListToolbar({ q, categoryId, status, categories }: Props) {
+  const { t } = useShopI18n();
   return (
     <form method="get" className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
       <div className="min-w-[12rem] flex-1">
@@ -43,7 +46,7 @@ export function ProductsListToolbar({ q, categoryId, status, categories }: Props
           <option value="">{t("catalog.products.allStatuses")}</option>
           {PRODUCT_STATUS_OPTIONS.map((s) => (
             <option key={s} value={s}>
-              {productStatusLabel(s)}
+              {t(`admin.status.product.${s}`)}
             </option>
           ))}
         </Select>

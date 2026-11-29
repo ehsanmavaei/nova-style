@@ -14,21 +14,14 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { prisma } from "@/server/db/prisma";
 import { OrderStatus } from "@prisma/client";
-import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
-import { formatMoney, formatQuantity } from "@/lib/i18n/format";
-import { translateWithMessages } from "@/lib/i18n/translate";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 import { getDashboardSnapshot, reportSalesByDay } from "@/server/reports/sales";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { DashboardSalesChart } from "@/components/admin/dashboard/dashboard-sales-chart";
 import { KpiStatCard } from "@/components/admin/dashboard/kpi-stat-card";
 
 export default async function AdminDashboardPage() {
-  const { locale, messages } = await loadAdminRequestI18n();
-  const st = (key: string, vars?: Record<string, string | number>) =>
-    translateWithMessages(messages, locale, key, vars);
-  const fmtMoney = (amount: number, opts?: { suffix?: string }) =>
-    formatMoney(amount, locale, opts);
-  const fmtQty = (n: number) => formatQuantity(n, locale);
+  const { locale, st, money: fmtMoney, qty: fmtQty } = await getAdminRscI18n();
   const weekAgo = new Date(Date.now() - 7 * 86_400_000);
 
   const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders] = await Promise.all([

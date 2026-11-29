@@ -1,4 +1,5 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,7 @@ import {
   ProductImageCropModal,
   type CropQueueItem,
 } from "@/components/admin/catalog/product-image-crop-modal";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
@@ -42,12 +43,12 @@ type Props = {
   initialImages: ProductImageRow[];
 };
 
-function validateFile(file: File): string | null {
+function validateFile(file: File, tr: (key: string) => string): string | null {
   if (!PRODUCT_IMAGE_ALLOWED_TYPES.has(file.type)) {
-    return t("catalog.products.imageInvalidType");
+    return tr("catalog.products.imageInvalidType");
   }
   if (file.size > PRODUCT_IMAGE_MAX_BYTES) {
-    return t("catalog.upload.tooLarge");
+    return tr("catalog.upload.tooLarge");
   }
   return null;
 }
@@ -57,6 +58,8 @@ function sortImages(rows: ProductImageRow[]) {
 }
 
 export function ProductImagesEditor({ productId, initialImages }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -188,7 +191,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
 
     const queued: CropQueueItem[] = [];
     for (const file of batch) {
-      const err = validateFile(file);
+      const err = validateFile(file, t);
       if (err) {
         toast.show(err, "error");
         continue;
@@ -215,7 +218,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
     const item = cropQueue[cropIndex];
     if (!item) return;
     const file = new File([blob], fileName, { type: blob.type || "image/webp" });
-    const err = validateFile(file);
+    const err = validateFile(file, t);
     if (err) {
       toast.show(err, "error");
       return;
@@ -347,7 +350,7 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
   }
 
   function enqueueReplaceFile(file: File, imageId: string) {
-    const err = validateFile(file);
+    const err = validateFile(file, t);
     if (err) {
       toast.show(err, "error");
       return;

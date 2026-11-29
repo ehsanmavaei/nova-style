@@ -1,10 +1,11 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Link from "next/link";
 import { ProductStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getActiveLocale, t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,6 +91,7 @@ function toDatetimeLocalValue(iso: string | null | undefined): string {
 }
 
 function RequiredLabel({ children }: { children: string }) {
+  const { t } = useShopI18n();
   return (
     <span className="text-sm text-gray-700">
       {children}{" "}
@@ -112,6 +114,8 @@ function readTabFromHash(): TabId {
 }
 
 export function ProductForm({ categories, brands, initial }: Props) {
+  const { t, locale } = useShopI18n();
+
   const router = useRouter();
   const [form, setForm] = useState(initial);
   const [message, setMessage] = useState<string | null>(null);
@@ -272,7 +276,7 @@ export function ProductForm({ categories, brands, initial }: Props) {
       }
       toast.show(
         t("catalog.products.saveMissingToast", {
-          items: new Intl.ListFormat(getActiveLocale(), { style: "long", type: "conjunction" }).format(missing),
+          items: new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(missing),
         }),
         "error",
       );

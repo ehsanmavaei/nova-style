@@ -1,11 +1,12 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { CategoryImageField } from "@/components/admin/catalog/category-image-field";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,8 @@ type Props = {
 };
 
 export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const toast = useToast();
   const [rows, setRows] = useState(initialRows);

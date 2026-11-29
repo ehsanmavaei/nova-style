@@ -1,13 +1,16 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 
 export function StaffLoginForm() {
+  const { t } = useShopI18n();
+
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

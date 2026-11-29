@@ -1,7 +1,8 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useCallback, useEffect, useState } from "react";
-import { getActiveLocale, t } from "@/lib/i18n";
+
 import { Button } from "@/components/ui/button";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,8 @@ function defaultTo(): string {
 }
 
 export function ReportsPanel() {
+  const { t, locale, money } = useShopI18n();
+
   const [type, setType] = useState<ReportType>("by_day");
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
@@ -67,7 +70,6 @@ export function ReportsPanel() {
   const headers = rows.length ? Object.keys(rows[0]!) : [];
 
   function formatCell(key: string, value: unknown): string {
-    const locale = getActiveLocale();
     if (value == null) return "—";
     if (key === "day" && typeof value === "string") return formatChartDayLabel(value, locale);
     if (key === "month" && typeof value === "string") return formatReportMonthKey(value, locale);

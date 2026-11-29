@@ -1,12 +1,15 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { t } from "@/lib/i18n";
+
 import { readAdminError } from "@/lib/permissions/permission-labels";
 
 export function QuestionModeratePanel({ questionId }: { questionId: string }) {
+  const { t } = useShopI18n();
+
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

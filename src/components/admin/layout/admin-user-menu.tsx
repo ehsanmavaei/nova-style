@@ -1,8 +1,9 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, User } from "lucide-react";
-import { t } from "@/lib/i18n";
+
 
 type Props = {
   name: string | null;
@@ -10,6 +11,8 @@ type Props = {
 };
 
 export function AdminUserMenu({ name, phone }: Props) {
+  const { t } = useShopI18n();
+
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 

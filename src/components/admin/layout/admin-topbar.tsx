@@ -8,7 +8,7 @@ import { AdminBreadcrumbs } from "./admin-breadcrumbs";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import type { ShopLocale } from "@/i18n/config";
 import { AdminUserMenu } from "./admin-user-menu";
-import { t } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 type Props = {
   staffName: string | null;
@@ -27,11 +27,12 @@ export function AdminTopbar({
   onOpenMobileNav,
   showInventorySearch = false,
 }: Props) {
+  const { t } = useShopI18n();
   const router = useRouter();
   const [q, setQ] = useState("");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur-md">
+    <header role="banner" className="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur-md">
       <div className="flex flex-col gap-3 px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <button

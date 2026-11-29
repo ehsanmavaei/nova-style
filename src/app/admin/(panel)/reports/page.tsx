@@ -1,10 +1,12 @@
-import { t } from "@/lib/i18n";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ReportsPanel } from "@/components/admin/reports/reports-panel";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
-export default function AdminReportsPage() {
+export default async function AdminReportsPage() {
+  await loadAdminRequestI18n();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900">{t("admin.reports.title")}</h1>
+      <AdminPageHeader titleKey="admin.reports.title" />
       <ReportsPanel />
     </div>
   );

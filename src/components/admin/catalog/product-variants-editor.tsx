@@ -1,7 +1,8 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { Copy, Trash2 } from "lucide-react";
-import { t } from "@/lib/i18n";
+
 import { defaultVariantSku } from "@/lib/catalog/variant-sku";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,12 +27,12 @@ type Props = {
   saveAttempted: boolean;
 };
 
-function stockBadge(onHand: number) {
+function stockBadge(onHand: number, tr: (key: string) => string) {
   if (onHand <= 0) {
-    return <Badge variant="danger">{t("catalog.products.stockOut")}</Badge>;
+    return <Badge variant="danger">{tr("catalog.products.stockOut")}</Badge>;
   }
   if (onHand <= 3) {
-    return <Badge variant="warning">{t("catalog.products.stockLow")}</Badge>;
+    return <Badge variant="warning">{tr("catalog.products.stockLow")}</Badge>;
   }
   return null;
 }
@@ -59,6 +60,7 @@ function TomanField({
   invalid?: boolean;
   showError?: boolean;
 }) {
+  const { t } = useShopI18n();
   return (
     <label className="block space-y-1 text-sm" htmlFor={id}>
       <span className="font-medium text-gray-700">{label}</span>
@@ -89,6 +91,8 @@ export function ProductVariantsEditor({
   onFieldBlur,
   saveAttempted,
 }: Props) {
+  const { t } = useShopI18n();
+
   const canRemove = variants.length > 1;
 
   function setVariant(idx: number, patch: Partial<VariantRow>) {
@@ -220,7 +224,7 @@ export function ProductVariantsEditor({
                       />
                       <p className="mt-1 text-xs text-gray-500">{t("catalog.products.stockDefaultHint")}</p>
                     </td>
-                    <td className="px-3 py-2">{stockBadge(v.onHand)}</td>
+                    <td className="px-3 py-2">{stockBadge(v.onHand, t)}</td>
                     <td className="px-3 py-2">
                       <div className="flex gap-1">
                         <button
@@ -294,6 +298,7 @@ function VariantMobileCard({
   onDuplicate: () => void;
   onRemove: () => void;
 }) {
+  const { t } = useShopI18n();
   const skuKey = `variant-${idx}-sku`;
   const priceKey = `variant-${idx}-price`;
   const skuInvalid = !v.sku.trim();
@@ -305,7 +310,7 @@ function VariantMobileCard({
         <span className="text-sm font-medium text-gray-700">
           {t("catalog.products.variantRow")} {formatPersianInteger(idx + 1)}
         </span>
-        {stockBadge(v.onHand)}
+        {stockBadge(v.onHand, t)}
       </div>
       <label className="block space-y-1 text-sm">
         <span className="font-medium text-gray-700">{t("catalog.products.skuLabel")}</span>

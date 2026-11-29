@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/admin/print-button";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 type Props = { params: Promise<{ id: string }> };
 
 export default async function OrderPackingSlipPage({ params }: Props) {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const { id } = await params;
   const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) notFound();
@@ -16,8 +18,8 @@ export default async function OrderPackingSlipPage({ params }: Props) {
       <div className="no-print">
         <PrintButton />
       </div>
-      <h1 className="text-lg font-bold">{t("admin.orders.packingTitle")}</h1>
-      <p>{t("admin.orders.number")}: {order.number}</p>
+      <h1 className="text-lg font-bold">{st("admin.orders.packingTitle")}</h1>
+      <p>{st("admin.orders.number")}: {order.number}</p>
       <p>{address.recipientName}</p>
       <p dir="ltr">{address.phone}</p>
       <p>{address.city} — {address.line}</p>

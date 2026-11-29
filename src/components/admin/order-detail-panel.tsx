@@ -1,11 +1,12 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FaDate } from "@/components/ui/fa-date";
 import { ORDER_STATUS_OPTIONS, orderStatusLabel } from "@/lib/admin/status-labels";
-import { t } from "@/lib/i18n";
+
 import { readAdminError } from "@/lib/permissions/permission-labels";
 
 type Event = { id: string; toStatus: string; note: string | null; createdAt: string };
@@ -24,6 +25,8 @@ export function OrderDetailPanel({
   events: Event[];
   notes: Note[];
 }) {
+  const { t } = useShopI18n();
+
   const [nextStatus, setNextStatus] = useState(status);
   const [tracking, setTracking] = useState(trackingCode ?? "");
   const [note, setNote] = useState("");

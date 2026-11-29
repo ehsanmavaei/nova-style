@@ -1,9 +1,10 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MoreVertical, Pencil, ExternalLink } from "lucide-react";
-import { t } from "@/lib/i18n";
+
 
 type Props = {
   productId: string;
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export function ProductRowActions({ productId, slug, published }: Props) {
+  const { t } = useShopI18n();
+
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 

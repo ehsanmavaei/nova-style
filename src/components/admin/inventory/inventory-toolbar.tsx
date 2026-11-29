@@ -1,9 +1,10 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { StockFilter } from "@/lib/inventory/stock-filter";
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function InventoryToolbar({ stock, q }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const [query, setQuery] = useState(q);
 

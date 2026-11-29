@@ -1,9 +1,10 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { StockLogReason } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function InventoryAdjustForm({ variantId, currentOnHand }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const [newOnHand, setNewOnHand] = useState(String(currentOnHand));
   const [note, setNote] = useState("");

@@ -3,9 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
-import { t } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
-const SEGMENT_LABEL_KEYS: Record<string, Parameters<typeof t>[0]> = {
+const SEGMENT_LABEL_KEYS: Record<string, MessageKey> = {
   admin: "admin.shell.breadcrumbAdmin",
   dashboard: "admin.nav.dashboard",
   products: "admin.nav.products",
@@ -29,33 +30,38 @@ const SEGMENT_LABEL_KEYS: Record<string, Parameters<typeof t>[0]> = {
   staff: "admin.nav.staff",
   settings: "admin.nav.settingsTheme",
   theme: "admin.nav.settingsTheme",
+  localization: "admin.localization.title",
   webhooks: "admin.nav.webhooks",
   new: "catalog.products.new",
   invoice: "admin.orders.invoiceA4",
   packing: "admin.orders.packing",
 };
 
-function labelForSegment(segment: string, prev?: string): string {
-  if (segment === "import" && prev === "products") {
-    return t("admin.nav.importCsv");
-  }
-  if (segment === "theme" && prev === "settings") {
-    return t("admin.nav.settingsTheme");
-  }
-  if (segment === "log" && prev === "inventory") {
-    return t("admin.nav.inventoryLog");
-  }
-  const key = SEGMENT_LABEL_KEYS[segment];
-  if (key) return t(key);
-  if (/^[a-f0-9-]{20,}$/i.test(segment)) {
-    return t("admin.shell.detailCrumb");
-  }
-  return segment;
-}
-
 export function AdminBreadcrumbs() {
+  const { t } = useShopI18n();
   const pathname = usePathname();
   const items = useMemo((): BreadcrumbItem[] => {
+    function labelForSegment(segment: string, prev?: string): string {
+      if (segment === "import" && prev === "products") {
+        return t("admin.nav.importCsv");
+      }
+      if (segment === "theme" && prev === "settings") {
+        return t("admin.nav.settingsTheme");
+      }
+      if (segment === "localization" && prev === "settings") {
+        return t("admin.localization.title");
+      }
+      if (segment === "log" && prev === "inventory") {
+        return t("admin.nav.inventoryLog");
+      }
+      const key = SEGMENT_LABEL_KEYS[segment];
+      if (key) return t(key);
+      if (/^[a-f0-9-]{20,}$/i.test(segment)) {
+        return t("admin.shell.detailCrumb");
+      }
+      return segment;
+    }
+
     const parts = pathname.split("/").filter(Boolean);
     if (!parts.length || parts[0] !== "admin") {
       return [];
@@ -72,7 +78,7 @@ export function AdminBreadcrumbs() {
       });
     }
     return crumbs;
-  }, [pathname]);
+  }, [pathname, t]);
 
   if (items.length <= 1) return null;
   return <Breadcrumb items={items} />;

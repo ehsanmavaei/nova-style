@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { FaDate } from "@/components/ui/fa-date";
+import { LocaleDate } from "@/components/ui/locale-date";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { prisma } from "@/server/db/prisma";
 import { money } from "@/lib/i18n/display";
 import { t } from "@/lib/i18n";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminOrdersPage() {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const items = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
     take: 50,
@@ -22,20 +24,20 @@ export default async function AdminOrdersPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t("admin.orders.title")}</h1>
+        <h1 className="text-2xl font-bold">{st("admin.orders.title")}</h1>
         <Link href="/admin/orders/manual" className="text-sm text-[var(--color-primary)] underline">
-          {t("admin.orders.manual")}
+          {st("admin.orders.manual")}
         </Link>
       </div>
       <div className="overflow-x-auto rounded border border-gray-200 bg-white">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-gray-600">
             <tr>
-              <th className="px-3 py-2 text-start">{t("admin.orders.number")}</th>
-              <th className="px-3 py-2 text-start">{t("auth.customer.phoneLabel")}</th>
-              <th className="px-3 py-2 text-start">{t("admin.orders.status")}</th>
-              <th className="px-3 py-2 text-start">{t("inventory.logWhen")}</th>
-              <th className="px-3 py-2 text-start">{t("checkout.grandTotal")}</th>
+              <th className="px-3 py-2 text-start">{st("admin.orders.number")}</th>
+              <th className="px-3 py-2 text-start">{st("auth.customer.phoneLabel")}</th>
+              <th className="px-3 py-2 text-start">{st("admin.orders.status")}</th>
+              <th className="px-3 py-2 text-start">{st("inventory.logWhen")}</th>
+              <th className="px-3 py-2 text-start">{st("checkout.grandTotal")}</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +58,7 @@ export default async function AdminOrdersPage() {
                   <OrderStatusBadge status={o.status} />
                 </td>
                 <td className="px-3 py-2">
-                  <FaDate value={o.createdAt} withTime />
+                  <LocaleDate value={o.createdAt} withTime />
                 </td>
                 <td className="px-3 py-2">{money(o.grandTotal)}</td>
               </tr>

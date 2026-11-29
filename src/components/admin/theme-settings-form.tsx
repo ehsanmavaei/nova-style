@@ -1,7 +1,8 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function ThemeSettingsForm({ initialPrimary, initialAccent, initialRadius }: Props) {
+  const { t } = useShopI18n();
+
   const [primaryColor, setPrimaryColor] = useState(initialPrimary);
   const [accentColor, setAccentColor] = useState(initialAccent);
   const [radius, setRadius] = useState(initialRadius);

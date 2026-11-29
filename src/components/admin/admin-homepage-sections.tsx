@@ -1,11 +1,17 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { applyDefaultHomepageSectionOrder } from "@/lib/homepage/default-section-order";
-import { t } from "@/lib/i18n";
-import { homepageSectionTypeLabel } from "@/lib/admin/homepage-section-labels";
+
 import { readAdminError } from "@/lib/permissions/permission-labels";
+
+function sectionTypeLabel(type: string, tr: (key: string) => string): string {
+  const key = `admin.homepageSections.${type}`;
+  const label = tr(key);
+  return label === key ? type : label;
+}
 
 type Section = {
   id: string;
@@ -15,6 +21,8 @@ type Section = {
 };
 
 export function AdminHomepageSections() {
+  const { t } = useShopI18n();
+
   const [items, setItems] = useState<Section[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +94,7 @@ export function AdminHomepageSections() {
       <ul className="space-y-2">
         {items.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-2 rounded border border-gray-200 bg-white p-2">
-            <span className="font-medium">{homepageSectionTypeLabel(s.type)}</span>
+            <span className="font-medium">{sectionTypeLabel(s.type, t)}</span>
             <label className="flex items-center gap-1">
               <input type="checkbox" checked={s.isVisible} onChange={() => toggleVisible(s.id)} />
               {t("admin.content.homepage.visible")}

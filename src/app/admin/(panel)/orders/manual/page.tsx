@@ -1,10 +1,12 @@
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ManualPhoneOrderForm } from "@/components/admin/manual-phone-order-form";
-import { t } from "@/lib/i18n";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
-export default function ManualOrderPage() {
+export default async function ManualOrderPage() {
+  await loadAdminRequestI18n();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("admin.orders.manualTitle")}</h1>
+      <AdminPageHeader titleKey="admin.orders.manualTitle" />
       <ManualPhoneOrderForm />
     </div>
   );

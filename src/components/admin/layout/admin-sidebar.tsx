@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { ADMIN_NAV_SECTIONS } from "@/lib/admin/nav-sections";
 import type { AdminNavLink } from "@/server/rbac/admin-nav";
-import { t } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { AdminNavIcon } from "./admin-nav-icons";
 
 const EXPANDED_W = 260;
@@ -35,6 +36,7 @@ export function AdminSidebar({
   mobile = false,
   onNavigate,
 }: Props) {
+  const { t } = useShopI18n();
   const pathname = usePathname();
   const allowed = new Set(links.map((l) => l.href));
   const linkByHref = new Map(links.map((l) => [l.href, l]));
@@ -84,7 +86,7 @@ export function AdminSidebar({
             <div key={section.titleKey} className="space-y-1">
               {(!collapsed || mobile) && (
                 <p className="px-2 pb-1 text-xs font-semibold text-gray-500">
-                  {t(section.titleKey as Parameters<typeof t>[0])}
+                  {t(section.titleKey as MessageKey)}
                 </p>
               )}
               <ul className="space-y-0.5">
@@ -97,7 +99,7 @@ export function AdminSidebar({
                         onClick={onNavigate}
                         title={
                           collapsed && !mobile
-                            ? t(link.labelKey as Parameters<typeof t>[0])
+                            ? t(link.labelKey as MessageKey)
                             : undefined
                         }
                         className={`nav-link flex items-center gap-3 ${
@@ -109,7 +111,7 @@ export function AdminSidebar({
                         <AdminNavIcon href={link.href} className="h-5 w-5 shrink-0" />
                         {(!collapsed || mobile) && (
                           <span className="truncate">
-                            {t(link.labelKey as Parameters<typeof t>[0])}
+                            {t(link.labelKey as MessageKey)}
                           </span>
                         )}
                       </Link>

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { InventoryAdjustForm } from "@/components/admin/inventory/inventory-adjust-form";
 import { InventoryToolbar } from "@/components/admin/inventory/inventory-toolbar";
 import { fetchInventoryRows } from "@/server/inventory/inventory-list";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 type Props = {
   searchParams: Promise<{ q?: string; stock?: string; low?: string }>;
@@ -17,6 +18,7 @@ function parseStock(sp: { stock?: string; low?: string }): StockFilter {
 }
 
 export default async function AdminInventoryPage({ searchParams }: Props) {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const sp = await searchParams;
   const q = sp.q ?? "";
   const stock = parseStock(sp);
@@ -24,18 +26,18 @@ export default async function AdminInventoryPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-900">{t("inventory.title")}</h1>
+      <h1 className="text-xl font-semibold text-gray-900">{st("inventory.title")}</h1>
       <InventoryToolbar stock={stock} q={q} />
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 text-start text-gray-600">
-              <th className="p-3">{t("inventory.product")}</th>
-              <th className="p-3">{t("inventory.sku")}</th>
-              <th className="p-3">{t("inventory.onHand")}</th>
-              <th className="p-3">{t("inventory.reserved")}</th>
-              <th className="p-3">{t("inventory.available")}</th>
-              <th className="p-3">{t("inventory.adjustAction")}</th>
+              <th className="p-3">{st("inventory.product")}</th>
+              <th className="p-3">{st("inventory.sku")}</th>
+              <th className="p-3">{st("inventory.onHand")}</th>
+              <th className="p-3">{st("inventory.reserved")}</th>
+              <th className="p-3">{st("inventory.available")}</th>
+              <th className="p-3">{st("inventory.adjustAction")}</th>
             </tr>
           </thead>
           <tbody>

@@ -1,8 +1,11 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
-import { t } from "@/lib/i18n";
+
 
 export function PrintButton() {
+  const { t } = useShopI18n();
+
   return (
     <button
       type="button"

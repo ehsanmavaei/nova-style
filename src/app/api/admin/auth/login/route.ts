@@ -11,7 +11,6 @@ import { getStaffSessionToken, setStaffSessionCookie } from "@/server/auth/sessi
 import { verifyStaffCredentials } from "@/server/auth/staff-auth";
 import { deleteSessionByToken } from "@/server/auth/session";
 import { memoryRateLimit } from "@/server/rate-limit/memory";
-import { t } from "@/lib/i18n";
 import { IR_MOBILE_REGEX } from "@/lib/validation/phone";
 
 const schema = z.object({
@@ -23,22 +22,22 @@ export const POST = adminRoute(async (req: Request) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
   const rl = memoryRateLimit(`staff-login:${ip}`, 20, 60_000);
   if (!rl.allowed) {
-    return NextResponse.json({ error: t("auth.customer.rateLimit") }, { status: 429 });
+    return NextResponse.json({ code: "auth_rate_limit" }, { status: 429 });
   }
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
 
   const auth = await verifyStaffCredentials(parsed.data.phone, parsed.data.password);
   if (!auth.ok) {
-    return NextResponse.json({ error: t("auth.staff.badCredentials") }, { status: 401 });
+    return NextResponse.json({ code: "staff_bad_credentials" }, { status: 401 });
   }
 
   const existing = await getStaffSessionToken();

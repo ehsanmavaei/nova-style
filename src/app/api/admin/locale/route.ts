@@ -16,22 +16,22 @@ export const POST = adminRoute(async (req: Request): Promise<NextResponse> => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody"), code: "validation_invalid_body" }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput"), code: "validation_invalid_input" }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
 
   const locale = parsed.data.locale;
   if (!isShopLocale(locale)) {
-    return NextResponse.json({ error: t("validation.invalidInput"), code: "validation_invalid_input" }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
 
   const staff = await getCurrentStaff();
   if (!staff) {
-    return NextResponse.json({ error: t("errors.unauthorized"), code: "unauthorized" }, { status: 401 });
+    return NextResponse.json({ code: "unauthorized" }, { status: 401 });
   }
 
   await prisma.staffUser.update({

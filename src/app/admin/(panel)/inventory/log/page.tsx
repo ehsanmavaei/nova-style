@@ -1,10 +1,12 @@
-import { FaDate } from "@/components/ui/fa-date";
+import { LocaleDate } from "@/components/ui/locale-date";
 import { Card } from "@/components/ui/card";
 import { stockLogReasonLabel } from "@/lib/inventory/stock-log-reason-labels";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/server/db/prisma";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminInventoryLogPage() {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const rows = await prisma.stockLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -16,25 +18,25 @@ export default async function AdminInventoryLogPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-gray-900">{t("inventory.logTitle")}</h1>
+      <h1 className="text-xl font-semibold text-gray-900">{st("inventory.logTitle")}</h1>
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 text-start text-gray-600">
-              <th className="p-3">{t("inventory.logWhen")}</th>
-              <th className="p-3">{t("inventory.product")}</th>
-              <th className="p-3">{t("inventory.sku")}</th>
-              <th className="p-3">{t("inventory.onHand")}</th>
-              <th className="p-3">{t("inventory.reason")}</th>
-              <th className="p-3">{t("inventory.logNote")}</th>
-              <th className="p-3">{t("inventory.logStaff")}</th>
+              <th className="p-3">{st("inventory.logWhen")}</th>
+              <th className="p-3">{st("inventory.product")}</th>
+              <th className="p-3">{st("inventory.sku")}</th>
+              <th className="p-3">{st("inventory.onHand")}</th>
+              <th className="p-3">{st("inventory.reason")}</th>
+              <th className="p-3">{st("inventory.logNote")}</th>
+              <th className="p-3">{st("inventory.logStaff")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-gray-50">
                 <td className="p-3">
-                  <FaDate value={r.createdAt} withTime />
+                  <LocaleDate value={r.createdAt} withTime />
                 </td>
                 <td className="p-3">{r.variant.product.name}</td>
                 <td className="p-3" dir="ltr">

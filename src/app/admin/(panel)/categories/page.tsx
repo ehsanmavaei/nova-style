@@ -1,9 +1,10 @@
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { CategoriesAdminPanel } from "@/components/admin/catalog/categories-admin-panel";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
 export default async function AdminCategoriesPage() {
+  await loadAdminRequestI18n();
   const categories = await prisma.category.findMany({
     where: { deletedAt: null },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -12,7 +13,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("catalog.categories.title")} />
+      <AdminPageHeader titleKey="catalog.categories.title" />
       <CategoriesAdminPanel
         parentOptions={categories.map((c) => ({ id: c.id, name: c.name }))}
         initialRows={categories.map((c) => ({

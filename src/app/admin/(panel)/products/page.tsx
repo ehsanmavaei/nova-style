@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { Prisma, ProductStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui/page-header";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Card } from "@/components/ui/card";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { mediaUrlFromKey } from "@/lib/media";
-import { money } from "@/lib/i18n/display";
-import { formatCount } from "@/lib/money/format-count";
 import { availableToSell } from "@/lib/inventory/availability";
 import { ProductsListToolbar } from "@/components/admin/catalog/products-list-toolbar";
 import { ProductStatusBadge } from "@/components/admin/catalog/product-status-badge";
@@ -28,6 +26,7 @@ function parsePage(raw: string | undefined) {
 }
 
 export default async function AdminProductsPage({ searchParams }: Props) {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const categoryId = (sp.category ?? "").trim();
@@ -97,13 +96,9 @@ export default async function AdminProductsPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("catalog.products.title")}
-        description={
-          total > 0
-            ? t("store.listing.count", { count: formatCount(total) })
-            : undefined
-        }
+      <AdminPageHeader
+        titleKey="catalog.products.title"
+        description={total > 0 ? st("store.listing.count", { count: qty(total) }) : undefined}
       />
 
       <ProductsListToolbar
@@ -115,15 +110,15 @@ export default async function AdminProductsPage({ searchParams }: Props) {
 
       {rows.length === 0 ? (
         <EmptyState
-          title={hasFilters ? t("catalog.products.emptyFiltered") : t("catalog.products.empty")}
-          description={hasFilters ? t("catalog.products.emptyFilteredHint") : undefined}
+          title={hasFilters ? st("catalog.products.emptyFiltered") : st("catalog.products.empty")}
+          description={hasFilters ? st("catalog.products.emptyFilteredHint") : undefined}
           action={
             hasFilters ? (
               <ButtonLink href="/admin/products" variant="secondary">
-                {t("catalog.products.clearFilters")}
+                {st("catalog.products.clearFilters")}
               </ButtonLink>
             ) : (
-              <ButtonLink href="/admin/products/new">{t("catalog.products.new")}</ButtonLink>
+              <ButtonLink href="/admin/products/new">{st("catalog.products.new")}</ButtonLink>
             )
           }
         />
@@ -134,13 +129,13 @@ export default async function AdminProductsPage({ searchParams }: Props) {
               <THead>
                 <Tr>
                   <Th className="w-14"> </Th>
-                  <Th>{t("catalog.products.name")}</Th>
-                  <Th>{t("catalog.products.category")}</Th>
-                  <Th>{t("catalog.products.price")}</Th>
-                  <Th>{t("catalog.products.stock")}</Th>
-                  <Th>{t("catalog.products.status")}</Th>
+                  <Th>{st("catalog.products.name")}</Th>
+                  <Th>{st("catalog.products.category")}</Th>
+                  <Th>{st("catalog.products.price")}</Th>
+                  <Th>{st("catalog.products.stock")}</Th>
+                  <Th>{st("catalog.products.status")}</Th>
                   <Th className="w-12 text-center">
-                    <span className="sr-only">{t("catalog.products.rowActions")}</span>
+                    <span className="sr-only">{st("catalog.products.rowActions")}</span>
                   </Th>
                 </Tr>
               </THead>
@@ -175,7 +170,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                       {minPrice > 0 ? (
                         <>
                           {money(minPrice)}{" "}
-                          <span className="text-xs text-gray-500">{t("home.toman")}</span>
+                          <span className="text-xs text-gray-500">{st("home.toman")}</span>
                         </>
                       ) : (
                         <span className="text-gray-400">—</span>
@@ -183,7 +178,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     </Td>
                     <Td>
                       <span className={stock <= 0 ? "text-red-700" : stock < 5 ? "text-amber-800" : ""}>
-                        {formatCount(stock)}
+                        {qty(stock)}
                       </span>
                     </Td>
                     <Td>

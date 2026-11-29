@@ -1,9 +1,10 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { Button } from "@/components/ui/button";
@@ -33,10 +34,14 @@ export type MenuRow = {
 
 export type MenuLinkOption = { value: string; label: string; group: string };
 
-const FIXED_ROUTES: MenuLinkOption[] = [
-  { value: "/search", label: t("admin.content.menus.links.search"), group: "fixed" },
-  { value: "/faq", label: t("admin.content.menus.links.faq"), group: "fixed" },
+const FIXED_ROUTE_DEFS = [
+  { value: "/search", labelKey: "admin.content.menus.links.search" as const, group: "fixed" as const },
+  { value: "/faq", labelKey: "admin.content.menus.links.faq" as const, group: "fixed" as const },
 ];
+
+function fixedRoutes(tr: (key: string) => string): MenuLinkOption[] {
+  return FIXED_ROUTE_DEFS.map((r) => ({ value: r.value, label: tr(r.labelKey), group: r.group }));
+}
 
 type Props = {
   initialMenus: MenuRow[];
@@ -50,8 +55,8 @@ type EditorState = {
   isGroup: boolean;
 };
 
-function flattenOptions(linkOptions: MenuLinkOption[]): MenuLinkOption[] {
-  return [...FIXED_ROUTES, ...linkOptions];
+function flattenOptions(linkOptions: MenuLinkOption[], tr: (key: string) => string): MenuLinkOption[] {
+  return [...fixedRoutes(tr), ...linkOptions];
 }
 
 function findPresetValue(href: string, options: MenuLinkOption[]): string {
@@ -61,10 +66,13 @@ function findPresetValue(href: string, options: MenuLinkOption[]): string {
 }
 
 export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const toast = useToast();
   const [menus, setMenus] = useState(initialMenus);
-  const allOptions = useMemo(() => flattenOptions(linkOptions), [linkOptions]);
+  const allOptions = useMemo(() => flattenOptions(linkOptions, t), [linkOptions, t]);
+  const fixedRouteOptions = useMemo(() => fixedRoutes(t), [t]);
 
   useEffect(() => {
     setMenus(initialMenus);
@@ -379,7 +387,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
                   <option value="#">{t("admin.content.menus.urlGroup")}</option>
                 )}
                 <optgroup label={t("admin.content.menus.links.fixedGroup")}>
-                  {FIXED_ROUTES.map((o) => (
+                  {fixedRouteOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
@@ -445,6 +453,7 @@ function ReorderButtons({
   onUp: () => void;
   onDown: () => void;
 }) {
+  const { t } = useShopI18n();
   return (
     <div className="flex items-center gap-0.5">
       <button

@@ -1,8 +1,9 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Link from "next/link";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +11,8 @@ import { Card } from "@/components/ui/card";
 type LineError = { line: number; message: string };
 
 export function CsvImportForm() {
+  const { t } = useShopI18n();
+
   const [csv, setCsv] = useState<File | null>(null);
   const [zip, setZip] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);

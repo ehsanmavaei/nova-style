@@ -1,12 +1,15 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 
 export function ManualPhoneOrderForm() {
+  const { t } = useShopI18n();
+
   const [phone, setPhone] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [addressLine, setAddressLine] = useState("");

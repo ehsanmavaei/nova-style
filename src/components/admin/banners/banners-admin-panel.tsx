@@ -1,11 +1,12 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { CategoryImageField } from "@/components/admin/catalog/category-image-field";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { mediaUrlFromKey } from "@/lib/media";
@@ -34,9 +35,9 @@ export type BannerRow = {
   endsAt: string | null;
 };
 
-const FIXED_ROUTES: MenuLinkOption[] = [
-  { value: "/search", label: t("admin.content.menus.links.search"), group: "fixed" },
-  { value: "/faq", label: t("admin.content.menus.links.faq"), group: "fixed" },
+const FIXED_ROUTE_DEFS = [
+  { value: "/search", labelKey: "admin.content.menus.links.search" as const, group: "fixed" as const },
+  { value: "/faq", labelKey: "admin.content.menus.links.faq" as const, group: "fixed" as const },
 ];
 
 type Props = {
@@ -44,8 +45,13 @@ type Props = {
   linkOptions: MenuLinkOption[];
 };
 
-function flattenOptions(linkOptions: MenuLinkOption[]): MenuLinkOption[] {
-  return [...FIXED_ROUTES, ...linkOptions];
+function flattenOptions(linkOptions: MenuLinkOption[], tr: (key: string) => string): MenuLinkOption[] {
+  const fixed: MenuLinkOption[] = FIXED_ROUTE_DEFS.map((r) => ({
+    value: r.value,
+    label: tr(r.labelKey),
+    group: r.group,
+  }));
+  return [...fixed, ...linkOptions];
 }
 
 function findPresetValue(href: string, options: MenuLinkOption[]): string {
@@ -70,9 +76,20 @@ function fromLocalInput(value: string): string | null {
 }
 
 export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
+  const { t } = useShopI18n();
+
   const router = useRouter();
   const toast = useToast();
-  const allOptions = useMemo(() => flattenOptions(linkOptions), [linkOptions]);
+  const allOptions = useMemo(() => flattenOptions(linkOptions, t), [linkOptions, t]);
+  const fixedRouteOptions = useMemo(
+    () =>
+      FIXED_ROUTE_DEFS.map((r) => ({
+        value: r.value,
+        label: t(r.labelKey),
+        group: r.group,
+      })),
+    [t],
+  );
   const [items, setItems] = useState(initialBanners);
   const [editor, setEditor] = useState<BannerRow | null | "new">(null);
   const [title, setTitle] = useState("");
@@ -368,7 +385,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
                 >
                   <option value="custom">{t("admin.content.menus.urlCustom")}</option>
                   <optgroup label={t("admin.content.menus.links.fixedGroup")}>
-                    {FIXED_ROUTES.map((o) => (
+                    {fixedRouteOptions.map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>

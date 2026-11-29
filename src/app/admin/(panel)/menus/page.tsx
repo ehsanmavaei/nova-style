@@ -1,7 +1,7 @@
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { MenusAdminPanel, type MenuItemRow, type MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
 function mapItem(
   item: {
@@ -33,6 +33,7 @@ function mapItem(
 }
 
 export default async function AdminMenusPage() {
+  await loadAdminRequestI18n();
   const [menus, categories, pages] = await Promise.all([
     prisma.menu.findMany({
       orderBy: { location: "asc" },
@@ -76,7 +77,7 @@ export default async function AdminMenusPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("admin.content.menus.title")} description={t("admin.content.menus.description")} />
+      <AdminPageHeader titleKey="admin.content.menus.title" descriptionKey="admin.content.menus.description" />
       <MenusAdminPanel
         linkOptions={linkOptions}
         initialMenus={sortedMenus.map((m) => ({

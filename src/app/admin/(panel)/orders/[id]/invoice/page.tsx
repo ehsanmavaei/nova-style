@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation";
-import { FaDate } from "@/components/ui/fa-date";
+import { LocaleDate } from "@/components/ui/locale-date";
 import { PrintButton } from "@/components/admin/print-button";
 import { money } from "@/lib/i18n/display";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
+import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ thermal?: string }> };
 
 export default async function OrderInvoicePage({ params, searchParams }: Props) {
+  const { st, locale, money, qty, date } = await getAdminRscI18n();
   const { id } = await params;
   const sp = await searchParams;
   const thermal = sp.thermal === "1";
@@ -32,9 +34,9 @@ export default async function OrderInvoicePage({ params, searchParams }: Props) 
       <div className="no-print">
         <PrintButton />
       </div>
-      <h1>{settings?.storeName ?? t("app.name")}</h1>
+      <h1>{settings?.storeName ?? st("app.name")}</h1>
       <p>
-        {t("admin.orders.invoiceTitle")} {order.number} — <FaDate value={order.createdAt} withTime />
+        {st("admin.orders.invoiceTitle")} {order.number} — <LocaleDate value={order.createdAt} withTime />
       </p>
       <p>
         {address.recipientName} — {address.province}, {address.city}
@@ -52,7 +54,7 @@ export default async function OrderInvoicePage({ params, searchParams }: Props) 
           ))}
         </tbody>
       </table>
-      <p className="mt-4 font-bold">{t("checkout.grandTotal")}: {money(order.grandTotal)}</p>
+      <p className="mt-4 font-bold">{st("checkout.grandTotal")}: {money(order.grandTotal)}</p>
     </main>
   );
 }

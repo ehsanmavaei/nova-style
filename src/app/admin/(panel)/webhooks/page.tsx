@@ -1,10 +1,12 @@
-import { t } from "@/lib/i18n";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { WebhooksPanel } from "@/components/admin/webhooks/webhooks-panel";
+import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
-export default function AdminWebhooksPage() {
+export default async function AdminWebhooksPage() {
+  await loadAdminRequestI18n();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900">{t("admin.webhooks.title")}</h1>
+      <AdminPageHeader titleKey="admin.webhooks.title" />
       <WebhooksPanel />
     </div>
   );

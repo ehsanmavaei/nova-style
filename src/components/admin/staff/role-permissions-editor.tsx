@@ -1,7 +1,8 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+
 import { Input } from "@/components/ui/input";
 import { formatCount } from "@/lib/money/format-count";
 import { normalizePersianText } from "@/lib/persian/normalize-text";
@@ -19,6 +20,8 @@ type Props = {
 };
 
 export function RolePermissionsEditor({ permissionKeys, selected, onToggle, onToggleGroup }: Props) {
+  const { t } = useShopI18n();
+
   const [query, setQuery] = useState("");
   const normalizedQuery = normalizePersianText(query).toLowerCase();
 
@@ -78,6 +81,7 @@ function PermissionGroup({
   onToggle: (key: string) => void;
   onToggleGroup: (keys: string[]) => void;
 }) {
+  const { t } = useShopI18n();
   const [open, setOpen] = useState(true);
   const selectedCount = keys.filter((key) => selected.has(key)).length;
 
@@ -120,6 +124,7 @@ function GroupSelectAll({
   selected: ReadonlySet<string>;
   onToggleGroup: (keys: string[]) => void;
 }) {
+  const { t } = useShopI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const selectedCount = keys.filter((key) => selected.has(key)).length;
   const all = keys.length > 0 && selectedCount === keys.length;
@@ -152,6 +157,7 @@ function PermissionRow({
   checked: boolean;
   onToggle: (key: string) => void;
 }) {
+  const { t } = useShopI18n();
   const copy = permissionCopy(permissionKey);
   const inputId = `perm-${permissionKey.replaceAll(".", "-")}`;
   const hintId = copy.hint ? `${inputId}-hint` : undefined;

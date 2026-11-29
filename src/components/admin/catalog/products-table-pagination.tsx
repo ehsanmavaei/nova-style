@@ -1,6 +1,8 @@
+"use client";
+
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { ButtonLink } from "@/components/ui/button";
 import { formatCount } from "@/lib/money/format-count";
-import { t } from "@/lib/i18n";
 
 type Props = {
   page: number;
@@ -20,6 +22,7 @@ function pageHref(base: URLSearchParams, page: number) {
 }
 
 export function ProductsTablePagination({ page, totalPages, baseQuery }: Props) {
+  const { t } = useShopI18n();
   if (totalPages <= 1) return null;
   return (
     <nav

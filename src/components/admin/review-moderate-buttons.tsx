@@ -1,11 +1,14 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+
 import { readAdminError } from "@/lib/permissions/permission-labels";
 
 export function ReviewModerateButtons({ reviewId }: { reviewId: string }) {
+  const { t } = useShopI18n();
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

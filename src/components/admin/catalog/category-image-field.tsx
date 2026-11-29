@@ -1,4 +1,5 @@
 "use client";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -7,7 +8,7 @@ import {
   ProductImageCropModal,
   type CropQueueItem,
 } from "@/components/admin/catalog/product-image-crop-modal";
-import { t } from "@/lib/i18n";
+
 import { adminErrorText, readAdminError } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { categoryImageThumbUrl } from "@/lib/catalog/category-image-url";
@@ -37,6 +38,8 @@ export function CategoryImageField({
   onBannerUploaded,
   fieldLabel,
 }: Props) {
+  const { t } = useShopI18n();
+
   const inputRef = useRef<HTMLInputElement>(null);
   const [cropItem, setCropItem] = useState<CropQueueItem | null>(null);
   const [uploading, setUploading] = useState(false);
