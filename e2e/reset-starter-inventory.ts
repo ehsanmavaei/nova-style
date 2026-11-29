@@ -16,10 +16,10 @@ async function main() {
   if (!variantIds.length) return;
 
   await prisma.stockReservation.deleteMany({ where: { variantId: { in: variantIds } } });
-  await prisma.productVariant.updateMany({
-    where: { id: { in: variantIds } },
-    data: { reserved: 0 },
-  });
+  await prisma.$executeRaw`
+    UPDATE "ProductVariant"
+    SET "onHand" = GREATEST("onHand", 12), "reserved" = 0
+    WHERE id = ANY(${variantIds}::uuid[])`;
 
   const staleOrders = await prisma.order.findMany({
     where: {

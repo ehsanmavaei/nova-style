@@ -26,7 +26,7 @@ export async function fetchProductSummary(
   return (await res.json()) as ProductSummary;
 }
 
-function restoreStarterInventoryIfNeeded(body: ProductSummary, slug: string): void {
+function restoreStarterInventoryIfNeeded(body: ProductSummary, _slug: string): void {
   const purchasable = body.variants.some((v) => v.available > 0 || v.allowBackorder);
   if (purchasable) return;
   execSync("npx tsx e2e/reset-starter-inventory.ts", {
