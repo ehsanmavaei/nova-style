@@ -1,7 +1,8 @@
 import { storefrontRoute } from "@/lib/api/storefront-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/server/db/prisma";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
+import { listLocalizedCities } from "@/server/geo/localized-geo-list";
 import { t } from "@/lib/i18n";
 
 export const GET = storefrontRoute(async (req: Request): Promise<NextResponse> => {
@@ -10,10 +11,7 @@ export const GET = storefrontRoute(async (req: Request): Promise<NextResponse> =
   if (!parsed.success) {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
-  const items = await prisma.city.findMany({
-    where: { provinceId: parsed.data },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true, slug: true, provinceId: true },
-  });
-  return NextResponse.json({ items });
+  const locale = await resolveLocale();
+  const items = await listLocalizedCities(parsed.data, locale);
+  return NextResponse.json({ items, provinceId: parsed.data });
 });

@@ -16,7 +16,7 @@ describe("product cache invalidation", () => {
     const next = original + 11_000;
     await prisma.productVariant.update({ where: { id: variantId }, data: { price: next } });
     await invalidateProduct(product!.id, product!.slug);
-    const summary = await loadProductSummaryUncached("pirahan-mardane-sefid");
+    const summary = await loadProductSummaryUncached("pirahan-mardane-sefid", "fa");
     expect(summary?.variants.find((v) => v.id === variantId)?.unitPrice).toBe(next);
     await prisma.productVariant.update({ where: { id: variantId }, data: { price: original } });
     await invalidateProduct(product!.id, product!.slug);

@@ -1,6 +1,9 @@
 import { CartStatus, ProductStatus } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
+import type { ShopLocale } from "@/i18n/config";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
+import { localizedProductName } from "@/server/content/checkout-snapshots";
 import { prisma } from "@/server/db/prisma";
 import { CouponError, couponLineContext, validateCartCoupon } from "./coupon";
 import { cartTotalWeightGrams, quoteShippingForCart } from "@/server/shipping/quote-cart";
@@ -30,7 +33,20 @@ export type CheckoutQuote = {
   }[];
 };
 
-export async function buildCheckoutQuote(customerId: string, addressId: string, shippingMethodId?: string) {
+export async function buildCheckoutQuote(
+  customerId: string,
+  addressId: string,
+  shippingMethodId?: string,
+  localeOverride?: ShopLocale,
+) {
+  let locale: ShopLocale = localeOverride ?? "fa";
+  if (!localeOverride) {
+    try {
+      locale = (await resolveLocale()) as ShopLocale;
+    } catch {
+      locale = "fa";
+    }
+  }
   const address = await prisma.address.findFirst({
     where: { id: addressId, customerId, deletedAt: null },
   });
@@ -65,9 +81,10 @@ export async function buildCheckoutQuote(customerId: string, addressId: string, 
     if (!v.product.allowBackorder && available < row.quantity) {
       throw new QuoteError("out_of_stock");
     }
+    const productName = await localizedProductName(v.productId, locale);
     items.push({
       variantId: v.id,
-      productName: v.product.name,
+      productName,
       sku: v.sku,
       quantity: row.quantity,
       unitPrice,

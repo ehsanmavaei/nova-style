@@ -7,11 +7,14 @@ const SCAN_DIRS = [
   "server/storefront",
   "server/search",
   "server/cart",
+  "server/checkout",
+  "server/geo",
+  "app/api/geo",
+  "app/api/storefront",
   "app/[locale]/(storefront)",
 ];
 
-
-const FORBIDDEN_SELECT = /product:\s*\{[^}]*\bname:\s*true/s;
+const FORBIDDEN_SELECT = /(?:product|include:\s*\{\s*product)[\s\S]{0,400}?\bname:\s*true/;
 
 function walkTsFiles(dir: string, out: string[] = []): string[] {
   if (!fs.existsSync(dir)) return out;
@@ -31,7 +34,7 @@ describe("storefront content guard", () => {
       for (const file of walkTsFiles(abs)) {
         const relFile = path.relative(ROOT, file).replace(/\\/g, "/");
         const text = fs.readFileSync(file, "utf8");
-        if (FORBIDDEN_SELECT.test(text) && text.includes("product")) {
+        if (FORBIDDEN_SELECT.test(text)) {
           offenders.push(relFile);
         }
       }

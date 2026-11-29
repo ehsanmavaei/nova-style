@@ -1,5 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { ProductStatus } from "@prisma/client";
+import type { ShopLocale } from "@/i18n/config";
+import { getActiveLocale } from "@/lib/i18n";
+import { mapCategoryForStorefront } from "@/server/content/category-map";
 import { prisma } from "@/server/db/prisma";
 
 export type HomeCategoryStripItem = {
@@ -17,7 +20,9 @@ function storefrontCacheEnabled(): boolean {
   return process.env.VITEST !== "true";
 }
 
-async function loadHomeCategoryStripItemsUncached(): Promise<HomeCategoryStripItem[]> {
+const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
+
+async function loadHomeCategoryStripItemsUncached(locale: ShopLocale): Promise<HomeCategoryStripItem[]> {
   const categories = await prisma.category.findMany({
     where: {
       deletedAt: null,
@@ -28,11 +33,11 @@ async function loadHomeCategoryStripItemsUncached(): Promise<HomeCategoryStripIt
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: {
       id: true,
-      name: true,
       slug: true,
       imageKey: true,
       iconName: true,
       showInHomeStripWhenEmpty: true,
+      translations: trLocales(locale),
       children: {
         where: { deletedAt: null, isActive: true },
         select: { id: true },
@@ -104,21 +109,25 @@ async function loadHomeCategoryStripItemsUncached(): Promise<HomeCategoryStripIt
       const count = productIdsByRoot.get(c.id)?.size ?? 0;
       return count > 0 || c.showInHomeStripWhenEmpty;
     })
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      href: `/c/${c.slug}`,
-      imageKey: c.imageKey,
-      iconName: c.iconName,
-    }));
+    .map((c) => {
+      const mapped = mapCategoryForStorefront(c, c.translations, locale);
+      return {
+        id: c.id,
+        name: mapped.name,
+        slug: mapped.slug,
+        href: `/c/${mapped.slug}`,
+        imageKey: c.imageKey,
+        iconName: c.iconName,
+      };
+    });
 }
 
-export function loadHomeCategoryStripItems(): Promise<HomeCategoryStripItem[]> {
+export function loadHomeCategoryStripItems(locale?: ShopLocale): Promise<HomeCategoryStripItem[]> {
+  const loc = locale ?? getActiveLocale();
   if (!storefrontCacheEnabled()) {
-    return loadHomeCategoryStripItemsUncached();
+    return loadHomeCategoryStripItemsUncached(loc);
   }
-  return unstable_cache(loadHomeCategoryStripItemsUncached, ["home-category-strip-v3"], {
+  return unstable_cache(() => loadHomeCategoryStripItemsUncached(loc), ["home-category-strip-v4", loc], {
     revalidate: STOREFRONT_CACHE_SEC,
     tags: ["homepage", "categories"],
   })();
