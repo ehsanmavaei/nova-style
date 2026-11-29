@@ -2,7 +2,6 @@ import { adminRoute } from "@/lib/api/admin-route";
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/server/auth/require-staff";
 import { parseReportRange, runSalesReport, type ReportType } from "@/server/reports/sales";
-import { t } from "@/lib/i18n";
 
 const TYPES = new Set<ReportType>([
   "by_day",
@@ -27,7 +26,7 @@ export const GET = adminRoute(async (req: Request) => {
   const url = new URL(req.url);
   const type = parseType(url.searchParams.get("type"));
   if (!type) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const { from, to } = parseReportRange(
@@ -38,8 +37,8 @@ export const GET = adminRoute(async (req: Request) => {
     return NextResponse.json({ type, from: from.toISOString(), to: to.toISOString(), rows });
   } catch (e) {
     if (e instanceof Error && e.message === "invalid_range") {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
-    return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
+    return NextResponse.json({ code: "generic" }, { status: 500 });
   }
 });

@@ -5,7 +5,6 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { adjustVariantStock } from "@/server/inventory/adjust-stock";
 import { prisma } from "@/server/db/prisma";
-import { t } from "@/lib/i18n";
 
 const schema = z.object({
   variantId: z.string().uuid(),
@@ -23,11 +22,11 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const allowed = [
     StockLogReason.MANUAL,
@@ -35,7 +34,7 @@ export const POST = adminRoute(async (req: Request) => {
     StockLogReason.DAMAGE,
   ] as const;
   if (!allowed.includes(parsed.data.reason as (typeof allowed)[number])) {
-    return NextResponse.json({ error: t("inventory.reasonNotAllowed") }, { status: 400 });
+    return NextResponse.json({ code: "inventory_reason_not_allowed" }, { status: 400 });
   }
   try {
     const before = await prisma.productVariant.findUnique({
@@ -57,8 +56,8 @@ export const POST = adminRoute(async (req: Request) => {
   } catch (e) {
     const code = e instanceof Error ? e.message : "adjust_failed";
     if (code === "variant_not_found") {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
-    return NextResponse.json({ error: t("errors.generic") }, { status: 400 });
+    return NextResponse.json({ code: "generic" }, { status: 400 });
   }
 });

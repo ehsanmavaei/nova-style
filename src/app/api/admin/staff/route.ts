@@ -7,7 +7,6 @@ import { prisma } from "@/server/db/prisma";
 import { ensurePermissionKeysSeeded } from "@/server/rbac/ensure-permissions";
 import { PERMISSION_KEYS } from "@/server/rbac/permissions";
 import { createStaffUser, listRolePermissions, setRolePermissions } from "@/server/staff/manage";
-import { t } from "@/lib/i18n";
 
 const createSchema = z.object({
   phone: z.string().min(10).max(15),
@@ -48,12 +47,12 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   if (body && typeof body === "object" && "permissionKeys" in (body as object)) {
     const parsed = rolePermSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
     await setRolePermissions(
       parsed.data.role,
@@ -63,12 +62,12 @@ export const POST = adminRoute(async (req: Request) => {
   }
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const item = await createStaffUser(parsed.data);
     return NextResponse.json({ item });
   } catch {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 409 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 409 });
   }
 });

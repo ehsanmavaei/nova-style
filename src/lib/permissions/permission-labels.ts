@@ -138,7 +138,11 @@ export function adminErrorText(body: ApiErrorBody, fallback: string): string {
   const code = typeof body?.code === "string" ? body.code.trim() : "";
   if (code) {
     const permission = typeof body?.permission === "string" ? body.permission : undefined;
-    return adminErrorMessage(code, permission ? { permission } : undefined);
+    const max = typeof (body as { max?: unknown })?.max === "string" ? (body as { max: string }).max : undefined;
+    return adminErrorMessage(code, {
+      ...(permission ? { permission } : {}),
+      ...(max ? { max } : {}),
+    });
   }
   const error = typeof body?.error === "string" ? body.error.trim() : "";
   if (error) {

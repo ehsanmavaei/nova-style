@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { patchStaffUser, softDeleteStaffUser } from "@/server/staff/manage";
-import { t } from "@/lib/i18n";
 
 const patchSchema = z.object({
   role: z.nativeEnum(StaffRole).optional(),
@@ -22,23 +21,23 @@ export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const item = await patchStaffUser(id, parsed.data);
     if (!item) {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
     return NextResponse.json({ item });
   } catch (e) {
     if (e instanceof Error && e.message === "last_owner") {
       return NextResponse.json({ error: "last_owner" }, { status: 409 });
     }
-    return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
+    return NextResponse.json({ code: "generic" }, { status: 500 });
   }
 });
 
@@ -49,13 +48,13 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   try {
     const ok = await softDeleteStaffUser(id);
     if (!ok) {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof Error && e.message === "last_owner") {
       return NextResponse.json({ error: "last_owner" }, { status: 409 });
     }
-    return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
+    return NextResponse.json({ code: "generic" }, { status: 500 });
   }
 });

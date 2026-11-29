@@ -7,7 +7,7 @@ import {
   runSalesReport,
   type ReportType,
 } from "@/server/reports/sales";
-import { t } from "@/lib/i18n";
+import { getActiveLocale } from "@/lib/i18n";
 
 const TYPES = new Set<ReportType>([
   "by_day",
@@ -25,7 +25,7 @@ export const GET = adminRoute(async (req: Request) => {
   const url = new URL(req.url);
   const type = url.searchParams.get("type");
   if (!type || !TYPES.has(type as ReportType)) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const reportType = type as ReportType;
   try {
@@ -34,7 +34,7 @@ export const GET = adminRoute(async (req: Request) => {
       url.searchParams.get("to"),
     );
     const rows = await runSalesReport(reportType, from, to);
-    const csv = reportRowsToCsv(reportType, rows);
+    const csv = reportRowsToCsv(reportType, rows, getActiveLocale());
     return new NextResponse(`\uFEFF${csv}`, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
@@ -43,8 +43,8 @@ export const GET = adminRoute(async (req: Request) => {
     });
   } catch (e) {
     if (e instanceof Error && e.message === "invalid_range") {
-      return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
     }
-    return NextResponse.json({ error: t("errors.generic") }, { status: 500 });
+    return NextResponse.json({ code: "generic" }, { status: 500 });
   }
 });

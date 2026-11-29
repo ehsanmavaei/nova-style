@@ -4,7 +4,6 @@ import { RefundKind } from "@prisma/client";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { createOrderRefund } from "@/server/orders/refund-order";
-import { t } from "@/lib/i18n";
 
 const schema = z.object({
   amount: z.number().int().positive(),
@@ -23,11 +22,11 @@ export const POST = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     await createOrderRefund({
@@ -37,6 +36,6 @@ export const POST = adminRoute(async (req: Request, { params }: Params) => {
     });
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: t("errors.generic") }, { status: 409 });
+    return NextResponse.json({ code: "generic" }, { status: 409 });
   }
 });

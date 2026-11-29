@@ -4,7 +4,6 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { createManualPhoneOrder } from "@/server/orders/manual-phone-order";
-import { t } from "@/lib/i18n";
 
 const manualSchema = z.object({
   phone: z.string().min(10).max(15),
@@ -46,16 +45,16 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = manualSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const order = await createManualPhoneOrder(guard.staff.id, parsed.data);
     return NextResponse.json({ order });
   } catch {
-    return NextResponse.json({ error: t("errors.generic") }, { status: 409 });
+    return NextResponse.json({ code: "generic" }, { status: 409 });
   }
 });

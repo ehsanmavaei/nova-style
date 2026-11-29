@@ -5,7 +5,6 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { softDeleteProduct, updateProduct } from "@/server/catalog/products";
-import { t } from "@/lib/i18n";
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(),
@@ -48,7 +47,7 @@ export const GET = adminRoute(async (_req: Request, { params }: Params) => {
     },
   });
   if (!item) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   return NextResponse.json({ item });
 });
@@ -63,20 +62,20 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     const item = await updateProduct(id, parsed.data, guard.staff.id);
     if (!item) {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
     return NextResponse.json({ item });
   } catch {
-    return NextResponse.json({ error: t("catalog.errors.duplicateSlug") }, { status: 409 });
+    return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });
 
@@ -88,7 +87,7 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const id = (await params).id;
   const ok = await softDeleteProduct(id);
   if (!ok) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   return NextResponse.json({ ok: true });
 });

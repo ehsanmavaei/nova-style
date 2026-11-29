@@ -7,7 +7,6 @@ import {
   reorderProductImages,
   setMainProductImage,
 } from "@/server/catalog/product-images";
-import { t } from "@/lib/i18n";
 
 const reorderSchema = z.object({
   order: z.array(z.string().uuid()).min(1),
@@ -29,7 +28,7 @@ export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
 
   const main = mainSchema.safeParse(body);
@@ -39,19 +38,19 @@ export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
       const images = await listAdminProductImages(productId);
       return NextResponse.json({ ok: true, images });
     } catch {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
   }
 
   const parsed = reorderSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   try {
     await reorderProductImages(productId, parsed.data.order);
     const images = await listAdminProductImages(productId);
     return NextResponse.json({ ok: true, images });
   } catch {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
 });

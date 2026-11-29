@@ -10,7 +10,6 @@ import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
   PRODUCT_IMAGE_MAX_BYTES,
 } from "@/lib/catalog/product-images";
-import { t } from "@/lib/i18n";
 
 type Params = { params: Promise<{ id: string; imageId: string }> };
 
@@ -22,7 +21,7 @@ export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const { id: productId, imageId } = await params;
   const ok = await deleteProductImage(productId, imageId);
   if (!ok) {
-    return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
   const images = await listAdminProductImages(productId);
   return NextResponse.json({ ok: true, images });
@@ -39,29 +38,29 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   try {
     form = await req.formData();
   } catch {
-    return NextResponse.json({ error: t("validation.invalidBody") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
   }
 
   const file = form.get("file");
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   if (file.size > PRODUCT_IMAGE_MAX_BYTES) {
-    return NextResponse.json({ error: t("catalog.upload.tooLarge") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_upload_too_large" }, { status: 400 });
   }
   if (!PRODUCT_IMAGE_ALLOWED_TYPES.has(file.type)) {
-    return NextResponse.json({ error: t("catalog.products.imageInvalidType") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_image_invalid_type" }, { status: 400 });
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
   try {
     const ok = await replaceProductImage(productId, imageId, buffer, file.name || "");
     if (!ok) {
-      return NextResponse.json({ error: t("catalog.errors.notFound") }, { status: 404 });
+      return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
     const images = await listAdminProductImages(productId);
     return NextResponse.json({ ok: true, images });
   } catch {
-    return NextResponse.json({ error: t("catalog.products.imageInvalidType") }, { status: 400 });
+    return NextResponse.json({ code: "catalog_image_invalid_type" }, { status: 400 });
   }
 });

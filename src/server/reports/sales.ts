@@ -245,16 +245,21 @@ function withPersianDateColumns(type: ReportType, rows: unknown[]): Record<strin
   });
 }
 
-export function reportRowsToCsv(type: ReportType, rows: unknown[]): string {
+export function reportRowsToCsv(
+  type: ReportType,
+  rows: unknown[],
+  locale: import("@/i18n/config").ShopLocale = "fa",
+): string {
   if (!rows.length) {
     return "";
   }
-  const enriched = withPersianDateColumns(type, rows);
+  const enriched = locale === "fa" ? withPersianDateColumns(type, rows) : rows;
   const first = enriched[0]!;
   const headers = Object.keys(first);
   const lines = [headers.join(",")];
   for (const row of enriched) {
-    lines.push(headers.map((h) => csvEscape(String(row[h] ?? ""))).join(","));
+    const record = row as Record<string, unknown>;
+    lines.push(headers.map((h) => csvEscape(String(record[h] ?? ""))).join(","));
   }
   return lines.join("\n");
 }
