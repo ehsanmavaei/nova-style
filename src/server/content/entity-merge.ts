@@ -33,13 +33,18 @@ export function requireFaRow<T>(bucket: { fa?: T } | undefined, entity: string):
   return bucket.fa;
 }
 
+/** FA translation row, or a legacy `name` from the base table when the row is missing. */
 export function mergedName(
   locale: ShopLocale,
   bucket: { fa?: { name: string }; active?: { name?: string | null } } | undefined,
   entity: string,
+  legacyName?: string | null,
 ): string {
-  const fa = requireFaRow(bucket, entity);
-  return mergeLocalizedField(locale, fa.name, bucket?.active?.name);
+  const faName = bucket?.fa?.name ?? legacyName?.trim();
+  if (!faName) {
+    throw new Error(`missing_fa_${entity}_translation`);
+  }
+  return mergeLocalizedField(locale, faName, bucket?.active?.name);
 }
 
 export function mergedTextField(

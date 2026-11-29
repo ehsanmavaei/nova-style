@@ -34,7 +34,7 @@ export function mapListingProduct(raw: RawListingProduct, locale: ShopLocale) {
     raw.translations.map((t) => ({ ...t, productId: raw.id })),
     locale,
   );
-  const text = localizeProductText(raw.slug, locale, trans.get(raw.id));
+  const text = localizeProductText(raw.slug, locale, trans.get(raw.id), raw);
 
   const img = raw.images[0];
   let imageAlt = text.name;
@@ -44,8 +44,8 @@ export function mapListingProduct(raw: RawListingProduct, locale: ShopLocale) {
       "imageId",
       locale,
     ).get(img.id);
-    const fa = requireFaRow(grouped, "product_image");
-    imageAlt = mergedTextField(locale, fa.alt, grouped?.active?.alt) || text.name;
+    const faAlt = grouped?.fa?.alt ?? img.alt;
+    imageAlt = mergedTextField(locale, faAlt, grouped?.active?.alt) || text.name;
   }
 
   return {

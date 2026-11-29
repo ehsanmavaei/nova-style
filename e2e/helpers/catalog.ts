@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { expect, type APIRequestContext } from "@playwright/test";
 
 /** Slugs from `prisma/starter-catalog-slugs.ts` (seeded in e2e global setup). */
@@ -25,11 +26,23 @@ export async function fetchProductSummary(
   return (await res.json()) as ProductSummary;
 }
 
+function restoreStarterInventoryIfNeeded(body: ProductSummary, slug: string): void {
+  const purchasable = body.variants.some((v) => v.available > 0 || v.allowBackorder);
+  if (purchasable) return;
+  execSync("npx tsx e2e/reset-starter-inventory.ts", {
+    stdio: "pipe",
+    cwd: process.cwd(),
+    env: process.env,
+  });
+}
+
 export async function pickPurchasableVariantId(
   request: APIRequestContext,
   slug: string = STARTER_PRIMARY_SLUG,
 ): Promise<string> {
-  const body = await fetchProductSummary(request, slug);
+  let body = await fetchProductSummary(request, slug);
+  restoreStarterInventoryIfNeeded(body, slug);
+  body = await fetchProductSummary(request, slug);
   const variant =
     body.variants.find((v) => v.available > 0 || v.allowBackorder) ?? body.variants[0];
   expect(variant, `variant for ${slug}`).toBeTruthy();
@@ -38,9 +51,13 @@ export async function pickPurchasableVariantId(
 
 export async function pickAdminInStockVariantId(request: APIRequestContext): Promise<string> {
   for (const slug of FALLBACK_SLUGS) {
-    const res = await request.get(`/api/storefront/products/${slug}/summary`);
+    let res = await request.get(`/api/storefront/products/${slug}/summary`);
     if (!res.ok()) continue;
-    const body = (await res.json()) as ProductSummary;
+    let body = (await res.json()) as ProductSummary;
+    restoreStarterInventoryIfNeeded(body, slug);
+    res = await request.get(`/api/storefront/products/${slug}/summary`);
+    if (!res.ok()) continue;
+    body = (await res.json()) as ProductSummary;
     const variant =
       body.variants.find((v) => v.available > 0 || v.allowBackorder) ?? body.variants[0];
     if (variant) return variant.id;

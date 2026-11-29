@@ -131,6 +131,12 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
     select: {
       id: true,
       slug: true,
+      name: true,
+      shortDescription: true,
+      description: true,
+      seoTitle: true,
+      seoDescription: true,
+      normalizedName: true,
       translations: { where: { locale: { in: ["fa", "en", locale] } } },
     },
   });
@@ -140,12 +146,7 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
       p.translations.map((t) => ({ ...t, productId: p.id })),
       locale,
     );
-    let text;
-    try {
-      text = localizeProductText(p.slug, locale, grouped.get(p.id));
-    } catch {
-      continue;
-    }
+    const text = localizeProductText(p.slug, locale, grouped.get(p.id), p);
     const faRow = grouped.get(p.id)?.fa;
     const enRow = p.translations.find((t) => t.locale === "en");
     const faName = faRow?.name ?? text.name;

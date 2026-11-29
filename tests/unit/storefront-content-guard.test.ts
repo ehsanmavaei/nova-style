@@ -14,7 +14,13 @@ const SCAN_DIRS = [
   "app/[locale]/(storefront)",
 ];
 
-const FORBIDDEN_SELECT = /(?:product|include:\s*\{\s*product)[\s\S]{0,400}?\bname:\s*true/;
+function nestedProductNameWithoutTranslations(text: string): boolean {
+  const hasLegacyName = /\bproduct:\s*\{[\s\S]{0,1800}?\bname:\s*true/.test(text);
+  const hasTranslations =
+    /\bproduct:\s*\{[\s\S]{0,1800}?\btranslations:\s*\{/.test(text) ||
+    /select:\s*\{[\s\S]{0,1800}?\btranslations:\s*\{[\s\S]{0,400}?\bname:\s*true/.test(text);
+  return hasLegacyName && !hasTranslations;
+}
 
 function walkTsFiles(dir: string, out: string[] = []): string[] {
   if (!fs.existsSync(dir)) return out;
@@ -34,7 +40,7 @@ describe("storefront content guard", () => {
       for (const file of walkTsFiles(abs)) {
         const relFile = path.relative(ROOT, file).replace(/\\/g, "/");
         const text = fs.readFileSync(file, "utf8");
-        if (FORBIDDEN_SELECT.test(text)) {
+        if (nestedProductNameWithoutTranslations(text)) {
           offenders.push(relFile);
         }
       }

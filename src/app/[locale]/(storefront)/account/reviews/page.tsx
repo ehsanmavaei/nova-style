@@ -21,6 +21,12 @@ export default async function AccountReviewsPage({ params }: Props) {
         select: {
           id: true,
           slug: true,
+          name: true,
+          shortDescription: true,
+          description: true,
+          seoTitle: true,
+          seoDescription: true,
+          normalizedName: true,
           translations: { where: { locale: { in: [locale, "fa"] } } },
         },
       },
@@ -39,7 +45,7 @@ export default async function AccountReviewsPage({ params }: Props) {
               r.product.translations.map((tr) => ({ ...tr, productId: r.product.id })),
               locale,
             );
-            const text = localizeProductText(r.product.slug, locale, trans.get(r.product.id));
+            const text = localizeProductText(r.product.slug, locale, trans.get(r.product.id), r.product);
             return (
             <li key={r.id} className="rounded border border-gray-200 p-3">
               <Link href={`/p/${text.storefrontSlug}`} className="font-medium text-[var(--color-primary)]">

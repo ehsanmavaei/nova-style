@@ -10,18 +10,20 @@ export async function localizedProductName(productId: string, locale: ShopLocale
       id: true,
       slug: true,
       name: true,
+      shortDescription: true,
+      description: true,
+      seoTitle: true,
+      seoDescription: true,
+      normalizedName: true,
       translations: { where: { locale: { in: [locale, "fa"] } } },
     },
   });
   if (!row) return "";
-  if (!row.translations.some((t) => t.locale === "fa")) {
-    return row.name;
-  }
   const grouped = groupProductTranslations(
     row.translations.map((t) => ({ ...t, productId: row.id })),
     locale,
   );
-  return localizeProductText(row.slug, locale, grouped.get(row.id)).name;
+  return localizeProductText(row.slug, locale, grouped.get(row.id), row).name;
 }
 
 export async function localizedVariantLabel(variantId: string, locale: ShopLocale): Promise<string> {

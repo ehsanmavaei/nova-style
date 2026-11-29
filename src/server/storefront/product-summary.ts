@@ -38,6 +38,12 @@ export async function loadProductSummaryUncached(
     select: {
       id: true,
       slug: true,
+      name: true,
+      shortDescription: true,
+      description: true,
+      seoTitle: true,
+      seoDescription: true,
+      normalizedName: true,
       allowBackorder: true,
       translations: { where: { locale: { in: [locale, "fa"] } } },
       variants: {
@@ -63,7 +69,7 @@ export async function loadProductSummaryUncached(
     product.translations.map((t) => ({ ...t, productId: product.id })),
     locale,
   );
-  const text = localizeProductText(resolved.sharedSlug, locale, grouped.get(product.id));
+  const text = localizeProductText(resolved.sharedSlug, locale, grouped.get(product.id), product);
 
   const now = new Date();
   const variants = product.variants.map((v) => {

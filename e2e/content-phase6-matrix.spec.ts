@@ -60,11 +60,6 @@ test.describe("Phase 6 content locale matrix", () => {
     await openLoggedInCheckout(page, phone, "en");
 
     const variantId = await pickPurchasableVariantId(page.request, STARTER_PRIMARY_SLUG);
-    const addCart = await page.request.post("/api/cart/items", {
-      data: { variantId, quantity: 1 },
-      headers: headersEn,
-    });
-    expect(addCart.ok()).toBeTruthy();
 
     const provRes = await page.request.get("/api/geo/provinces", { headers: headersEn });
     const prov = (await provRes.json()) as { items: { id: string; name: string }[] };
@@ -90,7 +85,16 @@ test.describe("Phase 6 content locale matrix", () => {
 
     const idempotencyKey = `e2e-snapshot-${Date.now()}`;
     const checkoutPayload = await page.evaluate(
-      async ({ addressId, idempotencyKey: key }) => {
+      async ({ addressId, idempotencyKey: key, variantId }) => {
+        const addRes = await fetch("/api/cart/items", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "x-shop-locale": "en" },
+          body: JSON.stringify({ variantId, quantity: 1 }),
+        });
+        if (!addRes.ok) {
+          return { ok: false as const, step: "cart" as const, status: addRes.status, body: await addRes.json() };
+        }
         const quoteRes = await fetch("/api/checkout/quote", {
           method: "POST",
           credentials: "include",
@@ -118,7 +122,7 @@ test.describe("Phase 6 content locale matrix", () => {
         const body = (await checkoutRes.json()) as { order?: { orderId: string } };
         return { ok: checkoutRes.ok, step: "checkout" as const, status: checkoutRes.status, body };
       },
-      { addressId, idempotencyKey },
+      { addressId, idempotencyKey, variantId },
     );
     expect(checkoutPayload.ok, JSON.stringify(checkoutPayload)).toBeTruthy();
     const orderId = checkoutPayload.body!.order!.orderId;

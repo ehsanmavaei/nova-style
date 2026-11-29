@@ -34,6 +34,10 @@ async function loadHomeCategoryStripItemsUncached(locale: ShopLocale): Promise<H
     select: {
       id: true,
       slug: true,
+      name: true,
+      description: true,
+      seoTitle: true,
+      seoDescription: true,
       imageKey: true,
       iconName: true,
       showInHomeStripWhenEmpty: true,

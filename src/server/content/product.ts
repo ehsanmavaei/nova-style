@@ -1,6 +1,9 @@
 import type { ProductTranslation, ShopLocale } from "@prisma/client";
+import { type ProductLegacyColumns, syntheticProductFaRow } from "./fa-legacy-fallback";
 import { mergeLocalizedField, mergeLocalizedOptional } from "./merge-field";
 import { resolveStorefrontSlug } from "./storefront-slug";
+
+export type { ProductLegacyColumns };
 
 type FaEnTranslations = {
   fa?: Pick<
@@ -59,8 +62,9 @@ export function localizeProductText(
   baseSlug: string,
   locale: ShopLocale,
   grouped: FaEnTranslations | undefined,
+  legacy?: ProductLegacyColumns,
 ): LocalizedProductText {
-  const fa = grouped?.fa;
+  const fa = grouped?.fa ?? (legacy ? syntheticProductFaRow(legacy) : undefined);
   if (!fa) {
     throw new Error("missing_fa_product_translation");
   }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickAdminInStockVariantId } from "./helpers/catalog";
 import { ensureStoreDefaultLocaleFa } from "./helpers/store-locale";
 
 const ADMIN_PHONE = process.env.ADMIN_PHONE ?? "09120000000";
@@ -100,6 +101,18 @@ test.describe("admin panel locale Phase 4", () => {
       await expect(page.locator("html"), `lang on ${path}`).toHaveAttribute("lang", "en");
       await assertChromeNoPersian(page, path);
     }
+    const variantId = await pickAdminInStockVariantId(page.request);
+    await page.request.post("/api/admin/orders", {
+      data: {
+        phone: `0914${String(Date.now()).slice(-7)}`,
+        recipientName: "E2E admin locale",
+        addressLine: "Test 1",
+        provinceName: "تهران",
+        cityName: "تهران",
+        shippingTotal: 50_000,
+        lines: [{ variantId, quantity: 1 }],
+      },
+    });
     const firstOrder = page.locator("table tbody tr a[href^='/admin/orders/']").first();
     await page.goto("/admin/orders", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toBeVisible();

@@ -12,6 +12,7 @@ export const storeProductInclude = (locale: ShopLocale) =>
       select: {
         id: true,
         slug: true,
+        name: true,
         translations: translationLocales(locale),
       },
     },
@@ -19,6 +20,7 @@ export const storeProductInclude = (locale: ShopLocale) =>
       select: {
         id: true,
         slug: true,
+        name: true,
         translations: translationLocales(locale),
       },
     },
@@ -52,13 +54,14 @@ function mapNamedEntity(
   translations: Array<{ locale: ShopLocale; name: string; slug?: string | null }>,
   id: string,
   entityLabel: string,
+  legacyName?: string,
 ) {
   const grouped = groupTranslationsByParent(
     translations.map((t) => ({ ...t, entityId: id })),
     "entityId",
     locale,
   ).get(id);
-  const name = mergedName(locale, grouped, entityLabel);
+  const name = mergedName(locale, grouped, entityLabel, legacyName);
   const storefrontSlug = mergedSlug(baseSlug, locale, grouped?.active?.slug ?? null);
   return { id, name, slug: storefrontSlug, sharedSlug: baseSlug };
 }
@@ -73,8 +76,8 @@ function mapImageAlt(
     "imageId",
     locale,
   ).get(image.id);
-  const fa = requireFaRow(grouped, "product_image");
-  const alt = mergedTextField(locale, fa.alt, grouped?.active?.alt) ?? "";
+  const faAlt = grouped?.fa?.alt ?? image.alt;
+  const alt = mergedTextField(locale, faAlt, grouped?.active?.alt) ?? "";
   return alt || productName;
 }
 
@@ -83,10 +86,10 @@ export function mapStoreProduct(raw: RawStoreProduct, locale: ShopLocale) {
     raw.translations.map((t) => ({ ...t, productId: raw.id })),
     locale,
   );
-  const text = localizeProductText(raw.slug, locale, productTrans.get(raw.id));
+  const text = localizeProductText(raw.slug, locale, productTrans.get(raw.id), raw);
 
   const brand = raw.brand
-    ? mapNamedEntity(raw.brand.slug, locale, raw.brand.translations, raw.brand.id, "brand")
+    ? mapNamedEntity(raw.brand.slug, locale, raw.brand.translations, raw.brand.id, "brand", raw.brand.name)
     : null;
 
   const primaryCategory = raw.primaryCategory
@@ -96,6 +99,7 @@ export function mapStoreProduct(raw: RawStoreProduct, locale: ShopLocale) {
         raw.primaryCategory.translations,
         raw.primaryCategory.id,
         "category",
+        raw.primaryCategory.name,
       )
     : null;
 

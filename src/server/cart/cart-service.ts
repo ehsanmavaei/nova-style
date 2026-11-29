@@ -40,6 +40,12 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
                   allowBackorder: true,
                   status: true,
                   deletedAt: true,
+                  name: true,
+                  shortDescription: true,
+                  description: true,
+                  seoTitle: true,
+                  seoDescription: true,
+                  normalizedName: true,
                   translations: { where: { locale: { in: [locale, "fa"] } } },
                 },
               },
@@ -63,7 +69,7 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
         v.product.translations.map((t) => ({ ...t, productId: v.product.id })),
         locale,
       );
-      const localized = localizeProductText(v.product.slug, locale, grouped.get(v.product.id));
+      const localized = localizeProductText(v.product.slug, locale, grouped.get(v.product.id), v.product);
       return {
         id: row.id,
         variantId: v.id,

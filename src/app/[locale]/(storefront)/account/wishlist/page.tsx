@@ -5,7 +5,7 @@ import { groupProductTranslations, localizeProductText } from "@/server/content/
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { prisma } from "@/server/db/prisma";
 import { mediaUrlFromKey } from "@/lib/media";
-import { groupTranslationsByParent, mergedTextField, requireFaRow } from "@/server/content/entity-merge";
+import { groupTranslationsByParent, mergedTextField } from "@/server/content/entity-merge";
 import { t, money } from "@/lib/i18n";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -45,7 +45,7 @@ export default async function AccountWishlistPage({ params }: Props) {
               row.product.translations.map((tr) => ({ ...tr, productId: row.product.id })),
               locale,
             );
-            const text = localizeProductText(row.product.slug, locale, trans.get(row.product.id));
+            const text = localizeProductText(row.product.slug, locale, trans.get(row.product.id), row.product);
             let imageAlt = text.name;
             if (img) {
               const bucket = groupTranslationsByParent(
@@ -53,8 +53,8 @@ export default async function AccountWishlistPage({ params }: Props) {
                 "imageId",
                 locale,
               ).get(img.id);
-              const fa = requireFaRow(bucket, "product_image");
-              imageAlt = mergedTextField(locale, fa.alt, bucket?.active?.alt) || text.name;
+              const faAlt = bucket?.fa?.alt ?? img.alt;
+              imageAlt = mergedTextField(locale, faAlt, bucket?.active?.alt) || text.name;
             }
             return (
               <li key={row.id} className="flex gap-3 rounded border border-gray-200 p-3 text-sm">
