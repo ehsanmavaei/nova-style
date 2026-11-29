@@ -6,7 +6,12 @@ import { recordProductSlugRedirect } from "./slug-redirect";
 import { invalidateProduct } from "@/server/cache/invalidate-product";
 import { logActivity } from "@/server/activity/write";
 import { upsertProductFaTranslation } from "@/server/content/sync-fa-product";
-import { upsertProductFaTranslationDb, upsertProductImageFaTranslation } from "@/server/content/sync-fa";
+import {
+  type Db,
+  upsertProductFaTranslationDb,
+  upsertProductImageFaTranslation,
+  upsertProductSpecFaTranslation,
+} from "@/server/content/sync-fa";
 
 export type VariantInput = {
   id?: string;
@@ -90,6 +95,15 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
   const slug = input.slug?.trim() || existing.slug;
   if (slug !== existing.slug) {
     await recordProductSlugRedirect(existing.slug, slug);
+    const localeSlugs = await prisma.productTranslation.findMany({
+      where: { productId: id, slug: { not: null } },
+      select: { slug: true },
+    });
+    for (const row of localeSlugs) {
+      if (row.slug && row.slug !== slug) {
+        await recordProductSlugRedirect(row.slug, slug);
+      }
+    }
   }
   const publishedAt =
     input.status === ProductStatus.PUBLISHED && !existing.publishedAt ? new Date() : existing.publishedAt;
@@ -201,34 +215,111 @@ export async function softDeleteProduct(id: string): Promise<boolean> {
   return true;
 }
 
+async function uniqueProductTranslationSlug(
+  db: Db,
+  locale: string,
+  base: string | null | undefined,
+  suffix: string,
+) {
+  if (!base?.trim()) return null;
+  let candidate = `${base}-copy-${suffix}`;
+  for (let i = 0; i < 8; i++) {
+    const clash = await db.productTranslation.findFirst({
+      where: { locale: locale as "fa" | "en", slug: candidate },
+      select: { id: true },
+    });
+    if (!clash) return candidate;
+    candidate = `${base}-copy-${suffix}-${i + 1}`;
+  }
+  return `${base}-copy-${suffix}-${Date.now()}`;
+}
+
 export async function duplicateProduct(id: string) {
   const source = await prisma.product.findFirst({
     where: { id, deletedAt: null },
     include: {
+      translations: true,
+      specs: { include: { translations: true } },
       variants: { where: { deletedAt: null } },
-      images: { orderBy: { sortOrder: "asc" } },
+      images: { orderBy: { sortOrder: "asc" }, include: { translations: true } },
       categories: true,
     },
   });
   if (!source) {
     return null;
   }
-  const newSlug = `${source.slug}-copy-${Date.now()}`;
-  return prisma.product.create({
-    data: {
-      name: `${source.name} (کپی)`,
-      slug: newSlug,
-      normalizedName: normalizeProductSearchName(source.name),
-      primaryCategoryId: source.primaryCategoryId,
-      brandId: source.brandId,
-      status: ProductStatus.DRAFT,
-      shortDescription: source.shortDescription,
-      description: source.description,
-      categories: {
-        create: source.categories.map((c) => ({ categoryId: c.categoryId })),
+  const suffix = String(Date.now());
+  const newSlug = `${source.slug}-copy-${suffix}`;
+
+  return prisma.$transaction(async (tx) => {
+    const created = await tx.product.create({
+      data: {
+        name: `${source.name} (کپی)`,
+        slug: newSlug,
+        normalizedName: normalizeProductSearchName(source.name),
+        primaryCategoryId: source.primaryCategoryId,
+        brandId: source.brandId,
+        status: ProductStatus.DRAFT,
+        shortDescription: source.shortDescription,
+        description: source.description,
+        seoTitle: source.seoTitle,
+        seoDescription: source.seoDescription,
+        categories: {
+          create: source.categories.map((c) => ({ categoryId: c.categoryId })),
+        },
+        variants: {
+          create: source.variants.map((v, idx) => ({
+            sku: `${v.sku}-copy-${suffix}-${idx + 1}`,
+            price: v.price,
+            salePrice: v.salePrice,
+            saleStartsAt: v.saleStartsAt,
+            saleEndsAt: v.saleEndsAt,
+            onHand: 0,
+            sortOrder: idx,
+          })),
+        },
       },
-      images: {
-        create: source.images.map((img) => ({
+      include: { variants: true },
+    });
+
+    await upsertProductFaTranslationDb(tx, created);
+
+    for (const tr of source.translations) {
+      if (tr.locale === "fa") {
+        await tx.productTranslation.update({
+          where: { productId_locale: { productId: created.id, locale: "fa" } },
+          data: {
+            name: tr.name.includes("(کپی)") ? tr.name : `${tr.name} (کپی)`,
+            shortDescription: tr.shortDescription,
+            description: tr.description,
+            seoTitle: tr.seoTitle,
+            seoDescription: tr.seoDescription,
+            normalizedName: tr.normalizedName,
+            slug: await uniqueProductTranslationSlug(tx, "fa", tr.slug ?? newSlug, suffix),
+          },
+        });
+        continue;
+      }
+      const localeSlug = await uniqueProductTranslationSlug(tx, tr.locale, tr.slug, suffix);
+      await tx.productTranslation.create({
+        data: {
+          productId: created.id,
+          locale: tr.locale,
+          name: tr.name,
+          shortDescription: tr.shortDescription,
+          description: tr.description,
+          seoTitle: tr.seoTitle,
+          seoDescription: tr.seoDescription,
+          normalizedName: tr.normalizedName,
+          slug: localeSlug,
+        },
+      });
+    }
+
+    for (const img of source.images) {
+      const newImg = await tx.productImage.create({
+        data: {
+          productId: created.id,
           alt: img.alt,
           sortOrder: img.sortOrder,
           width: img.width,
@@ -236,21 +327,38 @@ export async function duplicateProduct(id: string) {
           keyThumb: img.keyThumb,
           keyMd: img.keyMd,
           keyLg: img.keyLg,
-        })),
-      },
-      variants: {
-        create: source.variants.map((v, idx) => ({
-          sku: `${v.sku}-copy-${idx + 1}`,
-          price: v.price,
-          salePrice: v.salePrice,
-          saleStartsAt: v.saleStartsAt,
-          saleEndsAt: v.saleEndsAt,
-          onHand: 0,
-          sortOrder: idx,
-        })),
-      },
-    },
-    include: { variants: true },
+        },
+      });
+      for (const tr of img.translations) {
+        await tx.productImageTranslation.create({
+          data: { imageId: newImg.id, locale: tr.locale, alt: tr.alt },
+        });
+      }
+      if (img.translations.length === 0) {
+        await upsertProductImageFaTranslation(tx, newImg);
+      }
+    }
+
+    for (const spec of source.specs) {
+      const newSpec = await tx.productSpec.create({
+        data: {
+          productId: created.id,
+          name: spec.name,
+          value: spec.value,
+          sortOrder: spec.sortOrder,
+        },
+      });
+      for (const tr of spec.translations) {
+        await tx.productSpecTranslation.create({
+          data: { specId: newSpec.id, locale: tr.locale, name: tr.name, value: tr.value },
+        });
+      }
+      if (spec.translations.length === 0) {
+        await upsertProductSpecFaTranslation(tx, { id: newSpec.id, name: newSpec.name, value: newSpec.value });
+      }
+    }
+
+    return created;
   });
 }
 
