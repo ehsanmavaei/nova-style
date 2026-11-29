@@ -15,6 +15,13 @@ export const REQUIRED_CSV_HEADERS = [
   "images",
 ] as const;
 
+export const OPTIONAL_EN_CSV_HEADERS = [
+  "name_en",
+  "short_description_en",
+  "description_en",
+  "product_slug_en",
+] as const;
+
 export type RequiredCsvHeader = (typeof REQUIRED_CSV_HEADERS)[number];
 
 export function isOptionColumn(header: string): boolean {

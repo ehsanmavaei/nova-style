@@ -1,5 +1,5 @@
 import { prisma } from "@/server/db/prisma";
-import { REQUIRED_CSV_HEADERS } from "./constants";
+import { OPTIONAL_EN_CSV_HEADERS, REQUIRED_CSV_HEADERS } from "./constants";
 
 function escapeCsv(value: string): string {
   if (/[",\n\r]/.test(value)) {
@@ -14,7 +14,7 @@ export async function buildProductsCsv(): Promise<string> {
     select: { slug: true },
   });
   const optionHeaders = attributes.map((a) => `option_${a.slug}`);
-  const headers = [...REQUIRED_CSV_HEADERS, ...optionHeaders];
+  const headers = [...REQUIRED_CSV_HEADERS, ...OPTIONAL_EN_CSV_HEADERS, ...optionHeaders];
 
   const variants = await prisma.productVariant.findMany({
     where: { deletedAt: null, product: { deletedAt: null } },
@@ -25,6 +25,7 @@ export async function buildProductsCsv(): Promise<string> {
           brand: true,
           primaryCategory: true,
           images: { orderBy: { sortOrder: "asc" } },
+          translations: { where: { locale: "en" }, take: 1 },
         },
       },
       values: { include: { attributeValue: { include: { attribute: true } } } },
@@ -35,6 +36,7 @@ export async function buildProductsCsv(): Promise<string> {
 
   for (const v of variants) {
     const p = v.product;
+    const en = p.translations[0];
     const images = p.images.map((i) => i.keyLg).join(";");
     const optionCells = attributes.map((attr) => {
       const link = v.values.find((vv) => vv.attributeValue.attribute.slug === attr.slug);
@@ -48,6 +50,10 @@ export async function buildProductsCsv(): Promise<string> {
       escapeCsv(p.status),
       escapeCsv(p.shortDescription ?? ""),
       escapeCsv(p.description ?? ""),
+      escapeCsv(en?.name ?? ""),
+      escapeCsv(en?.shortDescription ?? ""),
+      escapeCsv(en?.description ?? ""),
+      escapeCsv(en?.slug ?? ""),
       escapeCsv(v.sku),
       String(v.price),
       v.salePrice != null ? String(v.salePrice) : "",

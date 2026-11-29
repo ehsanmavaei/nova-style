@@ -26,6 +26,10 @@ export type ParsedProductGroup = {
   productStatus: ProductStatus;
   shortDescription: string;
   description: string;
+  nameEn?: string;
+  shortDescriptionEn?: string;
+  descriptionEn?: string;
+  slugEn?: string;
   variants: {
     line: number;
     sku: string;
@@ -222,6 +226,10 @@ export function validateCsvImport(
         productStatus: productStatusRaw as ProductStatus,
         shortDescription: cells.short_description ?? "",
         description: cells.description ?? "",
+        nameEn: cells.name_en?.trim() || undefined,
+        shortDescriptionEn: cells.short_description_en?.trim() || undefined,
+        descriptionEn: cells.description_en?.trim() || undefined,
+        slugEn: cells.product_slug_en?.trim() || undefined,
         variants: [],
       };
       groups.set(productSlug, group);

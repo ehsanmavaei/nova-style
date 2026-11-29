@@ -1,5 +1,6 @@
 import { ProductStatus } from "@prisma/client";
-import { normalizeProductSearchName } from "@/lib/persian/normalize-text";
+import { normalizeProductSearchName, normalizeEnglishSearchName } from "@/lib/persian/normalize-text";
+import { upsertProductFaTranslationDb, upsertProductImageFaTranslation } from "@/server/content/sync-fa";
 import { prisma } from "@/server/db/prisma";
 import { fetchRemoteImageBuffer } from "@/lib/catalog/image-url";
 import { processAndStoreProductImage } from "@/server/storage/image-pipeline";
@@ -57,6 +58,28 @@ export async function importValidatedCatalog(
           categories: { create: { categoryId: category.id } },
         },
       });
+      await upsertProductFaTranslationDb(tx, product);
+      if (group.nameEn) {
+        await tx.productTranslation.upsert({
+          where: { productId_locale: { productId: product.id, locale: "en" } },
+          create: {
+            productId: product.id,
+            locale: "en",
+            name: group.nameEn,
+            shortDescription: group.shortDescriptionEn ?? null,
+            description: group.descriptionEn ?? null,
+            normalizedName: normalizeEnglishSearchName(group.nameEn),
+            slug: group.slugEn ?? null,
+          },
+          update: {
+            name: group.nameEn,
+            shortDescription: group.shortDescriptionEn ?? null,
+            description: group.descriptionEn ?? null,
+            normalizedName: normalizeEnglishSearchName(group.nameEn),
+            slug: group.slugEn ?? null,
+          },
+        });
+      }
 
       const imageBuffers: { buffer: Buffer; sortOrder: number }[] = [];
       let imageOrder = 0;
@@ -80,7 +103,7 @@ export async function importValidatedCatalog(
 
       for (const { buffer, sortOrder } of imageBuffers) {
         const processed = await processAndStoreProductImage(buffer);
-        await tx.productImage.create({
+        const img = await tx.productImage.create({
           data: {
             productId: product.id,
             sortOrder,
@@ -92,6 +115,7 @@ export async function importValidatedCatalog(
             keyLg: processed.keyLg,
           },
         });
+        await upsertProductImageFaTranslation(tx, img);
       }
 
       let variantOrder = 0;
