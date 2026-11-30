@@ -21,6 +21,7 @@ type Section = {
   sortOrder: number;
   isVisible: boolean;
   config?: Record<string, unknown>;
+  translations?: Array<{ locale: string; config: Record<string, unknown> }>;
 };
 
 export function AdminHomepageSections() {
@@ -118,7 +119,10 @@ export function AdminHomepageSections() {
               onClick={() => {
                 setCopySection(s);
                 setConfigFa(JSON.stringify(s.config ?? {}, null, 2));
-                setConfigEn({ config: "" });
+                const enRow = s.translations?.find((tr) => tr.locale === "en");
+                setConfigEn({
+                  config: enRow ? JSON.stringify(enRow.config ?? {}, null, 2) : "",
+                });
               }}
             >
               {t("admin.content.homepage.editCopy", { defaultValue: "Copy" })}
@@ -166,14 +170,14 @@ export function AdminHomepageSections() {
             setCopySaving(true);
             void (async () => {
               try {
-                let config: Record<string, unknown> = {};
-                let enConfig: Record<string, unknown> | undefined;
+                let config: Record<string, unknown>;
                 try {
                   config = JSON.parse(configFa) as Record<string, unknown>;
                 } catch {
                   setError(t("validation.invalidInput"));
                   return;
                 }
+                let enConfig: Record<string, unknown> | undefined;
                 if (configEn.config?.trim()) {
                   try {
                     enConfig = JSON.parse(configEn.config) as Record<string, unknown>;
@@ -182,10 +186,16 @@ export function AdminHomepageSections() {
                     return;
                   }
                 }
+                const body: { config: Record<string, unknown>; en?: { config: Record<string, unknown> } } = {
+                  config,
+                };
+                if (enConfig) {
+                  body.en = { config: enConfig };
+                }
                 const res = await fetch(`/api/admin/homepage-sections/${copySection.id}`, {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ config, en: enConfig ? { config: enConfig } : {} }),
+                  body: JSON.stringify(body),
                 });
                 if (!res.ok) {
                   setError(await readAdminError(res, t("errors.generic")));

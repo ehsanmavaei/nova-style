@@ -23,7 +23,10 @@ const patchSchema = z.object({
 export const GET = adminRoute(async () => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
-  const items = await prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } });
+  const items = await prisma.homepageSection.findMany({
+    orderBy: { sortOrder: "asc" },
+    include: { translations: true },
+  });
   return NextResponse.json({ items });
 });
 

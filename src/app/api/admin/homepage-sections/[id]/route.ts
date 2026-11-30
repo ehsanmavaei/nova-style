@@ -8,6 +8,7 @@ import { prisma } from "@/server/db/prisma";
 import { upsertHomepageSectionFaTranslation } from "@/server/content/sync-fa";
 import { homepageSectionEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncHomepageSectionEnTranslation } from "@/server/content/sync-en";
+import { parseHomepageSectionConfig, ADMIN_HOMEPAGE_CONFIG_INVALID } from "@/lib/admin/homepage-config-validate";
 
 const putSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),
@@ -32,20 +33,40 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   if (!parsed.success) {
     return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
+
+  const existing = await prisma.homepageSection.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
+  }
+
+  let config: Record<string, string> | undefined;
+  if (parsed.data.config !== undefined) {
+    const checked = parseHomepageSectionConfig(existing.type, parsed.data.config);
+    if (!checked.ok) {
+      return NextResponse.json({ code: ADMIN_HOMEPAGE_CONFIG_INVALID }, { status: 400 });
+    }
+    config = checked.value;
+  }
+
+  let enConfig: Record<string, string> | undefined;
+  if (parsed.data.en?.config !== undefined) {
+    const checked = parseHomepageSectionConfig(existing.type, parsed.data.en.config);
+    if (!checked.ok) {
+      return NextResponse.json({ code: ADMIN_HOMEPAGE_CONFIG_INVALID }, { status: 400 });
+    }
+    enConfig = checked.value;
+  }
+
   try {
     const item = await prisma.$transaction(async (tx) => {
-      const existing = await tx.homepageSection.findUnique({ where: { id } });
-      if (!existing) {
-        throw new Error("missing");
-      }
-      const config =
-        parsed.data.config !== undefined
-          ? (parsed.data.config as Prisma.InputJsonValue)
+      const resolvedConfig =
+        config !== undefined
+          ? (config as Prisma.InputJsonValue)
           : (existing.config as Prisma.InputJsonValue);
       const updated = await tx.homepageSection.update({
         where: { id },
         data: {
-          ...(parsed.data.config !== undefined ? { config } : {}),
+          ...(config !== undefined ? { config: resolvedConfig } : {}),
           ...(parsed.data.isVisible !== undefined ? { isVisible: parsed.data.isVisible } : {}),
           ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
         },
@@ -58,7 +79,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         await syncHomepageSectionEnTranslation(
           tx,
           updated.id,
-          (parsed.data.en?.config ?? null) as Prisma.InputJsonValue | null,
+          (enConfig ?? null) as Prisma.InputJsonValue | null,
         );
       }
       return updated;
