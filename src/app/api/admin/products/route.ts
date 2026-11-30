@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
-import { createProduct } from "@/server/catalog/products";
+import { createProduct, LocaleSlugConflictError } from "@/server/catalog/products";
+import { productEnPayloadSchema } from "@/lib/admin/locale-payload";
 
 const variantSchema = z.object({
   sku: z.string().min(1).max(120),
@@ -25,6 +26,9 @@ const schema = z.object({
   scheduledAt: z.string().nullable().optional(),
   shortDescription: z.string().max(2000).optional(),
   description: z.string().max(20000).optional(),
+  seoTitle: z.string().max(500).optional().nullable(),
+  seoDescription: z.string().max(1000).optional().nullable(),
+  en: productEnPayloadSchema,
   variants: z.array(variantSchema).min(1),
 });
 
@@ -77,7 +81,10 @@ export const POST = adminRoute(async (req: Request) => {
   try {
     const item = await createProduct(parsed.data);
     return NextResponse.json({ item }, { status: 201 });
-  } catch {
+  } catch (e) {
+    if (e instanceof LocaleSlugConflictError) {
+      return NextResponse.json({ code: e.code }, { status: 409 });
+    }
     return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

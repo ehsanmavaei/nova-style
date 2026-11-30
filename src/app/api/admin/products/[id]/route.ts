@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
-import { softDeleteProduct, updateProduct } from "@/server/catalog/products";
+import { LocaleSlugConflictError, softDeleteProduct, updateProduct } from "@/server/catalog/products";
+import { productEnPayloadSchema } from "@/lib/admin/locale-payload";
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(),
@@ -26,6 +27,9 @@ const schema = z.object({
   scheduledAt: z.string().nullable().optional(),
   shortDescription: z.string().max(2000).optional(),
   description: z.string().max(20000).optional(),
+  seoTitle: z.string().max(500).optional().nullable(),
+  seoDescription: z.string().max(1000).optional().nullable(),
+  en: productEnPayloadSchema,
   variants: z.array(variantSchema).min(1),
 });
 
@@ -43,7 +47,8 @@ export const GET = adminRoute(async (_req: Request, { params }: Params) => {
       brand: true,
       primaryCategory: true,
       variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } },
-      images: { orderBy: { sortOrder: "asc" } },
+      images: { orderBy: { sortOrder: "asc" }, include: { translations: true } },
+      translations: true,
     },
   });
   if (!item) {
@@ -74,7 +79,10 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
       return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
     }
     return NextResponse.json({ item });
-  } catch {
+  } catch (e) {
+    if (e instanceof LocaleSlugConflictError) {
+      return NextResponse.json({ code: e.code }, { status: 409 });
+    }
     return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

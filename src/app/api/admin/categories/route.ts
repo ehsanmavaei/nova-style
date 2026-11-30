@@ -8,6 +8,9 @@ import { slugifyPersian } from "@/lib/catalog/slug";
 import { assertCanEnableHomeCard } from "@/server/catalog/category-home-cards";
 import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categories";
 import { upsertCategoryFaTranslation } from "@/server/content/sync-fa";
+import { categoryEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { assertCategoryLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
+import { syncCategoryEnTranslation } from "@/server/content/sync-en";
 
 const writeSchema = z.object({
   name: z.string().min(1).max(200),
@@ -26,6 +29,7 @@ const writeSchema = z.object({
     }),
   showInHomeStripWhenEmpty: z.boolean().optional(),
   showInHomeCards: z.boolean().optional(),
+  en: categoryEnPayloadSchema,
 });
 
 export const GET = adminRoute(async () => {
@@ -84,11 +88,18 @@ export const POST = adminRoute(async (req: Request) => {
         description: created.description,
         slug: created.slug,
       });
+      if (parsed.data.en !== undefined) {
+        await assertCategoryLocaleSlugUnique(tx, "en", parsed.data.en?.slug, created.id);
+        await syncCategoryEnTranslation(tx, created.id, parsed.data.en);
+      }
       return created;
     });
     revalidateCategoryStorefront();
     return NextResponse.json({ item: row }, { status: 201 });
-  } catch {
+  } catch (e) {
+    if (e instanceof LocaleSlugConflictError) {
+      return NextResponse.json({ code: e.code }, { status: 409 });
+    }
     return NextResponse.json({ code: "catalog_duplicate_slug" }, { status: 409 });
   }
 });

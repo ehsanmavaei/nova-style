@@ -12,6 +12,8 @@ import {
   upsertProductImageFaTranslation,
   upsertProductSpecFaTranslation,
 } from "@/server/content/sync-fa";
+import { assertProductLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
+import { syncProductEnTranslation, type ProductEnInput } from "@/server/content/sync-en";
 
 export type VariantInput = {
   id?: string;
@@ -34,8 +36,13 @@ export type ProductWriteInput = {
   scheduledAt?: string | null;
   shortDescription?: string;
   description?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  en?: ProductEnInput | null;
   variants: VariantInput[];
 };
+
+export { LocaleSlugConflictError };
 
 function parseOptionalDate(s: string | null | undefined): Date | null {
   if (!s) {
@@ -62,6 +69,8 @@ export async function createProduct(input: ProductWriteInput) {
         publishedAt,
         shortDescription: input.shortDescription?.trim() || null,
         description: input.description?.trim() || null,
+        seoTitle: input.seoTitle?.trim() || null,
+        seoDescription: input.seoDescription?.trim() || null,
         categories: { create: { categoryId: input.primaryCategoryId } },
         variants: {
           create: input.variants.map((v, idx) => ({
@@ -79,6 +88,10 @@ export async function createProduct(input: ProductWriteInput) {
       include: { variants: true },
     });
     await upsertProductFaTranslationDb(tx, row);
+    if (input.en !== undefined) {
+      await assertProductLocaleSlugUnique(tx, "en", input.en?.slug, row.id);
+      await syncProductEnTranslation(tx, row.id, input.en);
+    }
     return row;
   });
   return created;
@@ -123,6 +136,8 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
         publishedAt,
         shortDescription: input.shortDescription?.trim() || null,
         description: input.description?.trim() || null,
+        seoTitle: input.seoTitle?.trim() || null,
+        seoDescription: input.seoDescription?.trim() || null,
       },
     });
 
@@ -159,6 +174,10 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
     const synced = await tx.product.findUnique({ where: { id } });
     if (synced) {
       await upsertProductFaTranslationDb(tx, synced);
+      if (input.en !== undefined) {
+        await assertProductLocaleSlugUnique(tx, "en", input.en?.slug, id);
+        await syncProductEnTranslation(tx, id, input.en);
+      }
     }
   });
 
