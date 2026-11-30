@@ -93,17 +93,22 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
   function openAltEditor(img: ProductImageRow) {
     setAltEditor(img);
     setAltFa(img.alt);
-    setAltEn({});
+    setAltEn(img.enAlt ? { alt: img.enAlt } : {});
   }
 
   async function saveAlt() {
     if (!altEditor) return;
     setAltSaving(true);
     try {
+      const payload: { alt: string; en?: { alt?: string } } = { alt: altFa };
+      const enAlt = altEn.alt?.trim() ?? "";
+      if (enAlt || altEditor.enAlt?.trim()) {
+        payload.en = { alt: enAlt };
+      }
       const res = await fetch(`/api/admin/products/${productId}/images/${altEditor.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ alt: altFa, en: { alt: altEn.alt ?? "" } }),
+        body: JSON.stringify(payload),
       });
       const j = (await res.json()) as ImagesMutationResponse;
       if (res.ok) {

@@ -6,6 +6,7 @@ import { LocalizedFields } from "@/components/admin/localized-fields";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { enPayloadIfAny } from "@/lib/admin/en-payload";
 import { adminErrorText } from "@/lib/permissions/permission-labels";
 
 type SpecRow = {
@@ -54,7 +55,11 @@ export function ProductSpecsEditor({ productId }: { productId: string }) {
     const res = await fetch(`/api/admin/products/${productId}/specs/${row.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: row.name, value: row.value, en: row.en }),
+      body: JSON.stringify({
+        name: row.name,
+        value: row.value,
+        ...(enPayloadIfAny(row.en) ? { en: enPayloadIfAny(row.en) } : {}),
+      }),
     });
     if (!res.ok) {
       toast.show(adminErrorText((await res.json()) as { code?: string }, t("errors.generic")), "error");

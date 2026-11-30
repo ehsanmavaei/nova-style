@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { enPayloadIfAny } from "@/lib/admin/en-payload";
 import { useToast } from "@/components/ui/toast";
 
 type TagRow = { id: string; name: string; slug: string };
@@ -29,20 +30,24 @@ export function TagsAdminPanel({ initial }: { initial: TagRow[] }) {
     setName(row.name);
     setSlug(row.slug);
     setEn({});
-    setOpen(true);
     const res = await fetch(`/api/admin/tags/${row.id}`);
     if (res.ok) {
       const j = (await res.json()) as { item?: { translations?: Array<{ locale: string; name: string }> } };
       const tr = j.item?.translations?.find((x) => x.locale === "en");
       if (tr) setEn({ name: tr.name });
     }
+    setOpen(true);
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
-      const body = { name: name.trim(), slug: slug.trim() || undefined, en };
+      const body = {
+        name: name.trim(),
+        slug: slug.trim() || undefined,
+        ...(enPayloadIfAny(en) ? { en: enPayloadIfAny(en) } : {}),
+      };
       const res = await fetch(editId ? `/api/admin/tags/${editId}` : "/api/admin/tags", {
         method: editId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },

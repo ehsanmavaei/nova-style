@@ -18,6 +18,7 @@ export type ProductImageRow = {
   keyMd: string;
   keyLg: string;
   alt: string;
+  enAlt?: string;
   sortOrder: number;
   version?: string;
   thumbUrl?: string;

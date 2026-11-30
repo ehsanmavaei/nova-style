@@ -14,7 +14,7 @@ export default async function EditProductPage({ params }: Props) {
       where: { id, deletedAt: null },
       include: {
         variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } },
-        images: { orderBy: { sortOrder: "asc" } },
+        images: { orderBy: { sortOrder: "asc" }, include: { translations: true } },
         translations: true,
       },
     }),
@@ -63,6 +63,7 @@ export default async function EditProductPage({ params }: Props) {
           keyMd: i.keyMd,
           keyLg: i.keyLg,
           alt: i.alt,
+          enAlt: pickTranslationFields(i.translations, "en", ["alt"]).alt ?? "",
           sortOrder: i.sortOrder,
         })),
       }}
