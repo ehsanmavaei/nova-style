@@ -20,11 +20,13 @@ describe("product EN translation sync", () => {
     });
     expect(en?.name).toBe("EN Name");
 
+    const variant = product.variants[0];
+    if (!variant) throw new Error("expected variant");
     await updateProduct(product.id, {
       name: product.name,
       primaryCategoryId: category.id,
       status: ProductStatus.DRAFT,
-      variants: [{ sku: `SKU-${slug}`, price: 10_000, onHand: 1 }],
+      variants: [{ id: variant.id, sku: variant.sku, price: 10_000, onHand: 1 }],
       en: {},
     });
     const gone = await prisma.productTranslation.findUnique({
