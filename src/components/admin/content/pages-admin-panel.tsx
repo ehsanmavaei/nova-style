@@ -10,9 +10,17 @@ import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { useToast } from "@/components/ui/toast";
 
-type PageRow = { id: string; title: string; slug: string; isPublished: boolean };
+type PageRow = {
+  id: string;
+  title: string;
+  slug: string;
+  isPublished: boolean;
+  enStatus: EnCompletenessStatus;
+};
 
 export function PagesAdminPanel({ initial }: { initial: PageRow[] }) {
   const { t } = useShopI18n();
@@ -118,15 +126,28 @@ export function PagesAdminPanel({ initial }: { initial: PageRow[] }) {
       <Card className="divide-y divide-gray-100 p-0">
         {initial.map((row) => (
           <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <div>
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{row.title}</span>
+              <EnStatusBadge status={row.enStatus} />
               <span className="ms-2 text-xs text-gray-500" dir="ltr">
                 /{row.slug}
               </span>
             </div>
-            <Button type="button" variant="secondary" onClick={() => void openEdit(row)}>
-              {t("catalog.products.edit")}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {row.isPublished ? (
+                <a
+                  href={`/en/page/${row.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-[var(--color-primary)] hover:underline"
+                >
+                  {t("admin.localized.viewStorefrontEn")}
+                </a>
+              ) : null}
+              <Button type="button" variant="secondary" onClick={() => void openEdit(row)}>
+                {t("catalog.products.edit")}
+              </Button>
+            </div>
           </div>
         ))}
       </Card>

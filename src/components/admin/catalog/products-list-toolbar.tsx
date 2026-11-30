@@ -12,10 +12,11 @@ type Props = {
   q: string;
   categoryId: string;
   status: string;
+  missingEn: boolean;
   categories: CategoryOption[];
 };
 
-export function ProductsListToolbar({ q, categoryId, status, categories }: Props) {
+export function ProductsListToolbar({ q, categoryId, status, missingEn, categories }: Props) {
   const { t } = useShopI18n();
   return (
     <form method="get" className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
@@ -51,15 +52,27 @@ export function ProductsListToolbar({ q, categoryId, status, categories }: Props
           ))}
         </Select>
       </div>
+      <div className="min-w-[10rem] flex-1">
+        <label className="mb-1 block text-xs font-medium text-gray-600" htmlFor="products-missing-en">
+          {t("admin.localized.enStatus.missing")}
+        </label>
+        <Select id="products-missing-en" name="missingEn" defaultValue={missingEn ? "1" : ""}>
+          <option value="">{t("catalog.products.allStatuses")}</option>
+          <option value="1">{t("admin.localized.filterMissingEn")}</option>
+        </Select>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit">{t("store.filters.apply")}</Button>
-        {q || categoryId || status ? (
+        {q || categoryId || status || missingEn ? (
           <ButtonLink href="/admin/products" variant="secondary">
             {t("catalog.products.clearFilters")}
           </ButtonLink>
         ) : null}
       </div>
       <div className="flex flex-1 flex-wrap justify-end gap-2 lg:ms-auto">
+        <ButtonLink href="/api/admin/products/export-missing-en" variant="secondary">
+          {t("admin.localized.filterMissingEn")} CSV
+        </ButtonLink>
         <ButtonLink href="/admin/products/import" variant="secondary">
           {t("admin.nav.importCsv")}
         </ButtonLink>

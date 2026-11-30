@@ -2,12 +2,19 @@ import { prisma } from "@/server/db/prisma";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { BannersAdminPanel, type BannerRow } from "@/components/admin/banners/banners-admin-panel";
 import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
+import { EnListFilter } from "@/components/admin/en-list-filter";
+import { BANNER_EN_KEYS, translationEnStatus } from "@/lib/admin/entity-en-fields";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 
-export default async function AdminBannersPage() {
+type Props = { searchParams: Promise<{ missingEn?: string }> };
+
+export default async function AdminBannersPage({ searchParams }: Props) {
   await loadAdminRequestI18n();
+  const missingEn = (await searchParams).missingEn === "1";
   const [banners, categories, pages] = await Promise.all([
     prisma.banner.findMany({
+      where: missingEn ? { translations: { none: { locale: "en" } } } : undefined,
       orderBy: [{ placement: "asc" }, { sortOrder: "asc" }],
       include: { translations: true },
     }),
@@ -50,11 +57,16 @@ export default async function AdminBannersPage() {
     startsAt: b.startsAt?.toISOString() ?? null,
     endsAt: b.endsAt?.toISOString() ?? null,
     translations: b.translations,
+    enStatus: translationEnStatus(
+      b.translations.find((t) => t.locale === "en") ?? null,
+      BANNER_EN_KEYS,
+    ) as EnCompletenessStatus,
   }));
 
   return (
     <div className="space-y-6">
       <AdminPageHeader titleKey="admin.content.banners.title" descriptionKey="admin.content.banners.description" />
+      <EnListFilter basePath="/admin/banners" missingEn={missingEn} />
       <BannersAdminPanel initialBanners={initialBanners} linkOptions={linkOptions} />
     </div>
   );

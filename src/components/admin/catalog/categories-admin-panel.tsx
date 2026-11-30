@@ -22,7 +22,9 @@ import { categoryImageThumbUrl } from "@/lib/catalog/category-image-url";
 import { normalizeLatinSlugInput } from "@/lib/catalog/slug";
 import { MAX_HOME_CATEGORY_CARDS } from "@/lib/catalog/category-home-cards";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 
 export type CategoryAdminRow = {
   id: string;
@@ -36,6 +38,7 @@ export type CategoryAdminRow = {
   showInHomeStripWhenEmpty: boolean;
   showInHomeCards: boolean;
   isActive: boolean;
+  enStatus: EnCompletenessStatus;
 };
 
 type ParentOption = { id: string; name: string };
@@ -279,6 +282,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
                   <Th>{t("catalog.categories.slug")}</Th>
                   <Th>{t("catalog.categories.parent")}</Th>
                   <Th className="w-16">{t("catalog.categories.sortOrder")}</Th>
+                  <Th>{t("admin.localized.tabEn")}</Th>
                   <Th className="w-28">{t("catalog.products.rowActions")}</Th>
                 </Tr>
               </THead>
@@ -316,6 +320,9 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
                       </Td>
                       <Td>{row.parentName ?? "—"}</Td>
                       <Td>{row.sortOrder}</Td>
+                      <Td>
+                        <EnStatusBadge status={row.enStatus} />
+                      </Td>
                       <Td>
                         <div className="flex gap-1">
                           <button type="button" className="btn-icon" aria-label={t("catalog.categories.edit")} onClick={() => openEdit(row)}>

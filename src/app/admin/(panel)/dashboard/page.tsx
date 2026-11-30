@@ -16,6 +16,7 @@ import { prisma } from "@/server/db/prisma";
 import { OrderStatus } from "@prisma/client";
 import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 import { getDashboardSnapshot, reportSalesByDay } from "@/server/reports/sales";
+import { countProductsMissingEn } from "@/server/admin/count-products-missing-en";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { DashboardSalesChart } from "@/components/admin/dashboard/dashboard-sales-chart";
 import { KpiStatCard } from "@/components/admin/dashboard/kpi-stat-card";
@@ -24,7 +25,7 @@ export default async function AdminDashboardPage() {
   const { locale, st, money: fmtMoney, qty: fmtQty } = await getAdminRscI18n();
   const weekAgo = new Date(Date.now() - 7 * 86_400_000);
 
-  const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders] = await Promise.all([
+  const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders, missingEnProducts] = await Promise.all([
     prisma.order.count({ where: { needsManualAction: true } }),
     prisma.order.count({ where: { status: OrderStatus.PENDING_PAYMENT } }),
     getDashboardSnapshot(),
@@ -35,13 +36,14 @@ export default async function AdminDashboardPage() {
       take: 10,
       select: { id: true, number: true, phone: true, manualActionNote: true },
     }),
+    countProductsMissingEn(),
   ]);
 
   return (
     <div className="space-y-6">
       <AdminPageHeader titleKey="admin.dashboard.title" />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         <KpiStatCard
           accent="amber"
           label={st("admin.dashboard.needsManual")}
@@ -76,6 +78,14 @@ export default async function AdminDashboardPage() {
           value={fmtMoney(snapshot.sales.month)}
           icon={<CalendarRange className="h-5 w-5" aria-hidden />}
         />
+        <Link href="/admin/products?missingEn=1" className="block">
+          <KpiStatCard
+            accent="amber"
+            label={st("admin.localized.dashboardMissingEnProducts")}
+            value={fmtQty(missingEnProducts)}
+            icon={<PackageMinus className="h-5 w-5" aria-hidden />}
+          />
+        </Link>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">

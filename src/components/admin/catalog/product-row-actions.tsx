@@ -9,10 +9,11 @@ import { MoreVertical, Pencil, ExternalLink } from "lucide-react";
 type Props = {
   productId: string;
   slug: string;
+  enSlug?: string;
   published: boolean;
 };
 
-export function ProductRowActions({ productId, slug, published }: Props) {
+export function ProductRowActions({ productId, slug, enSlug, published }: Props) {
   const { t } = useShopI18n();
 
   const [open, setOpen] = useState(false);
@@ -54,17 +55,30 @@ export function ProductRowActions({ productId, slug, published }: Props) {
             {t("catalog.products.edit")}
           </Link>
           {published ? (
-            <a
-              role="menuitem"
-              href={`/p/${slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="menu-item"
-              onClick={() => setOpen(false)}
-            >
-              <ExternalLink className="h-4 w-4 text-gray-500" aria-hidden />
-              {t("catalog.products.viewStorefront")}
-            </a>
+            <>
+              <a
+                role="menuitem"
+                href={`/fa/p/${slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <ExternalLink className="h-4 w-4 text-gray-500" aria-hidden />
+                {t("catalog.products.viewStorefront")}
+              </a>
+              <a
+                role="menuitem"
+                href={`/en/p/${enSlug?.trim() || slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <ExternalLink className="h-4 w-4 text-gray-500" aria-hidden />
+                {t("admin.localized.viewStorefrontEn")}
+              </a>
+            </>
           ) : null}
         </div>
       ) : null}

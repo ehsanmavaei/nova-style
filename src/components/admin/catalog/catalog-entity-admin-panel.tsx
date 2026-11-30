@@ -15,7 +15,9 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 
 export type CatalogEntityRow = {
   id: string;
@@ -23,6 +25,7 @@ export type CatalogEntityRow = {
   slug: string;
   parentName?: string | null;
   parentId?: string | null;
+  enStatus: EnCompletenessStatus;
 };
 
 type ParentOption = { id: string; name: string };
@@ -209,6 +212,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
                   <Th>{labels.name}</Th>
                   <Th>{labels.slug}</Th>
                   {kind === "category" ? <Th>{labels.parent}</Th> : null}
+                  <Th>{t("admin.localized.tabEn")}</Th>
                   <Th className="w-28">{t("catalog.products.rowActions")}</Th>
                 </Tr>
               </THead>
@@ -220,6 +224,9 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
                       <span dir="ltr">{row.slug}</span>
                     </Td>
                     {kind === "category" ? <Td>{row.parentName ?? "—"}</Td> : null}
+                    <Td>
+                      <EnStatusBadge status={row.enStatus} />
+                    </Td>
                     <Td>
                       <div className="flex gap-1">
                         <button

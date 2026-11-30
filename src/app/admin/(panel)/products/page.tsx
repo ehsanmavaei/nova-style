@@ -13,11 +13,14 @@ import { ProductsListToolbar } from "@/components/admin/catalog/products-list-to
 import { ProductStatusBadge } from "@/components/admin/catalog/product-status-badge";
 import { ProductRowActions } from "@/components/admin/catalog/product-row-actions";
 import { ProductsTablePagination } from "@/components/admin/catalog/products-table-pagination";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import { PRODUCT_EN_KEYS, translationEnStatus } from "@/lib/admin/entity-en-fields";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 
 const PAGE_SIZE = 20;
 
 type Props = {
-  searchParams: Promise<{ q?: string; category?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; status?: string; page?: string; missingEn?: string }>;
 };
 
 function parsePage(raw: string | undefined) {
@@ -31,6 +34,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const q = (sp.q ?? "").trim();
   const categoryId = (sp.category ?? "").trim();
   const statusRaw = (sp.status ?? "").trim();
+  const missingEn = sp.missingEn === "1";
   const requestedPage = parsePage(sp.page);
 
   const statusValues = new Set<string>(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]);
@@ -47,6 +51,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       : {}),
     ...(categoryId ? { primaryCategoryId: categoryId } : {}),
     ...(statusValues.has(statusRaw) ? { status: statusRaw as ProductStatus } : {}),
+    ...(missingEn ? { translations: { none: { locale: "en" } } } : {}),
   };
 
   const [total, categories] = await Promise.all([
@@ -68,6 +73,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       take: PAGE_SIZE,
       include: {
         primaryCategory: { select: { name: true } },
+        translations: { where: { locale: "en" } },
         images: { orderBy: { sortOrder: "asc" }, take: 1 },
         variants: {
           where: { deletedAt: null, isActive: true },
@@ -80,6 +86,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   if (q) queryForPagination.set("q", q);
   if (categoryId) queryForPagination.set("category", categoryId);
   if (statusRaw) queryForPagination.set("status", statusRaw);
+  if (missingEn) queryForPagination.set("missingEn", "1");
   if (page > 1) queryForPagination.set("page", String(page));
 
   const rows = products.map((p) => {
@@ -89,10 +96,13 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       (sum, v) => sum + availableToSell(v.onHand, v.reserved),
       0,
     );
-    return { product: p, minPrice, stock };
+    const enTr = p.translations[0];
+    const enStatus = translationEnStatus(enTr ?? null, PRODUCT_EN_KEYS) as EnCompletenessStatus;
+    const enSlug = enTr?.slug ?? undefined;
+    return { product: p, minPrice, stock, enStatus, enSlug };
   });
 
-  const hasFilters = Boolean(q || categoryId || statusRaw);
+  const hasFilters = Boolean(q || categoryId || statusRaw || missingEn);
 
   return (
     <div className="space-y-6">
@@ -105,6 +115,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         q={q}
         categoryId={categoryId}
         status={statusRaw}
+        missingEn={missingEn}
         categories={categories}
       />
 
@@ -134,13 +145,14 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   <Th>{st("catalog.products.price")}</Th>
                   <Th>{st("catalog.products.stock")}</Th>
                   <Th>{st("catalog.products.status")}</Th>
+                  <Th>{st("admin.localized.tabEn")}</Th>
                   <Th className="w-12 text-center">
                     <span className="sr-only">{st("catalog.products.rowActions")}</span>
                   </Th>
                 </Tr>
               </THead>
               <TBody>
-                {rows.map(({ product: p, minPrice, stock }) => (
+                {rows.map(({ product: p, minPrice, stock, enStatus, enSlug }) => (
                   <Tr key={p.id}>
                     <Td>
                       {p.images[0] ? (
@@ -184,10 +196,14 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     <Td>
                       <ProductStatusBadge status={p.status} />
                     </Td>
+                    <Td>
+                      <EnStatusBadge status={enStatus} />
+                    </Td>
                     <Td className="text-center">
                       <ProductRowActions
                         productId={p.id}
                         slug={p.slug}
+                        enSlug={enSlug}
                         published={p.status === "PUBLISHED"}
                       />
                     </Td>

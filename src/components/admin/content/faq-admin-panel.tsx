@@ -10,9 +10,17 @@ import { adminErrorText } from "@/lib/permissions/permission-labels";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { useToast } from "@/components/ui/toast";
 
-type FaqRow = { id: string; question: string; sortOrder: number; isPublished: boolean };
+type FaqRow = {
+  id: string;
+  question: string;
+  sortOrder: number;
+  isPublished: boolean;
+  enStatus: EnCompletenessStatus;
+};
 
 export function FaqAdminPanel({ initial }: { initial: FaqRow[] }) {
   const { t } = useShopI18n();
@@ -90,7 +98,10 @@ export function FaqAdminPanel({ initial }: { initial: FaqRow[] }) {
       <Card className="divide-y divide-gray-100 p-0">
         {initial.map((row) => (
           <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <span>{row.question}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{row.question}</span>
+              <EnStatusBadge status={row.enStatus} />
+            </div>
             <Button type="button" variant="secondary" onClick={() => void openEdit(row)}>
               {t("catalog.products.edit")}
             </Button>

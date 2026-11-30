@@ -18,7 +18,9 @@ import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
+import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 
 const BANNER_FORM_ID = "banner-admin-form";
 
@@ -36,6 +38,7 @@ export type BannerRow = {
   sortOrder: number;
   startsAt: string | null;
   endsAt: string | null;
+  enStatus: EnCompletenessStatus;
 };
 
 const FIXED_ROUTE_DEFS = [
@@ -299,7 +302,10 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
                 ) : null}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-gray-900">{b.title}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium text-gray-900">{b.title}</p>
+                  <EnStatusBadge status={b.enStatus} />
+                </div>
                 <p className="truncate text-xs text-gray-500">
                   {b.placement}
                   {b.link ? ` · ${b.link}` : ""}
