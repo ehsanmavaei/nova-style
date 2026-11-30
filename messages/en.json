@@ -539,6 +539,24 @@
       "save": "Save",
       "saved": "Saved."
     },
+    "localized": {
+      "tabsLabel": "Content language",
+      "tabFa": "Farsi",
+      "tabEn": "English",
+      "enBadge": "{filled} of {total} fields filled",
+      "enBadgeTitle": "English field completeness",
+      "enFallbackHint": "Empty: Farsi text is shown",
+      "copyFromFa": "Copy from Farsi",
+      "enStatus": {
+        "complete": "Complete",
+        "partial": "Partial",
+        "missing": "Missing"
+      },
+      "filterMissingEn": "Missing English",
+      "viewStorefrontEn": "View on storefront (EN)",
+      "storeContentTitle": "Store copy",
+      "dashboardMissingEnProducts": "Products missing English"
+    },
     "theme": {
       "title": "Theme settings",
       "primary": "Primary color",

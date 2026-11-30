@@ -539,6 +539,24 @@
       "save": "ذخیره",
       "saved": "ذخیره شد."
     },
+    "localized": {
+      "tabsLabel": "زبان محتوا",
+      "tabFa": "فارسی",
+      "tabEn": "انگلیسی",
+      "enBadge": "{filled} از {total} فیلد پر شده",
+      "enBadgeTitle": "تکمیل محتوای انگلیسی",
+      "enFallbackHint": "خالی: متن فارسی نمایش داده می‌شود",
+      "copyFromFa": "کپی از فارسی",
+      "enStatus": {
+        "complete": "کامل",
+        "partial": "ناقص",
+        "missing": "بدون انگلیسی"
+      },
+      "filterMissingEn": "بدون انگلیسی",
+      "viewStorefrontEn": "مشاهده در فروشگاه (انگلیسی)",
+      "storeContentTitle": "متن فروشگاه",
+      "dashboardMissingEnProducts": "محصولات بدون انگلیسی"
+    },
     "theme": {
       "title": "تنظیمات تم",
       "primary": "رنگ اصلی",
