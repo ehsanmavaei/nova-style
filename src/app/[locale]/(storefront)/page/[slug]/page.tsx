@@ -4,6 +4,7 @@ import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { resolvePublishedPageIdBySlug } from "@/server/content/resolve-page-slug";
 import { loadCmsPageById } from "@/server/storefront/load-cms-page";
+import { cmsPageHrefLanguages } from "@/server/seo/entity-hreflang";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildStorefrontMetadata(locale, `/page/${page.slug}`, {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? undefined,
+    hreflangLanguages: await cmsPageHrefLanguages(pageId),
   });
 }
 

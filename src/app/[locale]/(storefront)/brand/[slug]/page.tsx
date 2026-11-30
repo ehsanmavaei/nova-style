@@ -7,14 +7,34 @@ import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t } from "@/lib/i18n";
 import { listBrandProducts } from "@/server/storefront/catalog-listing";
+import { brandHrefLanguages } from "@/server/seo/entity-hreflang";
+import { prisma } from "@/server/db/prisma";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+import type { ShopLocale } from "@/i18n/config";
+
+async function resolveBrandId(slug: string, locale: ShopLocale) {
+  const byLocale = await prisma.brandTranslation.findFirst({
+    where: { locale, slug, brand: { deletedAt: null, isActive: true } },
+    select: { brandId: true },
+  });
+  if (byLocale) return byLocale.brandId;
+  const byShared = await prisma.brand.findFirst({
+    where: { slug, deletedAt: null, isActive: true },
+    select: { id: true },
+  });
+  return byShared?.id ?? null;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = bindRequestI18nFromParam(raw);
-  return buildStorefrontMetadata(locale, `/brand/${slug}`, {
-    title: `${slug} | ${t("store.meta.brand")}`,
+  const data = await listBrandProducts(slug, {}, locale);
+  const brandId = await resolveBrandId(slug, locale);
+  return buildStorefrontMetadata(locale, `/brand/${data?.brand.slug ?? slug}`, {
+    title: data ? `${data.brand.name} | ${t("store.meta.brand")}` : slug,
+    hreflangLanguages: brandId ? await brandHrefLanguages(brandId) : undefined,
   });
 }
 

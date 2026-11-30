@@ -9,8 +9,14 @@ import { ListingPagination } from "@/components/storefront/listing-pagination";
 import { ListingViewToggle } from "@/components/storefront/listing-view-toggle";
 import { JsonLd } from "@/components/storefront/json-ld";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
+import { categoryListingSeoPolicy } from "@/lib/seo/listing-meta";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t } from "@/lib/i18n";
+import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
+import { categoryHrefLanguages } from "@/server/seo/entity-hreflang";
+import { prisma } from "@/server/db/prisma";
 import { listProductsInCategory, type ListingSort } from "@/server/storefront/catalog-listing";
 
 export const revalidate = 300;
@@ -46,12 +52,29 @@ function parseFilters(sp: Record<string, string | string[] | undefined>) {
   };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = bindRequestI18nFromParam(raw);
-  return buildStorefrontMetadata(locale, `/c/${slug}`, {
-    title: `${slug} | ${t("store.meta.listing")}`,
-    description: t("store.meta.listingDescription"),
+  const sp = await searchParams;
+  const { noindex } = categoryListingSeoPolicy(sp);
+  const categoryId = await resolveActiveCategoryIdBySlug(slug, locale);
+  const row = categoryId
+    ? await prisma.category.findFirst({
+        where: { id: categoryId, deletedAt: null, isActive: true },
+        select: {
+          id: true,
+          slug: true,
+          translations: { where: { locale: { in: [locale, "fa"] } } },
+        },
+      })
+    : null;
+  const category = row ? mapCategoryForStorefront(row, row.translations, locale) : null;
+  const canonicalSlug = category?.slug ?? slug;
+  return buildStorefrontMetadata(locale, `/c/${canonicalSlug}`, {
+    title: category?.seoTitle ?? (category ? `${category.name} | ${t("store.meta.listing")}` : slug),
+    description: category?.seoDescription ?? category?.description ?? t("store.meta.listingDescription"),
+    noindex,
+    hreflangLanguages: categoryId ? await categoryHrefLanguages(categoryId) : undefined,
   });
 }
 
@@ -66,14 +89,10 @@ export default async function CategoryListingPage({ params, searchParams }: Prop
     notFound();
   }
 
-  const breadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: t("store.bottom.home"), item: "/" },
-      { "@type": "ListItem", position: 2, name: data.category.name },
-    ],
-  };
+  const breadcrumb = breadcrumbJsonLd(locale, [
+    { name: t("store.bottom.home"), href: "/" },
+    { name: data.category.name },
+  ]);
 
   return (
     <main className={`${novaStorefrontMain} overflow-x-hidden`}>

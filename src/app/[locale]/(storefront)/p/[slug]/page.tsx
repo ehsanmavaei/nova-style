@@ -12,8 +12,12 @@ import { BackInStockForm } from "@/components/storefront/back-in-stock-form";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { availableToSell } from "@/lib/inventory/availability";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
+import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/json-ld";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { mediaUrlFromKey } from "@/lib/media";
 import { t } from "@/lib/i18n";
+import { productHrefLanguages } from "@/server/seo/entity-hreflang";
+import { resolvePublishedProductIdBySlug } from "@/server/content/resolve-product-slug";
 import { NovaProductCarousel } from "@/components/storefront/nova/product-carousel";
 import { maybeRedirectSlug } from "@/server/storefront/slug-redirect-page";
 import { NovaSectionHeading, NovaTitleIcon } from "@/components/storefront/nova/section-heading";
@@ -34,9 +38,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) {
     return { title: t("pages.notFound.title") };
   }
-  return buildStorefrontMetadata(locale, `/p/${slug}`, {
+  const resolved = await resolvePublishedProductIdBySlug(slug, locale);
+  const hreflangLanguages = resolved ? await productHrefLanguages(resolved.productId) : undefined;
+  const hero = product.images[0];
+  const ogImageUrl = hero?.keyLg ? mediaUrlFromKey(hero.keyLg) : undefined;
+  return buildStorefrontMetadata(locale, `/p/${product.slug}`, {
     title: product.seoTitle ?? product.name,
     description: product.seoDescription ?? product.shortDescription ?? undefined,
+    hreflangLanguages,
+    ogImageUrl,
   });
 }
 
@@ -78,28 +88,28 @@ export default async function ProductPage({ params, searchParams }: Props) {
     };
   });
 
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: t("store.bottom.home"), item: "/" },
-      ...(product.primaryCategory
-        ? [
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: product.primaryCategory.name,
-              item: `/c/${product.primaryCategory.slug}`,
-            },
-          ]
-        : []),
-      { "@type": "ListItem", position: 3, name: product.name },
-    ],
-  };
+  const crumbs = breadcrumbJsonLd(locale, [
+    { name: t("store.bottom.home"), href: "/" },
+    ...(product.primaryCategory
+      ? [{ name: product.primaryCategory.name, href: `/c/${product.primaryCategory.slug}` }]
+      : []),
+    { name: product.name },
+  ]);
+  const hero = product.images[0];
+  const productLd = productJsonLd({
+    locale,
+    name: product.name,
+    description: product.description ?? product.shortDescription,
+    slug: product.slug,
+    imageUrl: hero?.keyLg ? mediaUrlFromKey(hero.keyLg) : undefined,
+    unitPriceToman: effectiveUnitPriceToman(selected, now),
+    inStock: availableToSell(selected.onHand, selected.reserved) > 0 || product.allowBackorder,
+  });
 
   return (
     <main className={`${novaStorefrontMain} overflow-x-hidden pb-28`}>
       <JsonLd data={crumbs} />
+      <JsonLd data={productLd} />
       <NovaBreadcrumb
         items={[
           { label: t("store.bottom.home"), href: "/" },
