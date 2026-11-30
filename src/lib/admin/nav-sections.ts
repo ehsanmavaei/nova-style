@@ -14,6 +14,7 @@ export const ADMIN_NAV_SECTIONS: {
       "/admin/categories",
       "/admin/brands",
       "/admin/attributes",
+      "/admin/tags",
       "/admin/products/import",
     ],
   },
@@ -33,11 +34,15 @@ export const ADMIN_NAV_SECTIONS: {
       "/admin/menus",
       "/admin/reviews",
       "/admin/questions",
+      "/admin/pages",
+      "/admin/faq",
     ],
   },
   {
     titleKey: "admin.nav.section.reportsSettings",
     hrefs: [
+      "/admin/discounts",
+      "/admin/shipping",
       "/admin/reports",
       "/admin/activity",
       "/admin/staff",
