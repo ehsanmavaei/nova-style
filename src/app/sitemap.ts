@@ -1,19 +1,33 @@
 import type { MetadataRoute } from "next";
 import { ProductStatus } from "@prisma/client";
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, type ShopLocale } from "@/i18n/config";
 import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
+import { buildEntityHrefLanguages } from "@/lib/seo/page-metadata";
 import { appBaseUrl } from "@/lib/seo/app-url";
+import { pathsPerLocale } from "@/server/seo/locale-slug-paths";
 import { prisma } from "@/server/db/prisma";
 
 export const dynamic = "force-dynamic";
 
-function urlsForPath(
-  path: string,
-  extra?: Omit<MetadataRoute.Sitemap[number], "url">,
+type SlugTr = { locale: string; slug: string | null };
+
+function langMapForEntity(
+  kind: "product" | "category" | "brand" | "page",
+  baseSlug: string,
+  translations: SlugTr[],
+): Record<string, string> {
+  return buildEntityHrefLanguages(pathsPerLocale(kind, baseSlug, translations));
+}
+
+function entriesForLanguages(
+  pathsByLocale: Record<ShopLocale, string>,
+  languages: Record<string, string>,
+  extra?: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">,
 ): MetadataRoute.Sitemap {
   const base = appBaseUrl();
   return LOCALES.map((locale) => ({
-    url: `${base}${localizeStorefrontPath(path, locale)}`,
+    url: `${base}${localizeStorefrontPath(pathsByLocale[locale], locale)}`,
+    alternates: { languages },
     ...extra,
   }));
 }
@@ -42,54 +56,73 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ]);
 
-  function slugForLocale(
-    baseSlug: string,
-    translations: { locale: string; slug: string | null }[],
-    locale: (typeof LOCALES)[number],
-  ): string {
-    const row = translations.find((t) => t.locale === locale);
-    return row?.slug?.trim() || baseSlug;
-  }
+  const base = appBaseUrl();
+  const staticLanguages = (() => {
+    const languages: Record<string, string> = {};
+    for (const loc of LOCALES) {
+      languages[loc] = `${base}${localizeStorefrontPath("/", loc)}`;
+    }
+    languages["x-default"] = languages.fa!;
+    return languages;
+  })();
 
-  const staticEntries = [
-    ...urlsForPath("/", { changeFrequency: "daily", priority: 1 }),
-    ...urlsForPath("/search", { changeFrequency: "weekly", priority: 0.5 }),
+  const staticExtra = [
+    ...entriesForLanguages(
+      { fa: "/", en: "/" },
+      staticLanguages,
+      { changeFrequency: "daily", priority: 1 },
+    ),
+    ...LOCALES.map((locale) => ({
+      url: `${base}${localizeStorefrontPath("/search", locale)}`,
+      alternates: {
+        languages: {
+          fa: `${base}${localizeStorefrontPath("/search", "fa")}`,
+          en: `${base}${localizeStorefrontPath("/search", "en")}`,
+          "x-default": `${base}${localizeStorefrontPath("/search", "fa")}`,
+        },
+      },
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
+    ...LOCALES.map((locale) => ({
+      url: `${base}${localizeStorefrontPath("/faq", locale)}`,
+      alternates: {
+        languages: {
+          fa: `${base}${localizeStorefrontPath("/faq", "fa")}`,
+          en: `${base}${localizeStorefrontPath("/faq", "en")}`,
+          "x-default": `${base}${localizeStorefrontPath("/faq", "fa")}`,
+        },
+      },
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    })),
   ];
 
   return [
-    ...staticEntries,
-    ...categories.flatMap((c) =>
-      LOCALES.map((locale) =>
-        urlsForPath(`/c/${slugForLocale(c.slug, c.translations, locale)}`, {
-          changeFrequency: "weekly",
-          priority: 0.7,
-        }).find((e) => e.url.includes(`/${locale}/`)),
-      ).filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e)),
-    ),
-    ...brands.flatMap((b) =>
-      LOCALES.map((locale) =>
-        urlsForPath(`/brand/${slugForLocale(b.slug, b.translations, locale)}`, {
-          changeFrequency: "weekly",
-          priority: 0.6,
-        }).find((e) => e.url.includes(`/${locale}/`)),
-      ).filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e)),
-    ),
-    ...products.flatMap((p) =>
-      LOCALES.map((locale) =>
-        urlsForPath(`/p/${slugForLocale(p.slug, p.translations, locale)}`, {
-          lastModified: p.updatedAt,
-          changeFrequency: "weekly",
-          priority: 0.8,
-        }).find((e) => e.url.includes(`/${locale}/`)),
-      ).filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e)),
-    ),
-    ...pages.flatMap((p) =>
-      LOCALES.map((locale) =>
-        urlsForPath(`/page/${slugForLocale(p.slug, p.translations, locale)}`, {
-          changeFrequency: "monthly",
-          priority: 0.4,
-        }).find((e) => e.url.includes(`/${locale}/`)),
-      ).filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e)),
-    ),
+    ...staticExtra,
+    ...products.flatMap((p) => {
+      const paths = pathsPerLocale("product", p.slug, p.translations);
+      const languages = langMapForEntity("product", p.slug, p.translations);
+      return entriesForLanguages(paths, languages, {
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      });
+    }),
+    ...categories.flatMap((c) => {
+      const paths = pathsPerLocale("category", c.slug, c.translations);
+      const languages = langMapForEntity("category", c.slug, c.translations);
+      return entriesForLanguages(paths, languages, { changeFrequency: "weekly", priority: 0.7 });
+    }),
+    ...brands.flatMap((b) => {
+      const paths = pathsPerLocale("brand", b.slug, b.translations);
+      const languages = langMapForEntity("brand", b.slug, b.translations);
+      return entriesForLanguages(paths, languages, { changeFrequency: "weekly", priority: 0.6 });
+    }),
+    ...pages.flatMap((p) => {
+      const paths = pathsPerLocale("page", p.slug, p.translations);
+      const languages = langMapForEntity("page", p.slug, p.translations);
+      return entriesForLanguages(paths, languages, { changeFrequency: "monthly", priority: 0.4 });
+    }),
   ];
 }
