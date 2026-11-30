@@ -75,6 +75,42 @@ export async function localizedShippingMethodName(methodId: string, locale: Shop
   return mergedTextField(locale, fa.name, grouped?.active?.name) ?? fa.name;
 }
 
+export async function localizedShippingZoneName(zoneId: string, locale: ShopLocale): Promise<string> {
+  const zone = await prisma.shippingZone.findUnique({
+    where: { id: zoneId },
+    include: { translations: { where: { locale: { in: [locale, "fa"] } } } },
+  });
+  if (!zone) return "";
+  const grouped = groupTranslationsByParent(
+    zone.translations.map((t) => ({ ...t, zoneId: zone.id })),
+    "zoneId",
+    locale,
+  ).get(zone.id);
+  if (!grouped?.fa) {
+    return zone.name;
+  }
+  const fa = grouped.fa;
+  return mergedTextField(locale, fa.name, grouped?.active?.name) ?? fa.name;
+}
+
+export async function localizedDiscountName(discountId: string, locale: ShopLocale): Promise<string> {
+  const discount = await prisma.discount.findUnique({
+    where: { id: discountId },
+    include: { translations: { where: { locale: { in: [locale, "fa"] } } } },
+  });
+  if (!discount) return "";
+  const grouped = groupTranslationsByParent(
+    discount.translations.map((t) => ({ ...t, discountId: discount.id })),
+    "discountId",
+    locale,
+  ).get(discount.id);
+  if (!grouped?.fa) {
+    return discount.name;
+  }
+  const fa = grouped.fa;
+  return mergedTextField(locale, fa.name, grouped?.active?.name) ?? fa.name;
+}
+
 export async function localizedGeoName(
   kind: "province" | "city",
   id: string,
