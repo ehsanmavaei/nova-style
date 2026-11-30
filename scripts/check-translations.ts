@@ -118,6 +118,12 @@ const PAIRS: Pair[] = [
       LEFT JOIN "CityTranslation" t ON t."cityId" = c.id AND t.locale = 'fa'
       WHERE t.id IS NULL`,
   },
+  {
+    entity: "SmsTemplate",
+    missingSql: `SELECT s.id, s.event FROM "SmsTemplate" s
+      LEFT JOIN "SmsTemplateTranslation" t ON t."templateId" = s.id AND t.locale = 'fa'
+      WHERE t.id IS NULL`,
+  },
 ];
 
 async function main() {

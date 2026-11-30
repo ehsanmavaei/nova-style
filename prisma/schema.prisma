@@ -958,11 +958,24 @@ model NewsletterSubscriber {
 }
 
 model SmsTemplate {
-  id               String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  event            String  @unique
+  id               String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event            String                   @unique
+  /// Deprecated: use `SmsTemplateTranslation` (FA). Kept for admin compatibility; Phase 9.
   body             String
   providerTemplate String?
-  isActive         Boolean @default(true)
+  isActive         Boolean                  @default(true)
+  translations     SmsTemplateTranslation[]
+}
+
+model SmsTemplateTranslation {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  templateId String       @db.Uuid
+  template   SmsTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  locale     ShopLocale
+  body       String
+
+  @@unique([templateId, locale])
+  @@index([templateId])
 }
 
 model SmsLog {

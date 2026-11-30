@@ -36,15 +36,27 @@ const SMS_EVENTS = [
 ] as const;
 
 const DEFAULT_SMS_BODIES: Record<(typeof SMS_EVENTS)[number], string> = {
-  OTP: "کد ورود: {code}",
-  ORDER_PLACED: "سفارش {number} ثبت شد.",
-  PAYMENT_FAILED: "پرداخت سفارش {number} ناموفق بود.",
-  SHIPPED: "سفارش {number} ارسال شد. رهگیری: {tracking}",
-  DELIVERED: "سفارش {number} تحویل شد.",
-  BACK_IN_STOCK: "{product} موجود شد.",
-  OWNER_NEW_ORDER: "سفارش جدید {number}",
-  OWNER_LOW_STOCK: "موجودی کم: {sku}",
-  OWNER_NEEDS_ACTION: "سفارش {number} نیازمند اقدام",
+  OTP: "کد ورود {storeName}: {code}",
+  ORDER_PLACED: "سفارش {orderNumber} ثبت شد. مجموع: {total}. {link}",
+  PAYMENT_FAILED: "پرداخت سفارش {orderNumber} ناموفق بود. {link}",
+  SHIPPED: "سفارش {orderNumber} ارسال شد. رهگیری: {trackingCode}. {link}",
+  DELIVERED: "سفارش {orderNumber} تحویل شد. {link}",
+  BACK_IN_STOCK: "{product} موجود شد. {link}",
+  OWNER_NEW_ORDER: "سفارش جدید {orderNumber} — {total}",
+  OWNER_LOW_STOCK: "موجودی کم: {product} ({sku}) — {quantity}",
+  OWNER_NEEDS_ACTION: "سفارش {orderNumber} نیازمند اقدام. {link}",
+};
+
+const DEFAULT_SMS_BODIES_EN: Partial<Record<(typeof SMS_EVENTS)[number], string>> = {
+  OTP: "{storeName} login code: {code}",
+  ORDER_PLACED: "Order {orderNumber} placed. Total: {total}. {link}",
+  PAYMENT_FAILED: "Payment failed for order {orderNumber}. {link}",
+  SHIPPED: "Order {orderNumber} shipped. Tracking: {trackingCode}. {link}",
+  DELIVERED: "Order {orderNumber} delivered. {link}",
+  BACK_IN_STOCK: "{product} is back in stock. {link}",
+  OWNER_NEW_ORDER: "New order {orderNumber} — {total}",
+  OWNER_LOW_STOCK: "Low stock: {product} ({sku}) — {quantity}",
+  OWNER_NEEDS_ACTION: "Order {orderNumber} needs action. {link}",
 };
 
 type GeoFile = {
@@ -125,8 +137,19 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
   for (const event of SMS_EVENTS) {
     const existing = await prisma.smsTemplate.findUnique({ where: { event } });
     if (!existing) {
+      const enBody = DEFAULT_SMS_BODIES_EN[event];
       await prisma.smsTemplate.create({
-        data: { event, body: DEFAULT_SMS_BODIES[event], isActive: true },
+        data: {
+          event,
+          body: DEFAULT_SMS_BODIES[event],
+          isActive: true,
+          translations: {
+            create: [
+              { locale: "fa", body: DEFAULT_SMS_BODIES[event] },
+              ...(enBody ? [{ locale: "en" as const, body: enBody }] : []),
+            ],
+          },
+        },
       });
     }
   }
