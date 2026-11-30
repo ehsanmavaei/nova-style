@@ -17,12 +17,15 @@ import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
+import { LocalizedFields } from "@/components/admin/localized-fields";
+import { enFieldsFromRows } from "@/lib/admin/client-translations";
 
 const BANNER_FORM_ID = "banner-admin-form";
 
 export type BannerRow = {
   id: string;
   title: string;
+  translations?: Array<{ locale: string; title: string; subtitle: string | null; ctaLabel: string | null }>;
   subtitle: string | null;
   ctaLabel: string | null;
   imageKey: string;
@@ -95,6 +98,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [ctaLabel, setCtaLabel] = useState("");
+  const [en, setEn] = useState<Record<string, string>>({});
   const [imageKey, setImageKey] = useState("");
   const [mobileImageKey, setMobileImageKey] = useState<string | null>(null);
   const [preset, setPreset] = useState("custom");
@@ -118,6 +122,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
     setTitle("");
     setSubtitle("");
     setCtaLabel("");
+    setEn({});
     setImageKey("");
     setMobileImageKey(null);
     setPreset("custom");
@@ -147,6 +152,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
     setIsActive(row.isActive);
     setStartsAt(toLocalInput(row.startsAt));
     setEndsAt(toLocalInput(row.endsAt));
+    setEn(enFieldsFromRows(row.translations, ["title", "subtitle", "ctaLabel"]));
     setFormError(null);
   }
 
@@ -223,6 +229,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
         isActive,
         startsAt: startIso,
         endsAt: endIso,
+        en,
       };
       const res =
         editor && editor !== "new"
@@ -357,23 +364,21 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
         <form id={BANNER_FORM_ID} onSubmit={(e) => void onSubmit(e)} className="space-y-4">
           <div className="grid gap-5 md:grid-cols-2 md:items-start md:gap-6">
             <div className="order-2 space-y-4 md:order-1">
-              <label className="block space-y-1">
-                <span className="text-sm text-gray-700">{t("admin.content.banners.fieldTitle")}</span>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} autoFocus />
-              </label>
-              <label className="block space-y-1">
-                <span className="text-sm text-gray-700">{t("admin.content.banners.fieldSubtitle")}</span>
-                <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} maxLength={300} />
-              </label>
-              <label className="block space-y-1">
-                <span className="text-sm text-gray-700">{t("admin.content.banners.fieldCta")}</span>
-                <Input
-                  value={ctaLabel}
-                  onChange={(e) => setCtaLabel(e.target.value)}
-                  maxLength={80}
-                  placeholder={t("admin.content.banners.ctaPlaceholder")}
-                />
-              </label>
+              <LocalizedFields
+                fields={[
+                  { key: "title", label: t("admin.content.banners.fieldTitle"), faRequired: true },
+                  { key: "subtitle", label: t("admin.content.banners.fieldSubtitle") },
+                  { key: "ctaLabel", label: t("admin.content.banners.fieldCta"), placeholder: t("admin.content.banners.ctaPlaceholder") },
+                ]}
+                fa={{ title, subtitle, ctaLabel }}
+                en={en}
+                onFaChange={(key, value) => {
+                  if (key === "title") setTitle(value);
+                  else if (key === "subtitle") setSubtitle(value);
+                  else if (key === "ctaLabel") setCtaLabel(value);
+                }}
+                onEnChange={(key, value) => setEn((prev) => ({ ...prev, [key]: value }))}
+              />
               <label className="block space-y-1">
                 <span className="text-sm text-gray-700">{t("admin.content.menus.fieldUrl")}</span>
                 <Select

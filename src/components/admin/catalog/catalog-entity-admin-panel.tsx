@@ -14,6 +14,8 @@ import { Modal } from "@/components/ui/modal";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
+import { LocalizedFields } from "@/components/admin/localized-fields";
+import { enFieldsFromRows } from "@/lib/admin/client-translations";
 
 export type CatalogEntityRow = {
   id: string;
@@ -43,6 +45,10 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
+  const [en, setEn] = useState<Record<string, string>>({});
   const [slug, setSlug] = useState("");
   const [parentId, setParentId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -76,19 +82,59 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
   function openCreate() {
     setEditingId(null);
     setName("");
+    setDescription("");
+    setSeoTitle("");
+    setSeoDescription("");
+    setEn({});
     setSlug("");
     setParentId("");
     setError(null);
     setModalOpen(true);
   }
 
-  function openEdit(row: CatalogEntityRow) {
+  async function openEdit(row: CatalogEntityRow) {
     setEditingId(row.id);
     setName(row.name);
     setSlug(row.slug);
     setParentId(row.parentId ?? "");
+    setDescription("");
+    setSeoTitle("");
+    setSeoDescription("");
+    setEn({});
     setError(null);
     setModalOpen(true);
+    if (kind === "brand") {
+      try {
+        const res = await fetch(`${apiBase(kind)}/${row.id}`);
+        if (res.ok) {
+          const j = (await res.json()) as {
+            item?: {
+              description?: string | null;
+              seoTitle?: string | null;
+              seoDescription?: string | null;
+              translations?: Array<{ locale: string } & Record<string, string | null>>;
+            };
+          };
+          const item = j.item;
+          if (item) {
+            setDescription(item.description ?? "");
+            setSeoTitle(item.seoTitle ?? "");
+            setSeoDescription(item.seoDescription ?? "");
+            setEn(
+              enFieldsFromRows(item.translations, [
+                "name",
+                "description",
+                "seoTitle",
+                "seoDescription",
+                "slug",
+              ]),
+            );
+          }
+        }
+      } catch {
+        /* noop */
+      }
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -99,6 +145,9 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
     const body: Record<string, unknown> = {
       name,
       slug: slug.trim() || undefined,
+      ...(kind === "brand"
+        ? { description, seoTitle: seoTitle || null, seoDescription: seoDescription || null, en }
+        : {}),
     };
     if (kind === "category") {
       body.parentId = parentId ? parentId : null;
@@ -206,10 +255,31 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
         closeLabel={t("checkout.addressBook.cancel")}
       >
         <form className="space-y-3" onSubmit={onSubmit}>
-          <label className="block space-y-1">
-            <span className="text-sm text-gray-700">{labels.name}</span>
-            <Input value={name} onChange={(e) => setName(e.target.value)} required />
-          </label>
+          {kind === "brand" ? (
+            <LocalizedFields
+              fields={[
+                { key: "name", label: labels.name, faRequired: true },
+                { key: "description", label: t("catalog.products.description"), kind: "textarea", rows: 3 },
+                { key: "seoTitle", label: t("catalog.products.seoTitle") },
+                { key: "seoDescription", label: t("catalog.products.seoDescription"), kind: "textarea", rows: 2 },
+                { key: "slug", label: t("catalog.products.slugEn"), kind: "slug", locales: ["en"] },
+              ]}
+              fa={{ name, description, seoTitle, seoDescription }}
+              en={en}
+              onFaChange={(key, value) => {
+                if (key === "name") setName(value);
+                else if (key === "description") setDescription(value);
+                else if (key === "seoTitle") setSeoTitle(value);
+                else if (key === "seoDescription") setSeoDescription(value);
+              }}
+              onEnChange={(key, value) => setEn((prev) => ({ ...prev, [key]: value }))}
+            />
+          ) : (
+            <label className="block space-y-1">
+              <span className="text-sm text-gray-700">{labels.name}</span>
+              <Input value={name} onChange={(e) => setName(e.target.value)} required />
+            </label>
+          )}
           <label className="block space-y-1">
             <span className="text-sm text-gray-700">{labels.slug}</span>
             <Input value={slug} onChange={(e) => setSlug(e.target.value)} dir="ltr" />

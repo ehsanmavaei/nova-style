@@ -14,6 +14,8 @@ import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
+import { LocalizedFields } from "@/components/admin/localized-fields";
+import { enFieldsFromRows } from "@/lib/admin/client-translations";
 
 export type MenuItemRow = {
   id: string;
@@ -80,6 +82,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
 
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [label, setLabel] = useState("");
+  const [en, setEn] = useState<Record<string, string>>({});
   const [preset, setPreset] = useState("custom");
   const [customHref, setCustomHref] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -93,19 +96,34 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
   function openCreate(menuId: string, parentId: string | null, asGroup: boolean) {
     setEditor({ item: null, menuId, parentId, isGroup: asGroup });
     setLabel("");
+    setEn({});
     setPreset(asGroup ? "#" : "custom");
     setCustomHref("/");
     setIsActive(true);
     setFormError(null);
   }
 
-  function openEdit(menuId: string, item: MenuItemRow) {
+  async function openEdit(menuId: string, item: MenuItemRow) {
     setEditor({ item, menuId, parentId: item.parentId, isGroup: item.href === "#" && !item.parentId });
     setLabel(item.label);
+    setEn({});
     setPreset(findPresetValue(item.href, allOptions));
     setCustomHref(item.href);
     setIsActive(item.isActive);
     setFormError(null);
+    try {
+      const res = await fetch(`/api/admin/menus/items/${item.id}`);
+      if (res.ok) {
+        const j = (await res.json()) as {
+          item?: { translations?: Array<{ locale: string; label: string }> };
+        };
+        if (j.item?.translations) {
+          setEn(enFieldsFromRows(j.item.translations, ["label"]));
+        }
+      }
+    } catch {
+      /* noop */
+    }
   }
 
   function closeEditor() {
@@ -186,7 +204,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
         const res = await fetch(`/api/admin/menus/items/${editor.item.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ label: trimmedLabel, href, isActive }),
+          body: JSON.stringify({ label: trimmedLabel, href, isActive, en }),
         });
         if (!res.ok) {
           const j = (await res.json()) as { error?: string };
@@ -203,6 +221,7 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
             href,
             parentId: editor.parentId,
             isActive,
+            en,
           }),
         });
         if (!res.ok) {
@@ -365,8 +384,13 @@ export function MenusAdminPanel({ initialMenus, linkOptions }: Props) {
       >
         <form onSubmit={(e) => void onSubmit(e)} className="space-y-4 text-sm">
           <label className="block space-y-1">
-            <span className="font-medium text-gray-800">{t("admin.content.menus.fieldTitle")}</span>
-            <Input value={label} onChange={(e) => setLabel(e.target.value)} required maxLength={120} autoFocus />
+            <LocalizedFields
+              fields={[{ key: "label", label: t("admin.content.menus.fieldTitle"), faRequired: true }]}
+              fa={{ label }}
+              en={en}
+              onFaChange={(_, value) => setLabel(value)}
+              onEnChange={(key, value) => setEn((prev) => ({ ...prev, [key]: value }))}
+            />
           </label>
           {editor?.isGroup ? (
             <p className="rounded-lg bg-gray-50 px-3 py-2 text-gray-600">{t("admin.content.menus.groupHint")}</p>

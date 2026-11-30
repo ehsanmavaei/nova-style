@@ -3,6 +3,8 @@ import { useShopI18n } from "@/hooks/use-shop-i18n";
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { LocalizedFields } from "@/components/admin/localized-fields";
 import { applyDefaultHomepageSectionOrder } from "@/lib/homepage/default-section-order";
 
 import { readAdminError } from "@/lib/permissions/permission-labels";
@@ -18,6 +20,7 @@ type Section = {
   type: string;
   sortOrder: number;
   isVisible: boolean;
+  config?: Record<string, unknown>;
 };
 
 export function AdminHomepageSections() {
@@ -28,6 +31,10 @@ export function AdminHomepageSections() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [copySection, setCopySection] = useState<Section | null>(null);
+  const [configFa, setConfigFa] = useState("");
+  const [configEn, setConfigEn] = useState<Record<string, string>>({});
+  const [copySaving, setCopySaving] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -105,6 +112,17 @@ export function AdminHomepageSections() {
             <Button type="button" variant="secondary" onClick={() => move(s.id, 1)}>
               ↓
             </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setCopySection(s);
+                setConfigFa(JSON.stringify(s.config ?? {}, null, 2));
+                setConfigEn({ config: "" });
+              }}
+            >
+              {t("admin.content.homepage.editCopy", { defaultValue: "Copy" })}
+            </Button>
           </li>
         ))}
       </ul>
@@ -118,6 +136,72 @@ export function AdminHomepageSections() {
       </div>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {message && <p className="text-green-700">{message}</p>}
+      <Modal
+        open={!!copySection}
+        onClose={() => setCopySection(null)}
+        title={t("admin.content.homepage.editCopy", { defaultValue: "Section copy" })}
+        closeLabel={t("checkout.addressBook.cancel")}
+      >
+        <LocalizedFields
+          fields={[
+            {
+              key: "config",
+              label: t("admin.content.homepage.configJson", { defaultValue: "Config (JSON)" }),
+              kind: "textarea",
+              rows: 10,
+              ltr: true,
+            },
+          ]}
+          fa={{ config: configFa }}
+          en={configEn}
+          onFaChange={(_, v) => setConfigFa(v)}
+          onEnChange={(_, v) => setConfigEn({ config: v })}
+        />
+        <Button
+          type="button"
+          className="mt-3"
+          loading={copySaving}
+          onClick={() => {
+            if (!copySection) return;
+            setCopySaving(true);
+            void (async () => {
+              try {
+                let config: Record<string, unknown> = {};
+                let enConfig: Record<string, unknown> | undefined;
+                try {
+                  config = JSON.parse(configFa) as Record<string, unknown>;
+                } catch {
+                  setError(t("validation.invalidInput"));
+                  return;
+                }
+                if (configEn.config?.trim()) {
+                  try {
+                    enConfig = JSON.parse(configEn.config) as Record<string, unknown>;
+                  } catch {
+                    setError(t("validation.invalidInput"));
+                    return;
+                  }
+                }
+                const res = await fetch(`/api/admin/homepage-sections/${copySection.id}`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ config, en: enConfig ? { config: enConfig } : {} }),
+                });
+                if (!res.ok) {
+                  setError(await readAdminError(res, t("errors.generic")));
+                  return;
+                }
+                setCopySection(null);
+                await load();
+              } finally {
+                setCopySaving(false);
+              }
+            })();
+          }}
+        >
+          {t("checkout.addressBook.save")}
+        </Button>
+      </Modal>
     </div>
   );
 }

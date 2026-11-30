@@ -27,6 +27,8 @@ import { formatCount } from "@/lib/money/format-count";
 import { useToast } from "@/components/ui/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { LocalizedFields } from "@/components/admin/localized-fields";
 
 export type { ProductImageRow } from "@/lib/catalog/admin-product-image";
 
@@ -77,12 +79,44 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
   const [cropQueue, setCropQueue] = useState<CropQueueItem[]>([]);
   const [cropIndex, setCropIndex] = useState(0);
   const cropObjectUrls = useRef<string[]>([]);
+  const [altEditor, setAltEditor] = useState<ProductImageRow | null>(null);
+  const [altFa, setAltFa] = useState("");
+  const [altEn, setAltEn] = useState<Record<string, string>>({});
+  const [altSaving, setAltSaving] = useState(false);
 
   useEffect(() => {
     if (!pendingDelete) {
       setImages(sortImages(initialImages));
     }
   }, [propsSig, initialImages, pendingDelete]);
+
+  function openAltEditor(img: ProductImageRow) {
+    setAltEditor(img);
+    setAltFa(img.alt);
+    setAltEn({});
+  }
+
+  async function saveAlt() {
+    if (!altEditor) return;
+    setAltSaving(true);
+    try {
+      const res = await fetch(`/api/admin/products/${productId}/images/${altEditor.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alt: altFa, en: { alt: altEn.alt ?? "" } }),
+      });
+      const j = (await res.json()) as ImagesMutationResponse;
+      if (res.ok) {
+        applyServerImages(j);
+        setAltEditor(null);
+        toast.show(t("catalog.products.saved"), "success");
+      } else {
+        toast.show(adminErrorText(j as { code?: string }, t("errors.generic")), "error");
+      }
+    } finally {
+      setAltSaving(false);
+    }
+  }
 
   const applyServerImages = useCallback(
     (payload: ImagesMutationResponse) => {
@@ -498,6 +532,14 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
                 <button
                   type="button"
                   className="btn-icon bg-gray-50"
+                  aria-label={t("catalog.products.imageAlt", { defaultValue: "Alt text" })}
+                  onClick={() => openAltEditor(img)}
+                >
+                  Aa
+                </button>
+                <button
+                  type="button"
+                  className="btn-icon bg-gray-50"
                   aria-label={t("catalog.products.editImage")}
                   onClick={() => openEditExisting(img)}
                 >
@@ -553,6 +595,23 @@ export function ProductImagesEditor({ productId, initialImages }: Props) {
         onSkip={() => void handleCropSkip()}
         onApply={handleCropApply}
       />
+      <Modal
+        open={!!altEditor}
+        onClose={() => setAltEditor(null)}
+        title={t("catalog.products.imageAlt")}
+        closeLabel={t("checkout.addressBook.cancel")}
+      >
+        <LocalizedFields
+          fields={[{ key: "alt", label: t("catalog.products.imageAlt"), faRequired: true }]}
+          fa={{ alt: altFa }}
+          en={altEn}
+          onFaChange={(_, v) => setAltFa(v)}
+          onEnChange={(_, v) => setAltEn({ alt: v })}
+        />
+        <Button type="button" className="mt-3" loading={altSaving} onClick={() => void saveAlt()}>
+          {t("checkout.addressBook.save")}
+        </Button>
+      </Modal>
     </div>
   );
 }

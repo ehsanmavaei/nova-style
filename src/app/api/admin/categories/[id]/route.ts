@@ -17,6 +17,8 @@ const schema = z.object({
   slug: z.string().min(1).max(200).optional(),
   parentId: z.string().uuid().nullable().optional(),
   description: z.string().max(5000).optional(),
+  seoTitle: z.string().max(500).optional().nullable(),
+  seoDescription: z.string().max(1000).optional().nullable(),
   sortOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),
   iconName: z
@@ -33,6 +35,22 @@ const schema = z.object({
 });
 
 type Params = { params: Promise<{ id: string }> };
+
+export const GET = adminRoute(async (_req: Request, { params }: Params) => {
+  const guard = await requireStaff("products.read");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const id = (await params).id;
+  const item = await prisma.category.findFirst({
+    where: { id, deletedAt: null },
+    include: { translations: true },
+  });
+  if (!item) {
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
+  }
+  return NextResponse.json({ item });
+});
 
 export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   const guard = await requireStaff("categories.write");
@@ -76,6 +94,8 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
           slug,
           parentId: parsed.data.parentId ?? null,
           description: parsed.data.description?.trim() || null,
+          seoTitle: parsed.data.seoTitle?.trim() || null,
+          seoDescription: parsed.data.seoDescription?.trim() || null,
           sortOrder: parsed.data.sortOrder,
           isActive: parsed.data.isActive,
           ...(iconName !== undefined ? { iconName } : {}),
@@ -92,6 +112,8 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         id: updated.id,
         name: updated.name,
         description: updated.description,
+        seoTitle: updated.seoTitle,
+        seoDescription: updated.seoDescription,
         slug: updated.slug,
       });
       if (parsed.data.en !== undefined) {

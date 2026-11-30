@@ -17,6 +17,8 @@ const writeSchema = z.object({
   slug: z.string().min(1).max(200).optional(),
   parentId: z.string().uuid().nullable().optional(),
   description: z.string().max(5000).optional(),
+  seoTitle: z.string().max(500).optional().nullable(),
+  seoDescription: z.string().max(1000).optional().nullable(),
   sortOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),
   iconName: z
@@ -75,6 +77,8 @@ export const POST = adminRoute(async (req: Request) => {
           slug,
           parentId: parsed.data.parentId ?? null,
           description: parsed.data.description?.trim() || null,
+          seoTitle: parsed.data.seoTitle?.trim() || null,
+          seoDescription: parsed.data.seoDescription?.trim() || null,
           sortOrder: parsed.data.sortOrder ?? 0,
           isActive: parsed.data.isActive ?? true,
           iconName: iconName && isAllowedCategoryIconName(iconName) ? iconName : null,
@@ -86,6 +90,8 @@ export const POST = adminRoute(async (req: Request) => {
         id: created.id,
         name: created.name,
         description: created.description,
+        seoTitle: created.seoTitle,
+        seoDescription: created.seoDescription,
         slug: created.slug,
       });
       if (parsed.data.en !== undefined) {

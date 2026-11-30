@@ -13,6 +13,8 @@ const schema = z.object({
   name: z.string().min(1).max(200),
   slug: z.string().min(1).max(200).optional(),
   description: z.string().max(5000).optional(),
+  seoTitle: z.string().max(500).optional().nullable(),
+  seoDescription: z.string().max(1000).optional().nullable(),
   isActive: z.boolean().optional(),
   en: brandEnPayloadSchema,
 });
@@ -52,6 +54,8 @@ export const POST = adminRoute(async (req: Request) => {
           name: parsed.data.name.trim(),
           slug,
           description: parsed.data.description?.trim() || null,
+          seoTitle: parsed.data.seoTitle?.trim() || null,
+          seoDescription: parsed.data.seoDescription?.trim() || null,
           isActive: parsed.data.isActive ?? true,
         },
       });
@@ -59,6 +63,8 @@ export const POST = adminRoute(async (req: Request) => {
         id: created.id,
         name: created.name,
         description: created.description,
+        seoTitle: created.seoTitle,
+        seoDescription: created.seoDescription,
         slug: created.slug,
       });
       if (parsed.data.en !== undefined) {

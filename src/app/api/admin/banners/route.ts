@@ -28,7 +28,10 @@ const upsertSchema = z.object({
 export const GET = adminRoute(async () => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;
-  const items = await prisma.banner.findMany({ orderBy: { sortOrder: "asc" } });
+  const items = await prisma.banner.findMany({
+    orderBy: { sortOrder: "asc" },
+    include: { translations: true },
+  });
   return NextResponse.json({ items });
 });
 

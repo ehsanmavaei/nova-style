@@ -34,7 +34,10 @@ export const GET = adminRoute(async () => {
   }
   const items = await prisma.attribute.findMany({
     orderBy: { sortOrder: "asc" },
-    include: { values: { orderBy: { sortOrder: "asc" } } },
+    include: {
+      translations: true,
+      values: { orderBy: { sortOrder: "asc" }, include: { translations: true } },
+    },
   });
   return NextResponse.json({ items });
 });

@@ -410,6 +410,8 @@
         "visible": "Show",
         "save": "Save order",
         "saved": "Saved.",
+        "editCopy": "Edit copy",
+        "configJson": "Section config (JSON)",
         "reset": "Reset to default order",
         "resetConfirm": "Section order and visibility on this page will reset to defaults. Changes are not live until you click “Save order”. Continue?"
       }
@@ -538,6 +540,10 @@
       "hint": "Visitors who have not chosen a language will see this default.",
       "save": "Save",
       "saved": "Saved."
+    },
+    "tags": {
+      "title": "Tags",
+      "add": "Add tag"
     },
     "localized": {
       "tabsLabel": "Content language",
@@ -905,6 +911,7 @@
       "seoTitle": "SEO title",
       "seoDescription": "SEO description",
       "slugEn": "English URL slug (optional)",
+      "specsTitle": "Specifications",
       "variants": "Product variants",
       "tabGeneral": "General",
       "tabVariants": "Variants & stock",
@@ -983,6 +990,8 @@
       "imageDropHint": "Drop images here or click to select",
       "imageDropTypes": "JPG, PNG, or WebP — max 8 MB",
       "imageMain": "Main",
+      "imageAlt": "Image alt text",
+      "imageAlt": "Image alt text",
       "setMain": "Set as main",
       "replaceImage": "Replace",
       "removeImage": "Remove image",

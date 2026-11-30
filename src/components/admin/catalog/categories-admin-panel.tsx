@@ -21,6 +21,8 @@ import { CATEGORY_LUCIDE_ICON_OPTIONS } from "@/lib/catalog/category-icons";
 import { categoryImageThumbUrl } from "@/lib/catalog/category-image-url";
 import { normalizeLatinSlugInput } from "@/lib/catalog/slug";
 import { MAX_HOME_CATEGORY_CARDS } from "@/lib/catalog/category-home-cards";
+import { LocalizedFields } from "@/components/admin/localized-fields";
+import { enFieldsFromRows } from "@/lib/admin/client-translations";
 
 export type CategoryAdminRow = {
   id: string;
@@ -59,6 +61,10 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
+  const [en, setEn] = useState<Record<string, string>>({});
   const [slug, setSlug] = useState("");
   const [parentId, setParentId] = useState("");
   const [sortOrder, setSortOrder] = useState(0);
@@ -113,6 +119,10 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
   function openCreate() {
     setEditingId(null);
     setName("");
+    setDescription("");
+    setSeoTitle("");
+    setSeoDescription("");
+    setEn({});
     setSlug("");
     setParentId("");
     setSortOrder(rows.length);
@@ -125,9 +135,13 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
     setModalOpen(true);
   }
 
-  function openEdit(row: CategoryAdminRow) {
+  async function openEdit(row: CategoryAdminRow) {
     setEditingId(row.id);
     setName(row.name);
+    setDescription("");
+    setSeoTitle("");
+    setSeoDescription("");
+    setEn({});
     setSlug(normalizeLatinSlugInput(row.slug));
     setParentId(row.parentId ?? "");
     setSortOrder(row.sortOrder);
@@ -138,6 +152,36 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
     setImageKey(row.imageKey);
     setError(null);
     setModalOpen(true);
+    try {
+      const res = await fetch(`/api/admin/categories/${row.id}`);
+      if (res.ok) {
+        const j = (await res.json()) as {
+          item?: {
+            description?: string | null;
+            seoTitle?: string | null;
+            seoDescription?: string | null;
+            translations?: Array<{ locale: string } & Record<string, string | null>>;
+          };
+        };
+        const item = j.item;
+        if (item) {
+          setDescription(item.description ?? "");
+          setSeoTitle(item.seoTitle ?? "");
+          setSeoDescription(item.seoDescription ?? "");
+          setEn(
+            enFieldsFromRows(item.translations, [
+              "name",
+              "description",
+              "seoTitle",
+              "seoDescription",
+              "slug",
+            ]),
+          );
+        }
+      }
+    } catch {
+      /* keep base row fields */
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -154,6 +198,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
     }
     const body: Record<string, unknown> = {
       name,
+      description,
       slug: slug.trim() || undefined,
       parentId: parentId ? parentId : null,
       sortOrder,
@@ -161,6 +206,9 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
       showInHomeStripWhenEmpty: showWhenEmpty,
       showInHomeCards,
       isActive,
+      seoTitle: seoTitle || null,
+      seoDescription: seoDescription || null,
+      en,
     };
     try {
       const res = await fetch(editingId ? `/api/admin/categories/${editingId}` : "/api/admin/categories", {
@@ -312,13 +360,32 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
         }
       >
         <form id="category-admin-form" className="space-y-4" onSubmit={onSubmit}>
+          <LocalizedFields
+            fields={[
+              { key: "name", label: t("catalog.categories.name"), faRequired: true },
+              { key: "description", label: t("catalog.products.description"), kind: "textarea", rows: 3 },
+              { key: "seoTitle", label: t("catalog.products.seoTitle"), kind: "input" },
+              { key: "seoDescription", label: t("catalog.products.seoDescription"), kind: "textarea", rows: 2 },
+              { key: "slug", label: t("catalog.products.slugEn"), kind: "slug", locales: ["en"] },
+            ]}
+            fa={{
+              name,
+              description,
+              seoTitle,
+              seoDescription,
+            }}
+            en={en}
+            onFaChange={(key, value) => {
+              if (key === "name") setName(value);
+              else if (key === "description") setDescription(value);
+              else if (key === "seoTitle") setSeoTitle(value);
+              else if (key === "seoDescription") setSeoDescription(value);
+            }}
+            onEnChange={(key, value) => setEn((prev) => ({ ...prev, [key]: value }))}
+          />
           <div className="grid gap-5 md:grid-cols-2 md:gap-6">
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span className="text-sm text-gray-700">{t("catalog.categories.name")}</span>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} required />
-                </label>
                 <label className="block space-y-1">
                   <span className="text-sm text-gray-700">{t("catalog.categories.slug")}</span>
                   <Input

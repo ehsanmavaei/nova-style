@@ -22,6 +22,20 @@ const patchSchema = z.object({
 
 type Ctx = { params: Promise<{ itemId: string }> };
 
+export const GET = adminRoute(async (_req: Request, ctx: Ctx) => {
+  const guard = await requireStaff("content.manage");
+  if (!guard.ok) return guard.response;
+  const { itemId } = await ctx.params;
+  const item = await prisma.menuItem.findUnique({
+    where: { id: itemId },
+    include: { translations: true },
+  });
+  if (!item) {
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
+  }
+  return NextResponse.json({ item });
+});
+
 export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
   const guard = await requireStaff("content.manage");
   if (!guard.ok) return guard.response;

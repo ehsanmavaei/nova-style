@@ -37,6 +37,7 @@ import {
 } from "@/lib/admin/product-form-validation";
 import { useToast } from "@/components/ui/toast";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { ProductSpecsEditor } from "@/components/admin/catalog/product-specs-editor";
 
 type TabId = "general" | "variants" | "images";
 
@@ -595,6 +596,12 @@ export function ProductForm({ categories, brands, initial }: Props) {
               </label>
             ) : null}
           </div>
+          {isEdit && initial.id ? (
+            <div className="mt-6 space-y-2 border-t border-gray-100 pt-4">
+              <h2 className="text-sm font-semibold text-gray-800">{t("catalog.products.specsTitle")}</h2>
+              <ProductSpecsEditor productId={initial.id} />
+            </div>
+          ) : null}
         </div>
 
         <div role="tabpanel" hidden={activeTab !== "variants"} className={activeTab === "variants" ? "" : "hidden"}>

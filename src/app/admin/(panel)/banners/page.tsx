@@ -7,7 +7,10 @@ import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 export default async function AdminBannersPage() {
   await loadAdminRequestI18n();
   const [banners, categories, pages] = await Promise.all([
-    prisma.banner.findMany({ orderBy: [{ placement: "asc" }, { sortOrder: "asc" }] }),
+    prisma.banner.findMany({
+      orderBy: [{ placement: "asc" }, { sortOrder: "asc" }],
+      include: { translations: true },
+    }),
     prisma.category.findMany({
       where: { deletedAt: null, isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -46,6 +49,7 @@ export default async function AdminBannersPage() {
     sortOrder: b.sortOrder,
     startsAt: b.startsAt?.toISOString() ?? null,
     endsAt: b.endsAt?.toISOString() ?? null,
+    translations: b.translations,
   }));
 
   return (
