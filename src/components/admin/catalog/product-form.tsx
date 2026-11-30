@@ -38,6 +38,8 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { LocalizedFields } from "@/components/admin/localized-fields";
 import { ProductSpecsEditor } from "@/components/admin/catalog/product-specs-editor";
+import { SerpPreview } from "@/components/admin/serp-preview";
+import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 
 type TabId = "general" | "variants" | "images";
 
@@ -484,6 +486,20 @@ export function ProductForm({ categories, brands, initial }: Props) {
               }))
             }
           />
+          <div className="mb-4 grid gap-3 md:grid-cols-2">
+            <SerpPreview
+              locale="fa"
+              title={form.seoTitle.trim() || form.name}
+              description={form.seoDescription.trim() || form.shortDescription}
+              urlPreview={localizeStorefrontPath(productSlugPreviewPath(form.slug), "fa")}
+            />
+            <SerpPreview
+              locale="en"
+              title={form.en.seoTitle?.trim() || form.en.name?.trim() || form.seoTitle || form.name}
+              description={form.en.seoDescription?.trim() || form.en.shortDescription?.trim() || form.seoDescription || form.shortDescription}
+              urlPreview={localizeStorefrontPath(productSlugPreviewPath(form.en.slug?.trim() || form.slug), "en")}
+            />
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="block space-y-1" dir="ltr">
               <RequiredLabel>{t("catalog.products.slug")}</RequiredLabel>

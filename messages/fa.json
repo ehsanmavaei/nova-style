@@ -577,6 +577,13 @@
       "defaultSeoDescription": "توضیح SEO پیش‌فرض",
       "maintenanceMessage": "پیام تعمیرات"
     },
+    "seo": {
+      "serpPreview": "پیش‌نمایش گوگل ({locale})",
+      "serpTitlePlaceholder": "عنوان صفحه",
+      "serpDescPlaceholder": "توضیح متا",
+      "titleLength": "عنوان: {count} از {max} نویسه",
+      "descLength": "توضیح: {count} از {max} نویسه"
+    },
     "localized": {
       "tabsLabel": "زبان محتوا",
       "tabFa": "فارسی",

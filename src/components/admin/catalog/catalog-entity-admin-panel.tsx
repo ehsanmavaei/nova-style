@@ -15,6 +15,8 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { SerpPreview } from "@/components/admin/serp-preview";
+import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
@@ -106,7 +108,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
     setEn({});
     setError(null);
     setModalOpen(true);
-    if (kind === "brand") {
+    if (kind === "brand" || kind === "category") {
       try {
         const res = await fetch(`${apiBase(kind)}/${row.id}`);
         if (res.ok) {
@@ -148,7 +150,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
     const body: Record<string, unknown> = {
       name,
       slug: slug.trim() || undefined,
-      ...(kind === "brand"
+      ...(kind === "brand" || kind === "category"
         ? { description, seoTitle: seoTitle || null, seoDescription: seoDescription || null, en }
         : {}),
     };
@@ -262,7 +264,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
         closeLabel={t("checkout.addressBook.cancel")}
       >
         <form className="space-y-3" onSubmit={onSubmit}>
-          {kind === "brand" ? (
+          {kind === "brand" || kind === "category" ? (
             <LocalizedFields
               fields={[
                 { key: "name", label: labels.name, faRequired: true },
@@ -287,6 +289,28 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
               <Input value={name} onChange={(e) => setName(e.target.value)} required />
             </label>
           )}
+          {kind === "brand" || kind === "category" ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              <SerpPreview
+                locale="fa"
+                title={seoTitle.trim() || name}
+                description={seoDescription.trim() || description}
+                urlPreview={localizeStorefrontPath(
+                  `/${kind === "category" ? "c" : "brand"}/${slug.trim() || "…"}`,
+                  "fa",
+                )}
+              />
+              <SerpPreview
+                locale="en"
+                title={en.seoTitle?.trim() || en.name?.trim() || seoTitle || name}
+                description={en.seoDescription?.trim() || en.description?.trim() || seoDescription || description}
+                urlPreview={localizeStorefrontPath(
+                  `/${kind === "category" ? "c" : "brand"}/${en.slug?.trim() || slug.trim() || "…"}`,
+                  "en",
+                )}
+              />
+            </div>
+          ) : null}
           <label className="block space-y-1">
             <span className="text-sm text-gray-700">{labels.slug}</span>
             <Input value={slug} onChange={(e) => setSlug(e.target.value)} dir="ltr" />

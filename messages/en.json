@@ -577,6 +577,13 @@
       "defaultSeoDescription": "Default SEO description",
       "maintenanceMessage": "Maintenance message"
     },
+    "seo": {
+      "serpPreview": "SERP preview ({locale})",
+      "serpTitlePlaceholder": "Page title",
+      "serpDescPlaceholder": "Meta description",
+      "titleLength": "Title: {count}/{max} chars",
+      "descLength": "Description: {count}/{max} chars"
+    },
     "localized": {
       "tabsLabel": "Content language",
       "tabFa": "Farsi",
