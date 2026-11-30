@@ -7,7 +7,10 @@ import type { Metadata } from "next";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { t } from "@/lib/i18n";
-import { loadHomepageSections } from "@/server/storefront/nav";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
+import { absoluteStorefrontUrl } from "@/lib/seo/social-meta";
+import { loadHomepageSections, loadStoreShellData } from "@/server/storefront/nav";
 
 export const revalidate = 300;
 
@@ -22,16 +25,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-async function StoreHomeContent() {
-  const sections = await loadHomepageSections();
-  return <HomepageSectionsStreaming sections={sections} />;
+async function StoreHomeContent({ locale }: { locale: import("@/i18n/config").ShopLocale }) {
+  const [sections, shell] = await Promise.all([loadHomepageSections(), loadStoreShellData(locale)]);
+  const homeUrl = absoluteStorefrontUrl(locale, "/");
+  const storeName = shell.settings?.storeName ?? t("app.name");
+  const org = organizationJsonLd({
+    locale,
+    name: storeName,
+    url: homeUrl,
+    description: shell.settings?.defaultSeoDescription ?? undefined,
+  });
+  const site = webSiteJsonLd({ locale, name: storeName, url: homeUrl });
+  return (
+    <>
+      <JsonLd data={org} />
+      <JsonLd data={site} />
+      <HomepageSectionsStreaming sections={sections} />
+    </>
+  );
 }
 
-export default function StoreHomePage() {
+export default async function StoreHomePage({ params }: Props) {
+  const locale = bindRequestI18nFromParam((await params).locale);
   return (
     <main className="w-full overflow-x-hidden" data-testid="storefront-home">
       <Suspense fallback={<HomepageConfigSkeleton />}>
-        <StoreHomeContent />
+        <StoreHomeContent locale={locale} />
       </Suspense>
     </main>
   );
