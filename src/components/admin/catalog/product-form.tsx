@@ -36,6 +36,7 @@ import {
   type ProductFormCheckKey,
 } from "@/lib/admin/product-form-validation";
 import { useToast } from "@/components/ui/toast";
+import { LocalizedFields } from "@/components/admin/localized-fields";
 
 type TabId = "general" | "variants" | "images";
 
@@ -52,6 +53,9 @@ export type ProductFormInitial = {
   scheduledAt?: string | null;
   shortDescription: string;
   description: string;
+  seoTitle: string;
+  seoDescription: string;
+  en: Record<string, string>;
   variants: VariantRow[];
   images?: ProductImageRow[];
 };
@@ -72,6 +76,9 @@ function serializeFormCore(f: ProductFormInitial) {
     scheduledAt: f.scheduledAt ?? null,
     shortDescription: f.shortDescription,
     description: f.description,
+    seoTitle: f.seoTitle,
+    seoDescription: f.seoDescription,
+    en: f.en,
     variants: f.variants.map((v) => ({
       id: v.id,
       sku: v.sku,
@@ -126,7 +133,6 @@ export function ProductForm({ categories, brands, initial }: Props) {
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [blurredFields, setBlurredFields] = useState<Set<string>>(() => new Set());
   const isEdit = Boolean(initial.id);
-  const nameRef = useRef<HTMLInputElement>(null);
   const slugTouched = useRef(isEdit);
   const skuTouchedRef = useRef<Set<number>>(new Set());
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
@@ -303,6 +309,9 @@ export function ProductForm({ categories, brands, initial }: Props) {
               : null,
           shortDescription: form.shortDescription,
           description: form.description,
+          seoTitle: form.seoTitle || null,
+          seoDescription: form.seoDescription || null,
+          en: form.en,
           variants: form.variants.map((v) => ({
             id: v.id,
             sku: v.sku,
@@ -413,31 +422,68 @@ export function ProductForm({ categories, brands, initial }: Props) {
 
       <form id="product-form" className="space-y-4 pt-4" onSubmit={onSubmit} noValidate>
         <div role="tabpanel" hidden={activeTab !== "general"} className={activeTab === "general" ? "" : "hidden"}>
+          <LocalizedFields
+            className="mb-4"
+            fields={[
+              {
+                key: "name",
+                label: t("catalog.products.name"),
+                faRequired: true,
+                htmlId: "product-name",
+                placeholder: t("catalog.products.namePlaceholder"),
+              },
+              { key: "shortDescription", label: t("catalog.products.shortDescription"), kind: "input" },
+              {
+                key: "description",
+                label: t("catalog.products.description"),
+                kind: "textarea",
+                rows: 6,
+              },
+              { key: "seoTitle", label: t("catalog.products.seoTitle"), kind: "input" },
+              {
+                key: "seoDescription",
+                label: t("catalog.products.seoDescription"),
+                kind: "textarea",
+                rows: 3,
+              },
+              {
+                key: "slug",
+                label: t("catalog.products.slugEn"),
+                kind: "slug",
+                locales: ["en"],
+              },
+            ]}
+            fa={{
+              name: form.name,
+              shortDescription: form.shortDescription,
+              description: form.description,
+              seoTitle: form.seoTitle,
+              seoDescription: form.seoDescription,
+            }}
+            en={form.en}
+            onFaChange={(key, value) => {
+              if (key === "name") {
+                setForm((f) => {
+                  const slug = slugTouched.current ? f.slug : slugFromProductName(value);
+                  return {
+                    ...f,
+                    name: value,
+                    slug,
+                    variants: applyAutoSkus(slug, f.variants),
+                  };
+                });
+                return;
+              }
+              setForm((f) => ({ ...f, [key]: value }));
+            }}
+            onEnChange={(key, value) =>
+              setForm((f) => ({
+                ...f,
+                en: { ...f.en, [key]: value },
+              }))
+            }
+          />
           <div className="grid gap-3 md:grid-cols-2">
-            <label className="block space-y-1">
-              <RequiredLabel>{t("catalog.products.name")}</RequiredLabel>
-              <Input
-                id="product-name"
-                ref={nameRef}
-                value={form.name}
-                placeholder={t("catalog.products.namePlaceholder")}
-                onChange={(e) => {
-                  const name = e.target.value;
-                  setForm((f) => {
-                    const slug = slugTouched.current ? f.slug : slugFromProductName(name);
-                    return {
-                      ...f,
-                      name,
-                      slug,
-                      variants: applyAutoSkus(slug, f.variants),
-                    };
-                  });
-                }}
-                onBlur={() => markFieldBlurred("product-name")}
-                required
-              />
-              <FieldHint>{t("catalog.products.nameHelper")}</FieldHint>
-            </label>
             <label className="block space-y-1" dir="ltr">
               <RequiredLabel>{t("catalog.products.slug")}</RequiredLabel>
               <Input
@@ -549,21 +595,6 @@ export function ProductForm({ categories, brands, initial }: Props) {
               </label>
             ) : null}
           </div>
-          <label className="mt-3 block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.shortDescription")}</span>
-            <Input
-              value={form.shortDescription}
-              onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
-            />
-          </label>
-          <label className="mt-3 block space-y-1">
-            <span className="text-sm text-gray-700">{t("catalog.products.description")}</span>
-            <textarea
-              className="interactive min-h-24 w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-            />
-          </label>
         </div>
 
         <div role="tabpanel" hidden={activeTab !== "variants"} className={activeTab === "variants" ? "" : "hidden"}>

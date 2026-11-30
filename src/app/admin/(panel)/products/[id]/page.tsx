@@ -2,6 +2,7 @@ import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 import { notFound } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
 import { ProductForm } from "@/components/admin/catalog/product-form";
+import { pickTranslationFields } from "@/lib/admin/entity-translations";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -14,6 +15,7 @@ export default async function EditProductPage({ params }: Props) {
       include: {
         variants: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" } },
         images: { orderBy: { sortOrder: "asc" } },
+        translations: true,
       },
     }),
     prisma.category.findMany({ where: { deletedAt: null, isActive: true }, orderBy: { name: "asc" } }),
@@ -38,6 +40,16 @@ export default async function EditProductPage({ params }: Props) {
         scheduledAt: product.scheduledAt?.toISOString() ?? null,
         shortDescription: product.shortDescription ?? "",
         description: product.description ?? "",
+        seoTitle: product.seoTitle ?? "",
+        seoDescription: product.seoDescription ?? "",
+        en: pickTranslationFields(product.translations, "en", [
+          "name",
+          "shortDescription",
+          "description",
+          "seoTitle",
+          "seoDescription",
+          "slug",
+        ]),
         variants: product.variants.map((v) => ({
           id: v.id,
           sku: v.sku,

@@ -24,6 +24,9 @@ export default async function NewProductPage() {
         status: ProductStatus.DRAFT,
         shortDescription: "",
         description: "",
+        seoTitle: "",
+        seoDescription: "",
+        en: {},
         variants: [{ sku: "", price: 0, salePrice: null, onHand: 0 }],
       }}
     />

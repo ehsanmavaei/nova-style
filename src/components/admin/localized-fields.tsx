@@ -18,6 +18,10 @@ export type LocalizedFieldDef = {
   faRequired?: boolean;
   /** LTR even on FA tab (e.g. locale slug). */
   ltr?: boolean;
+  /** Show field only on listed tabs (default: both). */
+  locales?: ContentLocaleTab[];
+  /** Optional stable id for FA input (focus targets). */
+  htmlId?: string;
 };
 
 type Props = {
@@ -48,7 +52,10 @@ export function LocalizedFields({
   const baseId = useId();
   const [tab, setTab] = useState<ContentLocaleTab>(defaultTab);
 
-  const enKeys = useMemo(() => fields.map((f) => f.key), [fields]);
+  const enKeys = useMemo(
+    () => fields.filter((f) => !f.locales || f.locales.includes("en")).map((f) => f.key),
+    [fields],
+  );
   const enBadge = useMemo(() => enCompleteness(en, enKeys), [en, enKeys]);
 
   const onCopyFromFa = useCallback(
@@ -109,8 +116,11 @@ export function LocalizedFields({
             hidden={hidden}
             className={hidden ? "hidden" : "grid gap-3"}
           >
-            {fields.map((field) => {
-              const inputId = `${baseId}-${loc}-${field.key}`;
+            {fields
+              .filter((field) => !field.locales || field.locales.includes(loc))
+              .map((field) => {
+              const inputId =
+                loc === "fa" && field.htmlId ? field.htmlId : `${baseId}-${loc}-${field.key}`;
               const kind = field.kind ?? "input";
               const dir = fieldDir(loc, field);
               const required = loc === "fa" && field.faRequired;

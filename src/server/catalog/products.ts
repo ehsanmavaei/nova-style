@@ -36,8 +36,8 @@ export type ProductWriteInput = {
   scheduledAt?: string | null;
   shortDescription?: string;
   description?: string;
-  seoTitle?: string;
-  seoDescription?: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   en?: ProductEnInput | null;
   variants: VariantInput[];
 };
