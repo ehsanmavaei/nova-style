@@ -24,6 +24,10 @@ const ADMIN_PAGES = [
   "/admin/questions",
   "/admin/banners",
   "/admin/menus",
+  "/admin/pages",
+  "/admin/faq",
+  "/admin/discounts",
+  "/admin/shipping",
   "/admin/homepage",
   "/admin/reports",
   "/admin/activity",
@@ -102,23 +106,21 @@ test.describe("admin panel locale Phase 4", () => {
       await assertChromeNoPersian(page, path);
     }
     const variantId = await pickAdminInStockVariantId(page.request);
-    await page.request.post("/api/admin/orders", {
+    const orderRes = await page.request.post("/api/admin/orders", {
       data: {
         phone: `0914${String(Date.now()).slice(-7)}`,
         recipientName: "E2E admin locale",
         addressLine: "Test 1",
-        provinceName: "تهران",
-        cityName: "تهران",
+        provinceName: "Tehran",
+        cityName: "Tehran",
         shippingTotal: 50_000,
         lines: [{ variantId, quantity: 1 }],
       },
     });
-    const firstOrder = page.locator("table tbody tr a[href^='/admin/orders/']").first();
-    await page.goto("/admin/orders", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toBeVisible();
-    if (await firstOrder.count()) {
-      await firstOrder.click();
-      await expect(page).toHaveURL(/\/admin\/orders\/[0-9a-f-]{36}/i, { timeout: 20_000 });
+    expect(orderRes.ok()).toBeTruthy();
+    const detailId = ((await orderRes.json()) as { order: { id: string } }).order.id;
+    if (detailId) {
+      await page.goto(`/admin/orders/${detailId}`, { waitUntil: "domcontentloaded" });
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await assertChromeNoPersian(page, "/admin/orders/[id]");
     }
