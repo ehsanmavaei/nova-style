@@ -239,55 +239,69 @@ describe("Step C admin CRUD translations", () => {
 
   describe("StoreSettings copy", () => {
     it("FA fallback on en locale and EN sync lifecycle", async () => {
-      const settings = await prisma.storeSettings.findUniqueOrThrow({
-        where: { id: 1 },
-        include: { translations: true },
-      });
+      const before = await prisma.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
       const faName = `فروشگاه ${Date.now()}`;
-      await prisma.$transaction(async (tx) => {
-        const updated = await tx.storeSettings.update({
-          where: { id: 1 },
-          data: { storeName: faName },
+      try {
+        await prisma.$transaction(async (tx) => {
+          const updated = await tx.storeSettings.update({
+            where: { id: 1 },
+            data: { storeName: faName },
+          });
+          await upsertStoreSettingsFaTranslation(tx, updated);
         });
-        await upsertStoreSettingsFaTranslation(tx, updated);
-      });
-      const enOnly = mapStoreSettingsText(
+        const enOnly = mapStoreSettingsText(
         await prisma.storeSettings.findUniqueOrThrow({
           where: { id: 1 },
           include: { translations: { where: { locale: { in: ["en", "fa"] } } } },
         }),
         "en",
-      );
-      expect(enOnly.storeName).toBe(faName);
+        );
+        expect(enOnly.storeName).toBe(faName);
 
-      await prisma.$transaction(async (tx) => {
-        await syncStoreSettingsEnTranslation(tx, 1, { storeName: "Store EN" });
-      });
-      const bilingual = mapStoreSettingsText(
-        await prisma.storeSettings.findUniqueOrThrow({
-          where: { id: 1 },
-          include: { translations: { where: { locale: { in: ["en", "fa"] } } } },
-        }),
-        "en",
-      );
-      expect(bilingual.storeName).toBe("Store EN");
+        await prisma.$transaction(async (tx) => {
+          await syncStoreSettingsEnTranslation(tx, 1, { storeName: "Store EN" });
+        });
+        const bilingual = mapStoreSettingsText(
+          await prisma.storeSettings.findUniqueOrThrow({
+            where: { id: 1 },
+            include: { translations: { where: { locale: { in: ["en", "fa"] } } } },
+          }),
+          "en",
+        );
+        expect(bilingual.storeName).toBe("Store EN");
 
-      await prisma.$transaction(async (tx) => {
-        await syncStoreSettingsEnTranslation(tx, 1, {});
-      });
-      expect(
-        await prisma.storeSettingsTranslation.findUnique({
-          where: { settingsId_locale: { settingsId: 1, locale: "en" } },
-        }),
-      ).toBeNull();
-      const afterClear = mapStoreSettingsText(
-        await prisma.storeSettings.findUniqueOrThrow({
-          where: { id: 1 },
-          include: { translations: { where: { locale: { in: ["en", "fa"] } } } },
-        }),
-        "en",
-      );
-      expect(afterClear.storeName).toBe(faName);
+        await prisma.$transaction(async (tx) => {
+          await syncStoreSettingsEnTranslation(tx, 1, {});
+        });
+        expect(
+          await prisma.storeSettingsTranslation.findUnique({
+            where: { settingsId_locale: { settingsId: 1, locale: "en" } },
+          }),
+        ).toBeNull();
+        const afterClear = mapStoreSettingsText(
+          await prisma.storeSettings.findUniqueOrThrow({
+            where: { id: 1 },
+            include: { translations: { where: { locale: { in: ["en", "fa"] } } } },
+          }),
+          "en",
+        );
+        expect(afterClear.storeName).toBe(faName);
+      } finally {
+        await prisma.$transaction(async (tx) => {
+          const updated = await tx.storeSettings.update({
+            where: { id: 1 },
+            data: {
+              storeName: before.storeName,
+              address: before.address,
+              defaultSeoTitle: before.defaultSeoTitle,
+              defaultSeoDescription: before.defaultSeoDescription,
+              maintenanceMessage: before.maintenanceMessage,
+            },
+          });
+          await upsertStoreSettingsFaTranslation(tx, updated);
+        });
+        await prisma.storeSettingsTranslation.deleteMany({ where: { settingsId: 1, locale: "en" } });
+      }
     });
   });
 

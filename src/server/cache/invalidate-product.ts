@@ -10,7 +10,11 @@ export function productCacheTagBySlug(slug: string): string {
   return `product-slug-${slug}`;
 }
 
-export async function invalidateProduct(productId: string, slugHint?: string): Promise<void> {
+export async function invalidateProduct(
+  productId: string,
+  slugHint?: string,
+  previousSlug?: string,
+): Promise<void> {
   let slug = slugHint;
   if (!slug) {
     const row = await prisma.product.findUnique({
@@ -25,11 +29,17 @@ export async function invalidateProduct(productId: string, slugHint?: string): P
     if (slug) {
       await redis.del(`product:slug:${slug}`);
     }
+    if (previousSlug && previousSlug !== slug) {
+      await redis.del(`product:slug:${previousSlug}`);
+    }
   }
   try {
     revalidateTag(productCacheTagById(productId));
     if (slug) {
       revalidateTag(productCacheTagBySlug(slug));
+    }
+    if (previousSlug && previousSlug !== slug) {
+      revalidateTag(productCacheTagBySlug(previousSlug));
     }
   } catch {
     // Outside a Next.js request (e.g. Vitest) tag revalidation is unavailable.

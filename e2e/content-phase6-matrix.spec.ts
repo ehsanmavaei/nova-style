@@ -31,12 +31,28 @@ test.describe("Phase 6 content locale matrix", () => {
     const detail = await loadAdminProductByCanonicalSlug(request, STARTER_SECONDARY_SLUG);
     const originalSlug = detail.slug;
     const nextSlug = `${originalSlug}-e2e-${Date.now()}`;
+    const basePutBody = {
+      name: detail.name,
+      primaryCategoryId: detail.primaryCategoryId,
+      brandId: detail.brandId,
+      status: detail.status,
+      shortDescription: detail.shortDescription ?? "",
+      description: detail.description ?? "",
+      variants: detail.variants.map((v) => ({
+        id: v.id as string,
+        sku: String(v.sku),
+        price: Number(v.price),
+        onHand: Number(v.onHand),
+      })),
+    };
 
     try {
-      const put = await request.put(`/api/admin/products/${detail.id}`, {
-        data: { ...detail, slug: nextSlug, variants: detail.variants },
-      });
+      const putBody = { ...basePutBody, slug: nextSlug };
+      const put = await request.put(`/api/admin/products/${detail.id}`, { data: putBody });
       expect(put.ok()).toBeTruthy();
+      const verify = await request.get(`/api/admin/products/${detail.id}`);
+      expect(verify.ok()).toBeTruthy();
+      expect(((await verify.json()) as { item: { slug: string } }).item.slug).toBe(nextSlug);
 
       await page.goto(`/fa/p/${originalSlug}`, { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(new RegExp(`/p/${nextSlug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), {
@@ -44,7 +60,7 @@ test.describe("Phase 6 content locale matrix", () => {
       });
     } finally {
       await request.put(`/api/admin/products/${detail.id}`, {
-        data: { ...detail, slug: originalSlug, variants: detail.variants },
+        data: { ...basePutBody, slug: originalSlug },
       });
     }
   });

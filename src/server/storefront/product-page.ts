@@ -4,6 +4,7 @@ import { ProductStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
 import { mapStoreProduct, storeProductInclude } from "@/server/content/product-map";
 import { resolvePublishedProductIdBySlug } from "@/server/content/resolve-product-slug";
+import { productCacheTagBySlug } from "@/server/cache/invalidate-product";
 
 async function loadStoreProductUncached(slug: string, locale: ShopLocale) {
   const resolved = await resolvePublishedProductIdBySlug(slug, locale);
@@ -28,7 +29,7 @@ export function loadStoreProduct(slug: string, locale: ShopLocale) {
   return unstable_cache(
     () => loadStoreProductUncached(slug, locale),
     ["store-product-v2", slug, locale],
-    { revalidate: 300, tags: [`product:${slug}`] },
+    { revalidate: 300, tags: [productCacheTagBySlug(slug)] },
   )();
 }
 

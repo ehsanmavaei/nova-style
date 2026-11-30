@@ -7,7 +7,7 @@ import { upsertStoreSettingsFaTranslation } from "@/server/content/sync-fa";
 import { storeSettingsEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncStoreSettingsEnTranslation } from "@/server/content/sync-en";
 import { logActivity } from "@/server/activity/write";
-import { revalidateTag } from "next/cache";
+import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 
 const schema = z.object({
   storeName: z.string().min(1).max(200),
@@ -59,7 +59,7 @@ export const PUT = adminRoute(async (req: Request) => {
     }
     return updated;
   });
-  revalidateTag("store-settings");
+  revalidateStoreShell();
   await logActivity({
     staffId: guard.staff.id,
     action: "update",

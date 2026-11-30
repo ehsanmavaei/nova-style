@@ -195,7 +195,7 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
       seoDescription: item.seoDescription,
       normalizedName: item.normalizedName,
     });
-    await invalidateProduct(item.id, item.slug);
+    await invalidateProduct(item.id, item.slug, existing.slug);
   }
   if (staffId && item) {
     await logActivity({
