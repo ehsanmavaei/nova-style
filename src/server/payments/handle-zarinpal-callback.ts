@@ -2,7 +2,7 @@ import { PaymentProvider, PaymentStatus } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
 import { applyVerifiedPayment } from "./apply-verified-payment";
 import { zarinpalVerifyPayment } from "./zarinpal";
-import { sendSmsTemplate } from "@/server/sms/send-template";
+import { sendOrderSms } from "@/server/sms/order-sms";
 import { localizePaymentRedirect } from "./localize-payment-redirect";
 
 type CallbackResult = { ok: boolean; redirect: string };
@@ -79,8 +79,11 @@ export async function handleZarinpalCallback(
       where: { id: payment.id },
       data: { status: PaymentStatus.FAILED, failureReason: verified.message },
     });
-    await sendSmsTemplate(payment.order.phone, "PAYMENT_FAILED", {
+    await sendOrderSms(payment.order.phone, "PAYMENT_FAILED", {
+      id: payment.order.id,
       number: payment.order.number,
+      grandTotal: payment.order.grandTotal,
+      locale: payment.order.locale === "en" ? "en" : "fa",
     });
     return {
       ok: false,

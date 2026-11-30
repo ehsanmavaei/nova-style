@@ -1,6 +1,10 @@
 import { availableToSell, isLowStock } from "@/lib/inventory/availability";
 import { prisma } from "@/server/db/prisma";
-import { getSmsProvider } from "@/server/sms/factory";
+import { formatQuantity } from "@/lib/i18n/format";
+import { localizedProductName } from "@/server/content/checkout-snapshots";
+import { getStoreNameForLocale } from "@/server/sms/build-vars";
+import { resolveSmsLocaleForOwner } from "@/server/sms/resolve-locale";
+import { sendSmsTemplate } from "@/server/sms/send-template";
 
 export type LowStockScanResult = { notified: number; examined: number; rearmed: number };
 
@@ -13,11 +17,12 @@ export async function runLowStockScan(): Promise<LowStockScanResult> {
   const variants = await prisma.productVariant.findMany({
     where: { deletedAt: null, isActive: true, product: { deletedAt: null } },
     include: {
-      product: { select: { name: true, lowStockThreshold: true, slug: true } },
+      product: { select: { id: true, name: true, lowStockThreshold: true, slug: true } },
     },
   });
 
-  const sms = getSmsProvider();
+  const ownerLocale = await resolveSmsLocaleForOwner();
+  const storeName = await getStoreNameForLocale(ownerLocale);
   let notified = 0;
   let rearmed = 0;
   for (const v of variants) {
@@ -36,8 +41,18 @@ export async function runLowStockScan(): Promise<LowStockScanResult> {
     if (v.lowStockAlertActive) {
       continue;
     }
-    const body = `موجودی کم: ${v.product.name} (${v.sku}) — ${available} عدد`;
-    await sms.sendText(settings.ownerPhone, body);
+    const product = await localizedProductName(v.product.id, ownerLocale);
+    await sendSmsTemplate(
+      settings.ownerPhone,
+      "OWNER_LOW_STOCK",
+      {
+        product,
+        sku: v.sku,
+        quantity: formatQuantity(available, ownerLocale),
+        storeName,
+      },
+      ownerLocale,
+    );
     await prisma.productVariant.update({
       where: { id: v.id },
       data: { lowStockAlertActive: true },

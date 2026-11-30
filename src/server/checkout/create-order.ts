@@ -2,7 +2,7 @@ import { CartStatus, OrderStatus, StockReservationStatus, type ShopLocale } from
 import type { ShopLocale as ContentLocale } from "@/i18n/config";
 import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
-import { resolveCheckoutLocaleForCustomer, resolveLocale } from "@/lib/i18n/resolve-locale";
+import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
 import {
   localizedGeoName,
@@ -13,6 +13,9 @@ import {
 import { storefrontErrorMessage } from "@/lib/i18n/storefront-error-codes";
 import { buildCheckoutQuote, QuoteError } from "./build-quote";
 import { scheduleReservationReleaseJob } from "@/jobs/schedule-reservation-release";
+import { sendOrderSms } from "@/server/sms/order-sms";
+import { resolveSmsLocaleForOwner } from "@/server/sms/resolve-locale";
+import { buildOrderSmsVars, getStoreNameForLocale } from "@/server/sms/build-vars";
 import { sendSmsTemplate } from "@/server/sms/send-template";
 import { queueWebhookEvent } from "@/server/webhooks/queue-event";
 import { notifyOwnerTelegram } from "@/server/telegram/notify-owner";
@@ -43,7 +46,14 @@ export async function createCheckoutOrder(
   idempotencyKey?: string,
   checkoutLocale?: ContentLocale,
 ) {
-  const preferred = await resolveCheckoutLocaleForCustomer(customerId);
+  const customerLocaleRow = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { preferredLocale: true },
+  });
+  const preferred =
+    customerLocaleRow?.preferredLocale === "en" || customerLocaleRow?.preferredLocale === "fa"
+      ? customerLocaleRow.preferredLocale
+      : null;
   const requestLocale = (checkoutLocale ?? (await resolveLocale())) as ShopLocale;
   const locale = (preferred ?? requestLocale) as ShopLocale;
   if (idempotencyKey) {
@@ -281,14 +291,29 @@ export async function createCheckoutOrder(
         orderNumber: order.number,
         grandTotal: order.grandTotal,
         expiresAt,
+        locale: order.locale as ContentLocale,
       };
     });
 
     await scheduleReservationReleaseJob(result.orderId, result.expiresAt);
-    await sendSmsTemplate(customer.phone, "ORDER_PLACED", { number: result.orderNumber });
+    await sendOrderSms(customer.phone, "ORDER_PLACED", {
+      id: result.orderId,
+      number: result.orderNumber,
+      grandTotal: result.grandTotal,
+      locale: result.locale,
+    });
     const ownerPhone = settings?.ownerPhone ?? settings?.supportPhone;
     if (ownerPhone) {
-      await sendSmsTemplate(ownerPhone, "OWNER_NEW_ORDER", { number: result.orderNumber });
+      const ownerLocale = await resolveSmsLocaleForOwner();
+      const storeName = await getStoreNameForLocale(ownerLocale);
+      const vars = buildOrderSmsVars({
+        locale: ownerLocale,
+        orderId: result.orderId,
+        orderNumber: result.orderNumber,
+        grandTotal: result.grandTotal,
+        storeName,
+      });
+      await sendSmsTemplate(ownerPhone, "OWNER_NEW_ORDER", vars, ownerLocale);
     }
     await queueWebhookEvent("order.created", {
       orderId: result.orderId,

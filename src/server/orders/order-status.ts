@@ -1,7 +1,7 @@
 import { OrderStatus, RefundKind } from "@prisma/client";
 import { OrderStatusError } from "./order-status-error";
 import { prisma } from "@/server/db/prisma";
-import { sendSmsTemplate } from "@/server/sms/send-template";
+import { sendOrderSms } from "@/server/sms/order-sms";
 import { logActivity } from "@/server/activity/write";
 import { queueWebhookEvent } from "@/server/webhooks/queue-event";
 import { notifyOwnerTelegram } from "@/server/telegram/notify-owner";
@@ -63,14 +63,18 @@ export async function changeOrderStatus(input: ChangeInput) {
     return row;
   });
 
+  const orderSms = {
+    id: updated.id,
+    number: updated.number,
+    grandTotal: updated.grandTotal,
+    locale: updated.locale === "en" ? "en" : "fa",
+    trackingCode: updated.trackingCode,
+  } as const;
   if (input.toStatus === OrderStatus.SHIPPED && updated.trackingCode) {
-    await sendSmsTemplate(updated.phone, "SHIPPED", {
-      number: updated.number,
-      tracking: updated.trackingCode,
-    });
+    await sendOrderSms(updated.phone, "SHIPPED", orderSms);
   }
   if (input.toStatus === OrderStatus.DELIVERED) {
-    await sendSmsTemplate(updated.phone, "DELIVERED", { number: updated.number });
+    await sendOrderSms(updated.phone, "DELIVERED", orderSms);
   }
 
   if (input.staffId) {

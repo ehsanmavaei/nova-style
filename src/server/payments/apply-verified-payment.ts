@@ -6,8 +6,9 @@ import {
 } from "@prisma/client";
 import { availableToSell } from "@/lib/inventory/availability";
 import { prisma } from "@/server/db/prisma";
-import { getSmsProvider } from "@/server/sms/factory";
 import { t } from "@/lib/i18n";
+import { sendOrderSms } from "@/server/sms/order-sms";
+import { resolveSmsLocaleForOwner } from "@/server/sms/resolve-locale";
 
 export type ApplyPaymentResult = {
   orderId: string;
@@ -224,10 +225,16 @@ export async function applyVerifiedPayment(paymentId: string): Promise<ApplyPaym
     const settings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
     const phone = settings?.ownerPhone ?? settings?.supportPhone;
     if (phone) {
-      const sms = getSmsProvider();
-      await sms.sendText(
+      const ownerLocale = await resolveSmsLocaleForOwner();
+      await sendOrderSms(
         phone,
-        t("order.manualAction.sms", { number: payment.order.number }),
+        "OWNER_NEEDS_ACTION",
+        {
+          id: payment.order.id,
+          number: payment.order.number,
+          grandTotal: payment.order.grandTotal,
+          locale: ownerLocale,
+        },
       );
     }
   }

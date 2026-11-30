@@ -10,7 +10,7 @@ import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { prisma } from "@/server/db/prisma";
 import { changeOrderStatus } from "./order-status";
-import { sendSmsTemplate } from "@/server/sms/send-template";
+import { sendOrderSms } from "@/server/sms/order-sms";
 
 type LineInput = { variantId: string; quantity: number };
 
@@ -172,6 +172,11 @@ export async function createManualPhoneOrder(
   });
 
   await changeOrderStatus({ orderId: order.id, toStatus: OrderStatus.PROCESSING, staffId });
-  await sendSmsTemplate(customer.phone, "ORDER_PLACED", { number: order.number });
+  await sendOrderSms(customer.phone, "ORDER_PLACED", {
+    id: order.id,
+    number: order.number,
+    grandTotal: order.grandTotal,
+    locale: order.locale === "en" ? "en" : "fa",
+  });
   return { orderId: order.id, orderNumber: order.number };
 }

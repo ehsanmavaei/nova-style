@@ -1,22 +1,17 @@
-import { prisma } from "@/server/db/prisma";
+import type { ShopLocale } from "@/i18n/config";
+import { renderSmsBody } from "@/lib/sms/placeholders";
 import { getSmsProvider } from "./factory";
-
-function renderBody(template: string, vars: Record<string, string>): string {
-  let out = template;
-  for (const [key, value] of Object.entries(vars)) {
-    out = out.split(`{${key}}`).join(value);
-  }
-  return out;
-}
+import { loadSmsTemplateBody } from "./load-body";
 
 export async function sendSmsTemplate(
   phone: string,
   event: string,
   vars: Record<string, string>,
+  locale: ShopLocale,
 ): Promise<void> {
-  const row = await prisma.smsTemplate.findUnique({ where: { event } });
-  if (!row?.isActive) return;
-  const body = renderBody(row.body, vars);
+  const loaded = await loadSmsTemplateBody(event, locale);
+  if (!loaded) return;
+  const body = renderSmsBody(loaded.body, vars);
   const sms = getSmsProvider();
   await sms.sendText(phone, body);
 }
