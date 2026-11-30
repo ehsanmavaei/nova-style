@@ -4,8 +4,10 @@ import { prisma } from "@/server/db/prisma";
 import { getRedis, hasRedis } from "@/server/redis/get-redis";
 import { memoryRateLimit } from "@/server/rate-limit/memory";
 import { generateOtpCode } from "./token";
-import { getSmsProvider } from "@/server/sms/factory";
 import { t } from "@/lib/i18n";
+import type { ShopLocale } from "@/i18n/config";
+import { sendOtpFromTemplate } from "@/server/sms/send-otp";
+import { formatQuantity } from "@/lib/i18n/format";
 
 const OTP_TTL_SEC = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -19,6 +21,7 @@ function rateLimitKey(phone: string, purpose: OtpPurpose): string {
 export async function requestCustomerOtp(
   phone: string,
   ip: string | null,
+  requestLocale: ShopLocale,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const rk = rateLimitKey(phone, OtpPurpose.LOGIN);
   if (hasRedis()) {
@@ -54,8 +57,8 @@ export async function requestCustomerOtp(
     },
   });
 
-  const sms = getSmsProvider();
-  const sent = await sms.sendOtp(phone, code);
+  const displayCode = /^\d+$/.test(code) ? formatQuantity(Number(code), requestLocale) : code;
+  const sent = await sendOtpFromTemplate(phone, displayCode, requestLocale);
   if (!sent.ok) {
     return { ok: false, error: sent.error || t("auth.customer.smsFailed") };
   }

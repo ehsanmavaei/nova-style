@@ -30,7 +30,8 @@ export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> 
     );
   }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-  const result = await requestCustomerOtp(parsed.data.phone, ip);
+  const locale = await resolveLocaleFromRequest(req);
+  const result = await requestCustomerOtp(parsed.data.phone, ip, locale);
   if (!result.ok) {
     const status = result.error === t("auth.customer.rateLimit") ? 429 : 400;
     return NextResponse.json({ error: result.error }, { status });
