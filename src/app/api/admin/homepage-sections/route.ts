@@ -6,6 +6,9 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { upsertHomepageSectionFaTranslation } from "@/server/content/sync-fa";
+import { homepageSectionEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { syncHomepageSectionEnTranslation } from "@/server/content/sync-en";
+import type { Prisma } from "@prisma/client";
 
 const sectionPatch = z.object({
   id: z.string().uuid(),
@@ -67,23 +70,34 @@ export const POST = adminRoute(async (req: Request) => {
     type: z.nativeEnum(HomepageSectionType),
     sortOrder: z.number().int().optional(),
     isVisible: z.boolean().optional(),
+    config: z.record(z.string(), z.unknown()).optional(),
+    en: homepageSectionEnPayloadSchema,
   });
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const item = await prisma.$transaction(async (tx) => {
+    const config = (parsed.data.config ?? {}) as Prisma.InputJsonValue;
     const created = await tx.homepageSection.create({
       data: {
         type: parsed.data.type,
         sortOrder: parsed.data.sortOrder ?? 0,
         isVisible: parsed.data.isVisible ?? true,
+        config,
       },
     });
     await upsertHomepageSectionFaTranslation(tx, {
       id: created.id,
-      config: created.config as object,
+      config: created.config as Prisma.InputJsonValue,
     });
+    if (parsed.data.en !== undefined) {
+      await syncHomepageSectionEnTranslation(
+        tx,
+        created.id,
+        (parsed.data.en?.config ?? null) as Prisma.InputJsonValue | null,
+      );
+    }
     return created;
   });
   return NextResponse.json({ item }, { status: 201 });

@@ -8,12 +8,15 @@ import {
   upsertAttributeFaTranslation,
   upsertAttributeValueFaTranslation,
 } from "@/server/content/sync-fa";
+import { attributeEnPayloadSchema, attributeValueEnSchema } from "@/lib/admin/locale-payload";
+import { syncAttributeEnTranslation, syncAttributeValueEnTranslation } from "@/server/content/sync-en";
 
 const valueSchema = z.object({
   value: z.string().min(1).max(120),
   slug: z.string().min(1).max(120).optional(),
   sortOrder: z.number().int().optional(),
   colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  en: attributeValueEnSchema,
 });
 
 const schema = z.object({
@@ -21,6 +24,7 @@ const schema = z.object({
   slug: z.string().min(1).max(120).optional(),
   sortOrder: z.number().int().optional(),
   values: z.array(valueSchema).optional(),
+  en: attributeEnPayloadSchema,
 });
 
 export const GET = adminRoute(async () => {
@@ -72,8 +76,15 @@ export const POST = adminRoute(async (req: Request) => {
         include: { values: true },
       });
       await upsertAttributeFaTranslation(tx, created);
-      for (const v of created.values) {
+      if (parsed.data.en !== undefined) {
+        await syncAttributeEnTranslation(tx, created.id, parsed.data.en);
+      }
+      for (const [idx, v] of created.values.entries()) {
         await upsertAttributeValueFaTranslation(tx, v);
+        const enPayload = parsed.data.values?.[idx]?.en;
+        if (enPayload !== undefined) {
+          await syncAttributeValueEnTranslation(tx, v.id, enPayload);
+        }
       }
       return created;
     });

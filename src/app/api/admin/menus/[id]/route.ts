@@ -8,6 +8,8 @@ import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 import { isValidMenuHref, menuHrefErrorKey } from "@/lib/admin/menu-href";
 import { t } from "@/lib/i18n";
 import { upsertMenuItemFaTranslation } from "@/server/content/sync-fa";
+import { menuItemEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { syncMenuItemEnTranslation } from "@/server/content/sync-en";
 
 const patchSchema = z.object({
   name: z.string().min(1).max(120).optional(),
@@ -21,6 +23,7 @@ const itemSchema = z.object({
   categoryId: z.string().uuid().optional().nullable(),
   sortOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),
+  en: menuItemEnPayloadSchema,
 });
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -101,6 +104,9 @@ export const POST = adminRoute(async (req: Request, ctx: Ctx) => {
       },
     });
     await upsertMenuItemFaTranslation(tx, created);
+    if (parsed.data.en !== undefined) {
+      await syncMenuItemEnTranslation(tx, created.id, parsed.data.en);
+    }
     return created;
   });
   revalidateStoreShell();

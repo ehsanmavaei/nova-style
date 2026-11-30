@@ -13,7 +13,7 @@ import {
   upsertProductSpecFaTranslation,
 } from "@/server/content/sync-fa";
 import { assertProductLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
-import { syncProductEnTranslation, type ProductEnInput } from "@/server/content/sync-en";
+import { syncProductEnTranslation, syncProductImageEnTranslation, type ProductEnInput } from "@/server/content/sync-en";
 
 export type VariantInput = {
   id?: string;
@@ -385,6 +385,7 @@ export async function attachProductImage(
   productId: string,
   processed: { keyThumb: string; keyMd: string; keyLg: string; width: number; height: number },
   alt: string,
+  enAlt?: string | null,
 ) {
   const max = await prisma.productImage.aggregate({
     where: { productId },
@@ -404,6 +405,9 @@ export async function attachProductImage(
       },
     });
     await upsertProductImageFaTranslation(tx, img);
+    if (enAlt !== undefined) {
+      await syncProductImageEnTranslation(tx, img.id, enAlt);
+    }
     return img;
   });
 }

@@ -7,6 +7,8 @@ import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { upsertBannerFaTranslation } from "@/server/content/sync-fa";
+import { bannerEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { syncBannerEnTranslation } from "@/server/content/sync-en";
 
 const upsertSchema = z.object({
   title: z.string().min(1).max(200),
@@ -20,6 +22,7 @@ const upsertSchema = z.object({
   endsAt: z.string().datetime().optional().nullable(),
   isActive: z.boolean().optional(),
   placement: z.nativeEnum(BannerPlacement),
+  en: bannerEnPayloadSchema,
 });
 
 export const GET = adminRoute(async () => {
@@ -63,6 +66,9 @@ export const POST = adminRoute(async (req: Request) => {
       },
     });
     await upsertBannerFaTranslation(tx, created);
+    if (parsed.data.en !== undefined) {
+      await syncBannerEnTranslation(tx, created.id, parsed.data.en);
+    }
     return created;
   });
   revalidateBannersStorefront();

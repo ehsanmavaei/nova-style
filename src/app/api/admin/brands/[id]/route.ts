@@ -5,12 +5,16 @@ import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
 import { upsertBrandFaTranslation } from "@/server/content/sync-fa";
+import { brandEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { assertBrandLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
+import { syncBrandEnTranslation } from "@/server/content/sync-en";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
   slug: z.string().min(1).max(200).optional(),
   description: z.string().max(5000).optional(),
   isActive: z.boolean().optional(),
+  en: brandEnPayloadSchema,
 });
 
 type Params = { params: Promise<{ id: string }> };
@@ -50,10 +54,17 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         description: updated.description,
         slug: updated.slug,
       });
+      if (parsed.data.en !== undefined) {
+        await assertBrandLocaleSlugUnique(tx, "en", parsed.data.en?.slug, updated.id);
+        await syncBrandEnTranslation(tx, updated.id, parsed.data.en);
+      }
       return updated;
     });
     return NextResponse.json({ item });
-  } catch {
+  } catch (e) {
+    if (e instanceof LocaleSlugConflictError) {
+      return NextResponse.json({ code: e.code }, { status: 409 });
+    }
     return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
   }
 });

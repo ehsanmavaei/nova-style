@@ -8,6 +8,8 @@ import {
   upsertAttributeFaTranslation,
   upsertAttributeValueFaTranslation,
 } from "@/server/content/sync-fa";
+import { attributeEnPayloadSchema, attributeValueEnSchema } from "@/lib/admin/locale-payload";
+import { syncAttributeEnTranslation, syncAttributeValueEnTranslation } from "@/server/content/sync-en";
 
 const valueSchema = z.object({
   id: z.string().uuid().optional(),
@@ -15,6 +17,7 @@ const valueSchema = z.object({
   slug: z.string().min(1).max(120).optional(),
   sortOrder: z.number().int().optional(),
   colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  en: attributeValueEnSchema,
 });
 
 const schema = z.object({
@@ -22,6 +25,7 @@ const schema = z.object({
   slug: z.string().min(1).max(120).optional(),
   sortOrder: z.number().int().optional(),
   values: z.array(valueSchema).optional(),
+  en: attributeEnPayloadSchema,
 });
 
 type Params = { params: Promise<{ id: string }> };
@@ -58,6 +62,9 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
       },
     });
     await upsertAttributeFaTranslation(tx, updatedAttr);
+    if (parsed.data.en !== undefined) {
+      await syncAttributeEnTranslation(tx, id, parsed.data.en);
+    }
     if (parsed.data.values) {
       const keep = new Set(parsed.data.values.map((v) => v.id).filter(Boolean) as string[]);
       for (const old of attr.values) {
@@ -75,9 +82,15 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         if (v.id) {
           const updatedVal = await tx.attributeValue.update({ where: { id: v.id }, data });
           await upsertAttributeValueFaTranslation(tx, updatedVal);
+          if (v.en !== undefined) {
+            await syncAttributeValueEnTranslation(tx, updatedVal.id, v.en);
+          }
         } else {
           const createdVal = await tx.attributeValue.create({ data: { ...data, attributeId: id } });
           await upsertAttributeValueFaTranslation(tx, createdVal);
+          if (v.en !== undefined) {
+            await syncAttributeValueEnTranslation(tx, createdVal.id, v.en);
+          }
         }
       }
     }

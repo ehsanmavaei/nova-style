@@ -75,3 +75,22 @@ export const storeSettingsEnPayloadSchema = z
   .optional();
 
 export const attributeValueEnSchema = z.object({ value: opt(200) }).optional();
+
+export const attributeEnPayloadSchema = simpleNameEnSchema;
+
+export const imageEnAltPayloadSchema = z.object({ alt: opt(500) }).optional();
+
+export const productSpecEnPayloadSchema = z
+  .object({
+    name: opt(200),
+    value: opt(500),
+  })
+  .optional();
+
+export const homepageSectionEnPayloadSchema = z
+  .object({
+    config: z.record(z.string(), z.unknown()).optional(),
+  })
+  .optional();
+
+export const tagEnPayloadSchema = simpleNameEnSchema;

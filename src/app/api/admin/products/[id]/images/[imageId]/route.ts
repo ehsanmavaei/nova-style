@@ -5,13 +5,45 @@ import {
   deleteProductImage,
   listAdminProductImages,
   replaceProductImage,
+  updateProductImageAlt,
 } from "@/server/catalog/product-images";
+import { z } from "zod";
+import { imageEnAltPayloadSchema } from "@/lib/admin/locale-payload";
 import {
   PRODUCT_IMAGE_ALLOWED_TYPES,
   PRODUCT_IMAGE_MAX_BYTES,
 } from "@/lib/catalog/product-images";
 
+const altSchema = z.object({
+  alt: z.string().max(500),
+  en: imageEnAltPayloadSchema,
+});
+
 type Params = { params: Promise<{ id: string; imageId: string }> };
+
+export const PATCH = adminRoute(async (req: Request, { params }: Params) => {
+  const guard = await requireStaff("products.write");
+  if (!guard.ok) {
+    return guard.response;
+  }
+  const { id: productId, imageId } = await params;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
+  }
+  const parsed = altSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
+  }
+  const ok = await updateProductImageAlt(productId, imageId, parsed.data.alt, parsed.data.en);
+  if (!ok) {
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
+  }
+  const images = await listAdminProductImages(productId);
+  return NextResponse.json({ ok: true, images });
+});
 
 export const DELETE = adminRoute(async (_req: Request, { params }: Params) => {
   const guard = await requireStaff("products.write");

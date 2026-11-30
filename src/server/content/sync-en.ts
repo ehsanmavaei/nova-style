@@ -445,3 +445,32 @@ export async function syncProductImageEnTranslation(
     update: { alt: v },
   });
 }
+
+export async function syncProductSpecEnTranslation(
+  db: Db,
+  specId: string,
+  en: { name?: string | null; value?: string | null } | null | undefined,
+) {
+  const data = {
+    name: norm(en?.name) ?? "",
+    value: norm(en?.value) ?? "",
+  };
+  const keys = ["name", "value"] as const;
+  if (!hasAnyLocalizedValue(data, keys)) {
+    await db.productSpecTranslation.deleteMany({ where: { specId, locale: EN } });
+    return;
+  }
+  await db.productSpecTranslation.upsert({
+    where: { specId_locale: { specId, locale: EN } },
+    create: {
+      specId,
+      locale: EN,
+      name: data.name,
+      value: data.value,
+    },
+    update: {
+      name: data.name,
+      value: data.value,
+    },
+  });
+}

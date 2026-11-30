@@ -5,6 +5,7 @@ import { mediaUrlFromKey } from "@/server/storage/config";
 import { PRODUCT_MAX_IMAGES } from "@/lib/catalog/product-images";
 import type { AdminProductImageJson } from "@/lib/catalog/admin-product-image";
 import { upsertProductImageFaTranslation } from "@/server/content/sync-fa";
+import { syncProductImageEnTranslation } from "@/server/content/sync-en";
 
 export function versionFromImageKey(keyThumb: string): string {
   const parts = keyThumb.split("/");
@@ -98,6 +99,29 @@ export async function replaceProductImage(
     await upsertProductImageFaTranslation(tx, updated);
   });
   await deleteImageObjects(oldKeys);
+  return true;
+}
+
+export async function updateProductImageAlt(
+  productId: string,
+  imageId: string,
+  alt: string,
+  en?: { alt?: string | null } | null,
+): Promise<boolean> {
+  const row = await prisma.productImage.findFirst({ where: { id: imageId, productId } });
+  if (!row) {
+    return false;
+  }
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.productImage.update({
+      where: { id: imageId },
+      data: { alt: alt.trim() },
+    });
+    await upsertProductImageFaTranslation(tx, updated);
+    if (en !== undefined) {
+      await syncProductImageEnTranslation(tx, imageId, en?.alt);
+    }
+  });
   return true;
 }
 

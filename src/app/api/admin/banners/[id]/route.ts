@@ -7,6 +7,8 @@ import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
 import { upsertBannerFaTranslation } from "@/server/content/sync-fa";
+import { bannerEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { syncBannerEnTranslation } from "@/server/content/sync-en";
 
 const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -20,6 +22,7 @@ const patchSchema = z.object({
   endsAt: z.string().datetime().optional().nullable(),
   isActive: z.boolean().optional(),
   placement: z.nativeEnum(BannerPlacement).optional(),
+  en: bannerEnPayloadSchema,
 });
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -69,6 +72,9 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
         },
       });
       await upsertBannerFaTranslation(tx, updated);
+      if (parsed.data.en !== undefined) {
+        await syncBannerEnTranslation(tx, updated.id, parsed.data.en);
+      }
       return updated;
     });
     revalidateBannersStorefront();

@@ -1,0 +1,72 @@
+import { adminRoute } from "@/lib/api/admin-route";
+import type { Prisma } from "@prisma/client";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireStaff } from "@/server/auth/require-staff";
+import { prisma } from "@/server/db/prisma";
+import { upsertHomepageSectionFaTranslation } from "@/server/content/sync-fa";
+import { homepageSectionEnPayloadSchema } from "@/lib/admin/locale-payload";
+import { syncHomepageSectionEnTranslation } from "@/server/content/sync-en";
+
+const putSchema = z.object({
+  config: z.record(z.string(), z.unknown()).optional(),
+  isVisible: z.boolean().optional(),
+  sortOrder: z.number().int().optional(),
+  en: homepageSectionEnPayloadSchema,
+});
+
+type Params = { params: Promise<{ id: string }> };
+
+export const PUT = adminRoute(async (req: Request, { params }: Params) => {
+  const guard = await requireStaff("content.manage");
+  if (!guard.ok) return guard.response;
+  const id = (await params).id;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ code: "validation_invalid_body" }, { status: 400 });
+  }
+  const parsed = putSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
+  }
+  try {
+    const item = await prisma.$transaction(async (tx) => {
+      const existing = await tx.homepageSection.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error("missing");
+      }
+      const config =
+        parsed.data.config !== undefined
+          ? (parsed.data.config as Prisma.InputJsonValue)
+          : (existing.config as Prisma.InputJsonValue);
+      const updated = await tx.homepageSection.update({
+        where: { id },
+        data: {
+          ...(parsed.data.config !== undefined ? { config } : {}),
+          ...(parsed.data.isVisible !== undefined ? { isVisible: parsed.data.isVisible } : {}),
+          ...(parsed.data.sortOrder !== undefined ? { sortOrder: parsed.data.sortOrder } : {}),
+        },
+      });
+      await upsertHomepageSectionFaTranslation(tx, {
+        id: updated.id,
+        config: updated.config as Prisma.InputJsonValue,
+      });
+      if (parsed.data.en !== undefined) {
+        await syncHomepageSectionEnTranslation(
+          tx,
+          updated.id,
+          (parsed.data.en?.config ?? null) as Prisma.InputJsonValue | null,
+        );
+      }
+      return updated;
+    });
+    revalidateTag("homepage");
+    revalidatePath("/");
+    return NextResponse.json({ item });
+  } catch {
+    return NextResponse.json({ code: "catalog_not_found" }, { status: 404 });
+  }
+});
