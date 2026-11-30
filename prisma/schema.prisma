@@ -394,14 +394,19 @@ model Product {
   brand             Brand?        @relation(fields: [brandId], references: [id])
   primaryCategoryId String        @db.Uuid
   primaryCategory   Category      @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
+  /// Deprecated: use `ProductTranslation` (FA). Kept for admin compatibility; do not drop in Phase 8.
   name              String
   slug              String        @unique
+  /// Deprecated: use `ProductTranslation` (FA).
   shortDescription  String?
+  /// Deprecated: use `ProductTranslation` (FA).
   description       String?
   status            ProductStatus @default(DRAFT)
   publishedAt       DateTime?
   scheduledAt       DateTime?
+  /// Deprecated: use `ProductTranslation` (FA).
   seoTitle          String?
+  /// Deprecated: use `ProductTranslation` (FA).
   seoDescription    String?
   weightGrams       Int?
   lengthMm          Int?
@@ -1045,6 +1050,7 @@ model CategoryTranslation {
 
   @@unique([categoryId, locale])
   @@unique([locale, slug])
+  @@index([categoryId])
 }
 
 model BrandTranslation {
@@ -1060,6 +1066,7 @@ model BrandTranslation {
 
   @@unique([brandId, locale])
   @@unique([locale, slug])
+  @@index([brandId])
 }
 
 model AttributeTranslation {
@@ -1127,6 +1134,7 @@ model PageTranslation {
 
   @@unique([pageId, locale])
   @@unique([locale, slug])
+  @@index([pageId])
 }
 
 model FaqTranslation {
