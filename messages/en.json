@@ -303,6 +303,7 @@
       "categories": "Categories",
       "brands": "Brands",
       "attributes": "Attributes",
+      "tags": "Tags",
       "importCsv": "CSV import",
       "orders": "Orders",
       "payments": "Payments",
@@ -316,6 +317,10 @@
       "banners": "Banners",
       "menus": "Menus",
       "homepage": "Homepage",
+      "pages": "Pages",
+      "faq": "FAQ",
+      "discounts": "Discounts",
+      "shipping": "Shipping",
       "reports": "Sales reports",
       "activity": "Activity",
       "staff": "Staff",
@@ -544,6 +549,33 @@
     "tags": {
       "title": "Tags",
       "add": "Add tag"
+    },
+    "pages": {
+      "title": "Pages",
+      "add": "New page"
+    },
+    "faq": {
+      "title": "FAQ",
+      "add": "New question"
+    },
+    "discounts": {
+      "title": "Discounts",
+      "editName": "Edit name"
+    },
+    "shipping": {
+      "title": "Shipping",
+      "methods": "Shipping methods",
+      "zones": "Zones"
+    },
+    "storeContent": {
+      "title": "Store copy",
+      "save": "Save",
+      "saved": "Saved.",
+      "storeName": "Store name",
+      "address": "Address",
+      "defaultSeoTitle": "Default SEO title",
+      "defaultSeoDescription": "Default SEO description",
+      "maintenanceMessage": "Maintenance message"
     },
     "localized": {
       "tabsLabel": "Content language",
@@ -811,7 +843,8 @@
     "phoneInvalid": "Mobile number must be 11 digits and start with 09.",
     "codeSixDigits": "Code must be 6 digits.",
     "invalidBody": "Invalid request body.",
-    "invalidInput": "Invalid input."
+    "invalidInput": "Invalid input.",
+    "homepageConfigInvalid": "Section config JSON is invalid for this section type. Use a JSON object with string values only."
   },
   "payment": {
     "description": "Payment for order {number}",

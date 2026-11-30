@@ -303,6 +303,7 @@
       "categories": "دسته‌ها",
       "brands": "برندها",
       "attributes": "ویژگی‌ها",
+      "tags": "برچسب‌ها",
       "importCsv": "ورود CSV",
       "orders": "سفارش‌ها",
       "payments": "پرداخت‌ها",
@@ -316,6 +317,10 @@
       "banners": "بنرها",
       "menus": "منوها",
       "homepage": "صفحه اصلی",
+      "pages": "صفحات",
+      "faq": "پرسش‌های متداول",
+      "discounts": "تخفیف‌ها",
+      "shipping": "ارسال",
       "reports": "گزارش فروش",
       "activity": "رویدادها",
       "staff": "کارکنان",
@@ -544,6 +549,33 @@
     "tags": {
       "title": "برچسب‌ها",
       "add": "برچسب جدید"
+    },
+    "pages": {
+      "title": "صفحات",
+      "add": "صفحه جدید"
+    },
+    "faq": {
+      "title": "پرسش‌های متداول",
+      "add": "سؤال جدید"
+    },
+    "discounts": {
+      "title": "تخفیف‌ها",
+      "editName": "ویرایش نام"
+    },
+    "shipping": {
+      "title": "ارسال",
+      "methods": "روش‌های ارسال",
+      "zones": "مناطق"
+    },
+    "storeContent": {
+      "title": "متن فروشگاه",
+      "save": "ذخیره",
+      "saved": "ذخیره شد.",
+      "storeName": "نام فروشگاه",
+      "address": "آدرس",
+      "defaultSeoTitle": "عنوان SEO پیش‌فرض",
+      "defaultSeoDescription": "توضیح SEO پیش‌فرض",
+      "maintenanceMessage": "پیام تعمیرات"
     },
     "localized": {
       "tabsLabel": "زبان محتوا",
@@ -811,7 +843,8 @@
     "phoneInvalid": "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.",
     "codeSixDigits": "کد باید ۶ رقم باشد.",
     "invalidBody": "بدنه درخواست نامعتبر است.",
-    "invalidInput": "ورودی نامعتبر است."
+    "invalidInput": "ورودی نامعتبر است.",
+    "homepageConfigInvalid": "پیکربندی بخش (JSON) برای این نوع بخش معتبر نیست. فقط شیء JSON با مقادیر متنی مجاز است."
   },
   "payment": {
     "description": "پرداخت سفارش {number}",
