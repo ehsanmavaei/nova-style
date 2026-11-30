@@ -4,23 +4,35 @@ import { SearchBox } from "@/components/storefront/search-box";
 import { SearchCategoryFilter } from "@/components/storefront/search-category-filter";
 import { ListingPagination } from "@/components/storefront/listing-pagination";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/i18n/resolve-locale";
+import { searchSeoPolicy } from "@/lib/seo/listing-meta";
+import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
 import { browsePublishedProducts, type BrowseSort } from "@/server/search/browse";
 import { loadStoreShellData } from "@/server/storefront/nav";
 import { searchProductsForStore } from "@/server/search/suggest";
 
-export const metadata: Metadata = {
-  title: t("store.search.title"),
-  description: t("store.search.description"),
-};
-
 type Props = {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ q?: string; page?: string; category?: string; sort?: string }>;
 };
 
 function parseBrowseSort(raw?: string): BrowseSort {
   return raw === "sale" ? "sale" : "new";
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const locale = bindRequestI18nFromParam((await params).locale);
+  const sp = await searchParams;
+  const { canonicalPath, noindex } = searchSeoPolicy(sp);
+  const q = (sp.q ?? "").trim();
+  const title = q.length >= 2 ? `${q} | ${t("store.search.title")}` : t("store.search.title");
+  return buildStorefrontMetadata(locale, canonicalPath, {
+    title,
+    description: t("store.search.description"),
+    noindex,
+  });
 }
 
 export default async function SearchPage({ searchParams }: Props) {
