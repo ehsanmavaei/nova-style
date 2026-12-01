@@ -36,17 +36,15 @@ test.describe("Phase 11 single-locale mode", () => {
     await ctx.close();
   });
 
-  test("admin FA_ONLY: localization form has no FA|EN tabs on product new", async ({ browser, request }) => {
+  test("admin FA_ONLY: product form has no EN tab and no admin switcher", async ({ browser, request }) => {
     await setStoreLocaleMode(request, "FA_ONLY");
-    const ctx = await browser.newContext();
+    await adminLogin(request);
+    const storage = await request.storageState();
+    const ctx = await browser.newContext({ storageState: storage });
     const page = await ctx.newPage();
-    await page.goto("/admin/login");
-    await page.getByLabel(/phone|mobile|تلفن/i).fill(process.env.ADMIN_PHONE ?? "09120000000");
-    await page.getByLabel(/password|رمز/i).fill(process.env.ADMIN_PASSWORD ?? "ChangeMe123!");
-    await page.getByRole("button", { name: /login|ورود/i }).click();
-    await page.waitForURL(/\/admin\//, { timeout: 15_000 });
+    await page.goto("/admin/dashboard", { waitUntil: "networkidle" });
     await expect(page.getByTestId("language-switcher")).toHaveCount(0);
-    await page.goto("/admin/products/new");
+    await page.goto("/admin/products/new", { waitUntil: "networkidle" });
     await expect(page.getByRole("tab", { name: /english|انگلیسی/i })).toHaveCount(0);
     await ctx.close();
   });
