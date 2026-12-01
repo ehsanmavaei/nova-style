@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
-import { upsertStoreSettingsFaTranslation } from "@/server/content/sync-fa";
 import { storeSettingsEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncStoreSettingsEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncStoreSettingsPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 import { logActivity } from "@/server/activity/write";
 import { revalidateStoreShell } from "@/server/cache/invalidate-store-shell";
 
@@ -42,6 +43,7 @@ export const PUT = adminRoute(async (req: Request) => {
   if (!parsed.success) {
     return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
+  const localeMode = await getLocaleMode();
   const item = await prisma.$transaction(async (tx) => {
     const updated = await tx.storeSettings.update({
       where: { id: 1 },
@@ -53,8 +55,8 @@ export const PUT = adminRoute(async (req: Request) => {
         maintenanceMessage: parsed.data.maintenanceMessage?.trim() || null,
       },
     });
-    await upsertStoreSettingsFaTranslation(tx, updated);
-    if (parsed.data.en !== undefined) {
+    await syncStoreSettingsPrimaryFromBase(tx, localeMode, updated);
+    if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
       await syncStoreSettingsEnTranslation(tx, updated.id, parsed.data.en);
     }
     return updated;

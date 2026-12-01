@@ -1,6 +1,7 @@
 import { ProductStatus } from "@prisma/client";
 import { normalizeProductSearchName, normalizeEnglishSearchName } from "@/lib/persian/normalize-text";
-import { upsertProductFaTranslationDb, upsertProductImageFaTranslation } from "@/server/content/sync-fa";
+import { upsertProductImageFaTranslation } from "@/server/content/sync-fa";
+import { allowsSecondaryLocaleSync, syncProductPrimaryFromBase } from "@/server/content/sync-primary-locale";
 import { prisma } from "@/server/db/prisma";
 import { fetchRemoteImageBuffer } from "@/lib/catalog/image-url";
 import { processAndStoreProductImage } from "@/server/storage/image-pipeline";
@@ -14,7 +15,7 @@ export async function importValidatedCatalog(
   zipBuffer: Buffer | null,
 ): Promise<void> {
   const localeMode = await getLocaleMode();
-  const importEnTranslations = localeMode === "BOTH";
+  const importEnTranslations = allowsSecondaryLocaleSync(localeMode);
   const zip = zipBuffer ? await JSZip.loadAsync(zipBuffer) : null;
   const valueByAttrSlug = new Map<string, Map<string, string>>();
   const attrs = await prisma.attribute.findMany({
@@ -61,7 +62,16 @@ export async function importValidatedCatalog(
           categories: { create: { categoryId: category.id } },
         },
       });
-      await upsertProductFaTranslationDb(tx, product);
+      await syncProductPrimaryFromBase(tx, localeMode, {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        shortDescription: product.shortDescription,
+        description: product.description,
+        seoTitle: product.seoTitle,
+        seoDescription: product.seoDescription,
+        normalizedName: product.normalizedName,
+      });
       if (importEnTranslations && group.nameEn) {
         await tx.productTranslation.upsert({
           where: { productId_locale: { productId: product.id, locale: "en" } },

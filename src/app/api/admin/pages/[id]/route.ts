@@ -4,10 +4,11 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { upsertPageFaTranslation } from "@/server/content/sync-fa";
 import { pageEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncPageEnTranslation } from "@/server/content/sync-en";
 import { assertPageLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
+import { allowsSecondaryLocaleSync, syncPagePrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 import { logActivity } from "@/server/activity/write";
 
 const schema = z.object({
@@ -47,6 +48,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.title);
   try {
+    const localeMode = await getLocaleMode();
     const item = await prisma.$transaction(async (tx) => {
       const updated = await tx.page.update({
         where: { id },
@@ -59,8 +61,8 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
           ...(parsed.data.isPublished !== undefined ? { isPublished: parsed.data.isPublished } : {}),
         },
       });
-      await upsertPageFaTranslation(tx, updated);
-      if (parsed.data.en !== undefined) {
+      await syncPagePrimaryFromBase(tx, localeMode, updated);
+      if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
         await assertPageLocaleSlugUnique(tx, "en", parsed.data.en?.slug, updated.id);
         await syncPageEnTranslation(tx, updated.id, parsed.data.en);
       }

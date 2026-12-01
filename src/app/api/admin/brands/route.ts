@@ -4,10 +4,11 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/require-staff";
 import { slugifyPersian } from "@/lib/catalog/slug";
-import { upsertBrandFaTranslation } from "@/server/content/sync-fa";
 import { brandEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { assertBrandLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
 import { syncBrandEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncBrandPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -48,6 +49,7 @@ export const POST = adminRoute(async (req: Request) => {
   }
   const slug = parsed.data.slug?.trim() || slugifyPersian(parsed.data.name);
   try {
+    const localeMode = await getLocaleMode();
     const item = await prisma.$transaction(async (tx) => {
       const created = await tx.brand.create({
         data: {
@@ -59,7 +61,7 @@ export const POST = adminRoute(async (req: Request) => {
           isActive: parsed.data.isActive ?? true,
         },
       });
-      await upsertBrandFaTranslation(tx, {
+      await syncBrandPrimaryFromBase(tx, localeMode, {
         id: created.id,
         name: created.name,
         description: created.description,
@@ -67,7 +69,7 @@ export const POST = adminRoute(async (req: Request) => {
         seoDescription: created.seoDescription,
         slug: created.slug,
       });
-      if (parsed.data.en !== undefined) {
+      if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
         await assertBrandLocaleSlugUnique(tx, "en", parsed.data.en?.slug, created.id);
         await syncBrandEnTranslation(tx, created.id, parsed.data.en);
       }

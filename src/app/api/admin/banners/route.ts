@@ -6,9 +6,10 @@ import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
-import { upsertBannerFaTranslation } from "@/server/content/sync-fa";
 import { bannerEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncBannerEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncBannerPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const upsertSchema = z.object({
   title: z.string().min(1).max(200),
@@ -52,6 +53,7 @@ export const POST = adminRoute(async (req: Request) => {
   if (link && !isValidMenuHref(link)) {
     return NextResponse.json({ code: "admin_content_menus_errors_invalidHref" }, { status: 400 });
   }
+  const localeMode = await getLocaleMode();
   const item = await prisma.$transaction(async (tx) => {
     const created = await tx.banner.create({
       data: {
@@ -68,8 +70,8 @@ export const POST = adminRoute(async (req: Request) => {
         placement: parsed.data.placement,
       },
     });
-    await upsertBannerFaTranslation(tx, created);
-    if (parsed.data.en !== undefined) {
+    await syncBannerPrimaryFromBase(tx, localeMode, created);
+    if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
       await syncBannerEnTranslation(tx, created.id, parsed.data.en);
     }
     return created;

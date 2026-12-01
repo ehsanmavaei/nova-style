@@ -7,10 +7,11 @@ import { isAllowedCategoryIconName } from "@/lib/catalog/category-icons";
 import { slugifyPersian } from "@/lib/catalog/slug";
 import { assertCanEnableHomeCard } from "@/server/catalog/category-home-cards";
 import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categories";
-import { upsertCategoryFaTranslation } from "@/server/content/sync-fa";
 import { categoryEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { assertCategoryLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
 import { syncCategoryEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncCategoryPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const writeSchema = z.object({
   name: z.string().min(1).max(200),
@@ -69,6 +70,7 @@ export const POST = adminRoute(async (req: Request) => {
     return NextResponse.json({ error: limit.error }, { status: 400 });
   }
   try {
+    const localeMode = await getLocaleMode();
     const iconName = parsed.data.iconName?.trim() || null;
     const row = await prisma.$transaction(async (tx) => {
       const created = await tx.category.create({
@@ -86,7 +88,7 @@ export const POST = adminRoute(async (req: Request) => {
           showInHomeCards: homeCards,
         },
       });
-      await upsertCategoryFaTranslation(tx, {
+      await syncCategoryPrimaryFromBase(tx, localeMode, {
         id: created.id,
         name: created.name,
         description: created.description,
@@ -94,7 +96,7 @@ export const POST = adminRoute(async (req: Request) => {
         seoDescription: created.seoDescription,
         slug: created.slug,
       });
-      if (parsed.data.en !== undefined) {
+      if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
         await assertCategoryLocaleSlugUnique(tx, "en", parsed.data.en?.slug, created.id);
         await syncCategoryEnTranslation(tx, created.id, parsed.data.en);
       }

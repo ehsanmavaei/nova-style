@@ -7,10 +7,11 @@ import { isAllowedCategoryIconName } from "@/lib/catalog/category-icons";
 import { slugifyPersian } from "@/lib/catalog/slug";
 import { assertCanEnableHomeCard } from "@/server/catalog/category-home-cards";
 import { revalidateCategoryStorefront } from "@/server/cache/invalidate-categories";
-import { upsertCategoryFaTranslation } from "@/server/content/sync-fa";
 import { categoryEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { assertCategoryLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
 import { syncCategoryEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncCategoryPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const schema = z.object({
   name: z.string().min(1).max(200),
@@ -86,6 +87,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         ? null
         : iconRaw.trim();
   try {
+    const localeMode = await getLocaleMode();
     const row = await prisma.$transaction(async (tx) => {
       const updated = await tx.category.update({
         where: { id },
@@ -108,7 +110,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
           deletedAt: null,
         },
       });
-      await upsertCategoryFaTranslation(tx, {
+      await syncCategoryPrimaryFromBase(tx, localeMode, {
         id: updated.id,
         name: updated.name,
         description: updated.description,
@@ -116,7 +118,7 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         seoDescription: updated.seoDescription,
         slug: updated.slug,
       });
-      if (parsed.data.en !== undefined) {
+      if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
         await assertCategoryLocaleSlugUnique(tx, "en", parsed.data.en?.slug, updated.id);
         await syncCategoryEnTranslation(tx, updated.id, parsed.data.en);
       }

@@ -4,8 +4,8 @@ import { z } from "zod";
 import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { findUnknownPlaceholders } from "@/lib/sms/placeholders";
-import { upsertSmsTemplateFaTranslation } from "@/server/sms/sync-fa-sms";
 import { syncSmsTemplateEnTranslation } from "@/server/sms/sync-en-sms";
+import { allowsSecondaryLocaleSync, syncSmsTemplatePrimaryFromBase } from "@/server/content/sync-primary-locale";
 import { logActivity } from "@/server/activity/write";
 import { getLocaleMode } from "@/server/settings/locale-mode";
 
@@ -73,8 +73,8 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
         ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive } : {}),
       },
     });
-    await upsertSmsTemplateFaTranslation(tx, updated.id, parsed.data.body.trim());
-    if (parsed.data.en !== undefined) {
+    await syncSmsTemplatePrimaryFromBase(tx, localeMode, updated.id, parsed.data.body.trim());
+    if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
       await syncSmsTemplateEnTranslation(tx, updated.id, parsed.data.en?.body);
     }
     return updated;

@@ -8,12 +8,17 @@ import { logActivity } from "@/server/activity/write";
 import { upsertProductFaTranslation } from "@/server/content/sync-fa-product";
 import {
   type Db,
-  upsertProductFaTranslationDb,
   upsertProductImageFaTranslation,
   upsertProductSpecFaTranslation,
 } from "@/server/content/sync-fa";
 import { assertProductLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
 import { syncProductEnTranslation, syncProductImageEnTranslation, type ProductEnInput } from "@/server/content/sync-en";
+import {
+  allowsSecondaryLocaleSync,
+  syncProductPrimaryFromBase,
+} from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
+import { contentPrimaryLocale } from "@/lib/i18n/locale-mode";
 import { t } from "@/lib/i18n";
 
 export type VariantInput = {
@@ -54,6 +59,7 @@ function parseOptionalDate(s: string | null | undefined): Date | null {
 }
 
 export async function createProduct(input: ProductWriteInput) {
+  const localeMode = await getLocaleMode();
   const slug = input.slug?.trim() || slugifyPersian(input.name);
   const publishedAt = input.status === ProductStatus.PUBLISHED ? new Date() : null;
   const created = await prisma.$transaction(async (tx) => {
@@ -88,8 +94,17 @@ export async function createProduct(input: ProductWriteInput) {
       },
       include: { variants: true },
     });
-    await upsertProductFaTranslationDb(tx, row);
-    if (input.en !== undefined) {
+    await syncProductPrimaryFromBase(tx, localeMode, {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      shortDescription: row.shortDescription,
+      description: row.description,
+      seoTitle: row.seoTitle,
+      seoDescription: row.seoDescription,
+      normalizedName: row.normalizedName,
+    });
+    if (allowsSecondaryLocaleSync(localeMode) && input.en !== undefined) {
       await assertProductLocaleSlugUnique(tx, "en", input.en?.slug, row.id);
       await syncProductEnTranslation(tx, row.id, input.en);
     }
@@ -99,6 +114,7 @@ export async function createProduct(input: ProductWriteInput) {
 }
 
 export async function updateProduct(id: string, input: ProductWriteInput, staffId?: string) {
+  const localeMode = await getLocaleMode();
   const existing = await prisma.product.findFirst({
     where: { id, deletedAt: null },
     include: { variants: { where: { deletedAt: null } } },
@@ -174,8 +190,17 @@ export async function updateProduct(id: string, input: ProductWriteInput, staffI
 
     const synced = await tx.product.findUnique({ where: { id } });
     if (synced) {
-      await upsertProductFaTranslationDb(tx, synced);
-      if (input.en !== undefined) {
+      await syncProductPrimaryFromBase(tx, localeMode, {
+        id: synced.id,
+        slug: synced.slug,
+        name: synced.name,
+        shortDescription: synced.shortDescription,
+        description: synced.description,
+        seoTitle: synced.seoTitle,
+        seoDescription: synced.seoDescription,
+        normalizedName: synced.normalizedName,
+      });
+      if (allowsSecondaryLocaleSync(localeMode) && input.en !== undefined) {
         await assertProductLocaleSlugUnique(tx, "en", input.en?.slug, id);
         await syncProductEnTranslation(tx, id, input.en);
       }
@@ -255,6 +280,8 @@ async function uniqueProductTranslationSlug(
 }
 
 export async function duplicateProduct(id: string) {
+  const localeMode = await getLocaleMode();
+  const contentPrimary = contentPrimaryLocale(localeMode);
   const source = await prisma.product.findFirst({
     where: { id, deletedAt: null },
     include: {
@@ -303,38 +330,45 @@ export async function duplicateProduct(id: string) {
       include: { variants: true },
     });
 
-    await upsertProductFaTranslationDb(tx, created);
-
-    for (const tr of source.translations) {
-      if (tr.locale === "fa") {
-        await tx.productTranslation.update({
-          where: { productId_locale: { productId: created.id, locale: "fa" } },
+    const srcPrimary = source.translations.find((t) => t.locale === contentPrimary);
+    const primaryName = srcPrimary?.name ?? source.name;
+    const stampedName = primaryName.includes(`(${copyTag})`) ? primaryName : `${primaryName} (${copyTag})`;
+    await tx.product.update({
+      where: { id: created.id },
+      data: {
+        name: stampedName,
+        normalizedName: normalizeProductSearchName(stampedName),
+      },
+    });
+    const withStamp = await tx.product.findUniqueOrThrow({ where: { id: created.id } });
+    await syncProductPrimaryFromBase(tx, localeMode, {
+      id: withStamp.id,
+      slug: withStamp.slug,
+      name: withStamp.name,
+      shortDescription: withStamp.shortDescription,
+      description: withStamp.description,
+      seoTitle: withStamp.seoTitle,
+      seoDescription: withStamp.seoDescription,
+      normalizedName: withStamp.normalizedName,
+    });
+  if (allowsSecondaryLocaleSync(localeMode)) {
+      for (const tr of source.translations) {
+        if (tr.locale === contentPrimary) continue;
+        const localeSlug = await uniqueProductTranslationSlug(tx, tr.locale, tr.slug, suffix);
+        await tx.productTranslation.create({
           data: {
-            name: tr.name.includes(`(${copyTag})`) ? tr.name : `${tr.name} (${copyTag})`,
+            productId: created.id,
+            locale: tr.locale,
+            name: tr.name,
             shortDescription: tr.shortDescription,
             description: tr.description,
             seoTitle: tr.seoTitle,
             seoDescription: tr.seoDescription,
             normalizedName: tr.normalizedName,
-            slug: await uniqueProductTranslationSlug(tx, "fa", tr.slug ?? newSlug, suffix),
+            slug: localeSlug,
           },
         });
-        continue;
       }
-      const localeSlug = await uniqueProductTranslationSlug(tx, tr.locale, tr.slug, suffix);
-      await tx.productTranslation.create({
-        data: {
-          productId: created.id,
-          locale: tr.locale,
-          name: tr.name,
-          shortDescription: tr.shortDescription,
-          description: tr.description,
-          seoTitle: tr.seoTitle,
-          seoDescription: tr.seoDescription,
-          normalizedName: tr.normalizedName,
-          slug: localeSlug,
-        },
-      });
     }
 
     for (const img of source.images) {

@@ -6,9 +6,10 @@ import { requireStaff } from "@/server/auth/require-staff";
 import { prisma } from "@/server/db/prisma";
 import { revalidateBannersStorefront } from "@/server/cache/invalidate-banners";
 import { isValidMenuHref } from "@/lib/admin/menu-href";
-import { upsertBannerFaTranslation } from "@/server/content/sync-fa";
 import { bannerEnPayloadSchema } from "@/lib/admin/locale-payload";
 import { syncBannerEnTranslation } from "@/server/content/sync-en";
+import { allowsSecondaryLocaleSync, syncBannerPrimaryFromBase } from "@/server/content/sync-primary-locale";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -48,6 +49,7 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
     }
   }
   try {
+    const localeMode = await getLocaleMode();
     const item = await prisma.$transaction(async (tx) => {
       const updated = await tx.banner.update({
         where: { id },
@@ -71,8 +73,8 @@ export const PATCH = adminRoute(async (req: Request, ctx: Ctx) => {
           ...(parsed.data.placement !== undefined ? { placement: parsed.data.placement } : {}),
         },
       });
-      await upsertBannerFaTranslation(tx, updated);
-      if (parsed.data.en !== undefined) {
+      await syncBannerPrimaryFromBase(tx, localeMode, updated);
+      if (allowsSecondaryLocaleSync(localeMode) && parsed.data.en !== undefined) {
         await syncBannerEnTranslation(tx, updated.id, parsed.data.en);
       }
       return updated;
