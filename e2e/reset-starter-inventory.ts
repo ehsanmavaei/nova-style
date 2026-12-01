@@ -5,7 +5,7 @@
 import "dotenv/config";
 import { OrderStatus } from "@prisma/client";
 import { prisma } from "../src/server/db/prisma";
-import { STARTER_PRODUCT_SLUGS } from "../prisma/starter-catalog-slugs";
+import { STARTER_DISCOUNT_CODE, STARTER_PRODUCT_SLUGS } from "../prisma/starter-catalog-slugs";
 
 async function main() {
   const products = await prisma.product.findMany({
@@ -34,6 +34,11 @@ async function main() {
     await prisma.orderItem.deleteMany({ where: { orderId: { in: ids } } });
     await prisma.order.deleteMany({ where: { id: { in: ids } } });
   }
+
+  await prisma.discount.updateMany({
+    where: { code: STARTER_DISCOUNT_CODE },
+    data: { isActive: true, usedCount: 0 },
+  });
 }
 
 main()

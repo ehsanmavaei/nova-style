@@ -45,7 +45,7 @@ export async function applyCartCoupon(code: string, customerId?: string) {
     }
     const variantIds = cart.items.map((i) => i.variantId);
     const ctx = await couponLineContext(variantIds);
-    const subtotal = await getCartView().then((v) => v.subtotal);
+    const subtotal = await getCartView({ customerId }).then((v) => v.subtotal);
     try {
       await validateCartCoupon(normalized, customerId, subtotal, ctx.productIds, ctx.categoryIds);
     } catch (e) {
