@@ -15,7 +15,7 @@ import {
   PERMISSION_KEYS,
 } from "../src/server/rbac/permissions";
 
-const PLACEHOLDER_PAGES = [
+const PLACEHOLDER_PAGES_FA = [
   { slug: "about", title: "درباره ما", body: "معرفی فروشگاه را اینجا بنویسید." },
   { slug: "contact", title: "تماس با ما", body: "راه‌های تماس را اینجا بنویسید." },
   { slug: "terms", title: "قوانین و مقررات", body: "قوانین فروش را اینجا بنویسید." },
@@ -23,9 +23,17 @@ const PLACEHOLDER_PAGES = [
   { slug: "returns", title: "رویه بازگشت کالا", body: "شرایط بازگشت کالا را اینجا بنویسید." },
 ] as const;
 
+const PLACEHOLDER_PAGES_EN = [
+  { slug: "about", title: "About us", body: "Write your store introduction here." },
+  { slug: "contact", title: "Contact", body: "Add your contact details here." },
+  { slug: "terms", title: "Terms", body: "Add your terms of sale here." },
+  { slug: "privacy", title: "Privacy", body: "Add your privacy policy here." },
+  { slug: "returns", title: "Returns", body: "Add your return policy here." },
+] as const;
+
 import { SMS_TEMPLATE_EVENTS } from "../src/lib/sms/events";
 import { DEFAULT_SMS_BODIES, DEFAULT_SMS_BODIES_EN } from "../src/lib/sms/default-bodies";
-import { localeModeFromEnv, primaryLocaleForMode } from "../src/lib/i18n/locale-mode";
+import { contentPrimaryLocale, localeModeFromEnv, primaryLocaleForMode } from "../src/lib/i18n/locale-mode";
 import { LocaleMode as PrismaLocaleMode, ShopLocale as PrismaShopLocale } from "@prisma/client";
 
 const SMS_EVENTS = SMS_TEMPLATE_EVENTS;
@@ -83,6 +91,7 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
   }
 
   const bootstrapLocaleMode = localeModeFromEnv() ?? "BOTH";
+  const bootstrapContentPrimary = contentPrimaryLocale(bootstrapLocaleMode);
   const bootstrapDefaultLocale = primaryLocaleForMode(bootstrapLocaleMode, "fa");
   const prismaLocaleMode =
     bootstrapLocaleMode === "EN_ONLY"
@@ -129,17 +138,24 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
     const existing = await prisma.smsTemplate.findUnique({ where: { event } });
     if (!existing) {
       const enBody = DEFAULT_SMS_BODIES_EN[event];
+      const faBody = DEFAULT_SMS_BODIES[event];
+      const primaryBody =
+        bootstrapContentPrimary === "en" ? enBody ?? faBody : faBody;
+      const translations =
+        bootstrapLocaleMode === "EN_ONLY"
+          ? [{ locale: "en" as const, body: enBody ?? faBody }]
+          : bootstrapLocaleMode === "FA_ONLY"
+            ? [{ locale: "fa" as const, body: faBody }]
+            : [
+                { locale: "fa" as const, body: faBody },
+                ...(enBody ? [{ locale: "en" as const, body: enBody }] : []),
+              ];
       await prisma.smsTemplate.create({
         data: {
           event,
-          body: DEFAULT_SMS_BODIES[event],
+          body: primaryBody,
           isActive: true,
-          translations: {
-            create: [
-              { locale: "fa", body: DEFAULT_SMS_BODIES[event] },
-              ...(enBody ? [{ locale: "en" as const, body: enBody }] : []),
-            ],
-          },
+          translations: { create: translations },
         },
       });
     }
@@ -167,25 +183,27 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
   }
 
   await ensureHomepageSectionsExist(prisma);
-  await ensureDefaultShipping(prisma);
-  await ensurePlaceholderPages(prisma);
-  await ensureDefaultMenus(prisma);
+  await ensureDefaultShipping(prisma, bootstrapContentPrimary);
+  await ensurePlaceholderPages(prisma, bootstrapContentPrimary);
+  await ensureDefaultMenus(prisma, bootstrapContentPrimary);
 }
 
-async function ensureDefaultShipping(prisma: PrismaClient): Promise<void> {
+async function ensureDefaultShipping(prisma: PrismaClient, contentPrimary: "fa" | "en"): Promise<void> {
   const existingMethod = await prisma.shippingMethod.findFirst({ select: { id: true } });
   if (existingMethod) return;
 
+  const methodName = contentPrimary === "en" ? "Standard shipping" : "ارسال استاندارد";
+  const zoneName = contentPrimary === "en" ? "Nationwide" : "سراسر کشور";
   const method = await prisma.shippingMethod.create({
     data: {
-      name: "ارسال استاندارد",
+      name: methodName,
       provider: ShippingProvider.CUSTOM,
       isActive: true,
       sortOrder: 0,
     },
   });
   const zone = await prisma.shippingZone.create({
-    data: { name: "سراسر کشور", isActive: true },
+    data: { name: zoneName, isActive: true },
   });
   const provinces = await prisma.province.findMany({ select: { id: true } });
   if (provinces.length > 0) {
@@ -209,8 +227,9 @@ async function ensureDefaultShipping(prisma: PrismaClient): Promise<void> {
   });
 }
 
-async function ensurePlaceholderPages(prisma: PrismaClient): Promise<void> {
-  for (const page of PLACEHOLDER_PAGES) {
+async function ensurePlaceholderPages(prisma: PrismaClient, contentPrimary: "fa" | "en"): Promise<void> {
+  const pages = contentPrimary === "en" ? PLACEHOLDER_PAGES_EN : PLACEHOLDER_PAGES_FA;
+  for (const page of pages) {
     const existing = await prisma.page.findUnique({ where: { slug: page.slug } });
     if (existing) continue;
     await prisma.page.create({
@@ -224,14 +243,15 @@ async function ensurePlaceholderPages(prisma: PrismaClient): Promise<void> {
   }
 }
 
-async function ensureDefaultMenus(prisma: PrismaClient): Promise<void> {
+async function ensureDefaultMenus(prisma: PrismaClient, contentPrimary: "fa" | "en"): Promise<void> {
+  const pages = contentPrimary === "en" ? PLACEHOLDER_PAGES_EN : PLACEHOLDER_PAGES_FA;
   const header = await prisma.menu.findFirst({ where: { location: MenuLocation.HEADER } });
   if (!header) {
     const menu = await prisma.menu.create({
-      data: { name: "سربرگ", location: MenuLocation.HEADER },
+      data: { name: contentPrimary === "en" ? "Header" : "سربرگ", location: MenuLocation.HEADER },
     });
     await prisma.menuItem.createMany({
-      data: PLACEHOLDER_PAGES.map((page, index) => ({
+      data: pages.map((page, index) => ({
         menuId: menu.id,
         label: page.title,
         href: `/page/${page.slug}`,
@@ -243,13 +263,18 @@ async function ensureDefaultMenus(prisma: PrismaClient): Promise<void> {
   const footer = await prisma.menu.findFirst({ where: { location: MenuLocation.FOOTER } });
   if (!footer) {
     const menu = await prisma.menu.create({
-      data: { name: "پاورقی", location: MenuLocation.FOOTER },
+      data: { name: contentPrimary === "en" ? "Footer" : "پاورقی", location: MenuLocation.FOOTER },
     });
     const group = await prisma.menuItem.create({
-      data: { menuId: menu.id, label: "صفحات", href: "#", sortOrder: 0 },
+      data: {
+        menuId: menu.id,
+        label: contentPrimary === "en" ? "Pages" : "صفحات",
+        href: "#",
+        sortOrder: 0,
+      },
     });
     await prisma.menuItem.createMany({
-      data: PLACEHOLDER_PAGES.map((page, index) => ({
+      data: pages.map((page, index) => ({
         menuId: menu.id,
         parentId: group.id,
         label: page.title,

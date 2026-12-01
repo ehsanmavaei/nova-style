@@ -3,11 +3,12 @@ import type { BannerPlacement } from "@prisma/client";
 import type { ShopLocale } from "@/i18n/config";
 import { getActiveLocale } from "@/lib/i18n";
 import { mapBannersForStorefront } from "@/server/content/banner-map";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
 import { prisma } from "@/server/db/prisma";
-
-const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 
 async function loadActiveBannersUncached(placement: BannerPlacement, locale: ShopLocale) {
+  const contentPrimary = await getContentPrimaryLocale();
   const now = new Date();
   const rows = await prisma.banner.findMany({
     where: {
@@ -19,9 +20,9 @@ async function loadActiveBannersUncached(placement: BannerPlacement, locale: Sho
       ],
     },
     orderBy: { sortOrder: "asc" },
-    include: { translations: trLocales(locale) },
+    include: { translations: prismaTranslationWhere(locale, contentPrimary) },
   });
-  return mapBannersForStorefront(rows, locale);
+  return mapBannersForStorefront(rows, locale, contentPrimary);
 }
 
 export function loadActiveBanners(placement: BannerPlacement, locale?: ShopLocale) {

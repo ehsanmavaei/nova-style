@@ -6,6 +6,8 @@ import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { prisma } from "@/server/db/prisma";
 import { mediaUrlFromKey } from "@/lib/media";
 import { groupTranslationsByParent, mergedTextField } from "@/server/content/entity-merge";
+import { translationLocalesForQuery } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { t, money } from "@/lib/i18n";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -14,17 +16,20 @@ export default async function AccountWishlistPage({ params }: Props) {
   const locale = bindRequestI18nFromParam((await params).locale);
   const customer = await getCurrentCustomer();
   if (!customer) return null;
+  const contentPrimary = await getContentPrimaryLocale();
   const items = await prisma.wishlistItem.findMany({
     where: { customerId: customer.id },
     orderBy: { createdAt: "desc" },
     include: {
       product: {
         include: {
-          translations: { where: { locale: { in: [locale, "fa"] } } },
+          translations: { where: { locale: { in: translationLocalesForQuery(locale, contentPrimary) } } },
           images: {
             orderBy: { sortOrder: "asc" },
             take: 1,
-            include: { translations: { where: { locale: { in: [locale, "fa"] } } } },
+            include: {
+              translations: { where: { locale: { in: translationLocalesForQuery(locale, contentPrimary) } } },
+            },
           },
         },
       },
@@ -44,17 +49,32 @@ export default async function AccountWishlistPage({ params }: Props) {
             const trans = groupProductTranslations(
               row.product.translations.map((tr) => ({ ...tr, productId: row.product.id })),
               locale,
+              contentPrimary,
             );
-            const text = localizeProductText(row.product.slug, locale, trans.get(row.product.id), row.product);
+            const text = localizeProductText(
+              row.product.slug,
+              locale,
+              trans.get(row.product.id),
+              row.product,
+              contentPrimary,
+            );
             let imageAlt = text.name;
             if (img) {
               const bucket = groupTranslationsByParent(
                 img.translations.map((tr) => ({ ...tr, imageId: img.id })),
                 "imageId",
                 locale,
+                contentPrimary,
               ).get(img.id);
-              const faAlt = bucket?.fa?.alt ?? img.alt;
-              imageAlt = mergedTextField(locale, faAlt, bucket?.active?.alt) || text.name;
+              imageAlt =
+                mergedTextField(
+                  locale,
+                  contentPrimary,
+                  bucket?.primary?.alt,
+                  bucket?.active?.alt,
+                  bucket?.alternate?.alt,
+                  img.alt,
+                ) || text.name;
             }
             return (
               <li key={row.id} className="flex gap-3 rounded border border-gray-200 p-3 text-sm">

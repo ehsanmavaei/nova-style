@@ -5,6 +5,8 @@ import { availableToSell } from "@/lib/inventory/availability";
 import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { groupProductTranslations, localizeProductText } from "@/server/content/product";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { resolvePublishedProductIdBySlug } from "@/server/content/resolve-product-slug";
 import { productCacheTagBySlug } from "@/server/cache/invalidate-product";
 import { prisma } from "@/server/db/prisma";
@@ -29,6 +31,7 @@ export async function loadProductSummaryUncached(
   slug: string,
   locale: ShopLocale,
 ): Promise<StorefrontProductSummary | null> {
+  const contentPrimary = await getContentPrimaryLocale();
   const resolved = await resolvePublishedProductIdBySlug(slug, locale);
   if (!resolved) {
     return null;
@@ -45,7 +48,7 @@ export async function loadProductSummaryUncached(
       seoDescription: true,
       normalizedName: true,
       allowBackorder: true,
-      translations: { where: { locale: { in: [locale, "fa"] } } },
+      translations: prismaTranslationWhere(locale, contentPrimary),
       variants: {
         where: { deletedAt: null, isActive: true },
         orderBy: { sortOrder: "asc" },
@@ -68,8 +71,9 @@ export async function loadProductSummaryUncached(
   const grouped = groupProductTranslations(
     product.translations.map((t) => ({ ...t, productId: product.id })),
     locale,
+    contentPrimary,
   );
-  const text = localizeProductText(resolved.sharedSlug, locale, grouped.get(product.id), product);
+  const text = localizeProductText(resolved.sharedSlug, locale, grouped.get(product.id), product, contentPrimary);
 
   const now = new Date();
   const variants = product.variants.map((v) => {

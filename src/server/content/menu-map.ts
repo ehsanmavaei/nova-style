@@ -1,5 +1,5 @@
 import type { ShopLocale } from "@/i18n/config";
-import { groupTranslationsByParent, mergedTextField, requireFaRow } from "./entity-merge";
+import { groupTranslationsByParent, mergedTextField } from "./entity-merge";
 
 type MenuItemTranslation = {
   menuItemId: string;
@@ -10,12 +10,22 @@ type MenuItemTranslation = {
 export function localizedMenuItemLabel(
   row: { id: string; label: string; translations: MenuItemTranslation[] },
   locale: ShopLocale,
+  contentPrimary: ShopLocale = "fa",
 ): string {
   const bucket = groupTranslationsByParent(
     row.translations.map((t) => ({ ...t, menuItemId: row.id })),
     "menuItemId",
     locale,
+    contentPrimary,
   ).get(row.id);
-  const fa = requireFaRow(bucket, "menu_item");
-  return mergedTextField(locale, fa.label, bucket?.active?.label) ?? row.label;
+  return (
+    mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.label,
+      bucket?.active?.label,
+      bucket?.alternate?.label,
+      row.label,
+    ) ?? row.label
+  );
 }

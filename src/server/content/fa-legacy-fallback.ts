@@ -18,6 +18,10 @@ export type CategoryLegacyColumns = {
 };
 
 export function syntheticProductFaRow(legacy: ProductLegacyColumns) {
+  return syntheticProductPrimaryRow(legacy);
+}
+
+export function syntheticProductPrimaryRow(legacy: ProductLegacyColumns) {
   return {
     name: legacy.name,
     shortDescription: legacy.shortDescription ?? null,

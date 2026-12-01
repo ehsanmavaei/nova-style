@@ -38,3 +38,9 @@ export function primaryLocaleForMode(mode: LocaleMode, storeDefaultLocale: ShopL
   if (mode === "EN_ONLY") return "en";
   return storeDefaultLocale;
 }
+
+/** Translation-row anchor for merges: FA for FA_ONLY/BOTH, EN for EN_ONLY. */
+export function contentPrimaryLocale(mode: LocaleMode): ShopLocale {
+  if (mode === "EN_ONLY") return "en";
+  return "fa";
+}

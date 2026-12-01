@@ -780,6 +780,12 @@ export async function seedNovaStyle(prisma: PrismaClient): Promise<void> {
   writeFileSync(path.join(creditsDir, "CREDITS.md"), creditBody);
 
   await assertClothingOnly(prisma, new Set(catalog.map((p) => p.slug)));
+
+  const { contentPrimaryLocale, localeModeFromEnv } = await import("../src/lib/i18n/locale-mode");
+  if (contentPrimaryLocale(localeModeFromEnv() ?? "BOTH") === "en") {
+    const { seedStarterEnTranslations } = await import("./seed-starter-en-translations");
+    await seedStarterEnTranslations(prisma);
+  }
 }
 
 async function seedClothingReviewsOrders(prisma: PrismaClient) {

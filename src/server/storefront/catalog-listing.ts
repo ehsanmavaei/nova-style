@@ -5,9 +5,17 @@ import type { ShopLocale } from "@/i18n/config";
 import { collatorLocale } from "@/lib/search/normalize-query";
 import { prisma } from "@/server/db/prisma";
 import { mapCategoryForStorefront } from "@/server/content/category-map";
-import { groupTranslationsByParent, mergedName, mergedSlug, mergedTextField, requireFaRow } from "@/server/content/entity-merge";
+import {
+  groupTranslationsByParent,
+  mergedName,
+  mergedSlug,
+  mergedTextField,
+  requirePrimaryRow,
+} from "@/server/content/entity-merge";
 import { listingProductInclude, mapListingProduct, mapListingProducts } from "@/server/content/listing-product";
 import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 
 export type ListingSort = "new" | "price_asc" | "price_desc" | "name";
 
@@ -29,8 +37,6 @@ export type ListingAttributeOption = {
   valueSlug: string;
   valueLabel: string;
 };
-
-const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
 
 function parseAttrFilter(raw?: string): { attributeSlug: string; valueSlug: string } | null {
   if (!raw?.includes(":")) {
@@ -73,6 +79,7 @@ export async function listProductsInCategory(
   filters: ListingFilters,
   locale: ShopLocale,
 ) {
+  const contentPrimary = await getContentPrimaryLocale();
   const categoryId = await resolveActiveCategoryIdBySlug(categorySlug, locale);
   if (!categoryId) {
     return null;
@@ -80,12 +87,12 @@ export async function listProductsInCategory(
 
   const categoryRow = await prisma.category.findFirst({
     where: { id: categoryId, deletedAt: null, isActive: true },
-    select: { id: true, slug: true, translations: trLocales(locale) },
+    select: { id: true, slug: true, translations: prismaTranslationWhere(locale, contentPrimary) },
   });
   if (!categoryRow) {
     return null;
   }
-  const category = mapCategoryForStorefront(categoryRow, categoryRow.translations, locale);
+  const category = mapCategoryForStorefront(categoryRow, categoryRow.translations, locale, contentPrimary);
 
   const attr = parseAttrFilter(filters.attr);
   const products = await prisma.product.findMany({
@@ -116,12 +123,12 @@ export async function listProductsInCategory(
         ? { variants: { some: { deletedAt: null, isActive: true, salePrice: { not: null } } } }
         : {}),
     },
-    include: listingProductInclude(locale),
+    include: listingProductInclude(locale, contentPrimary),
   });
 
   const now = new Date();
   const mapped = products.map((p) => {
-    const localized = mapListingProduct(p, locale);
+    const localized = mapListingProduct(p, locale, contentPrimary);
     const prices = localized.variants.map((v) => effectiveUnitPriceToman(v, now));
     const minPrice = prices.length ? Math.min(...prices) : 0;
     const maxAvailable = Math.max(
@@ -173,8 +180,10 @@ export async function listProductsInCategory(
       },
     },
     include: {
-      translations: trLocales(locale),
-      attribute: { select: { id: true, slug: true, translations: trLocales(locale) } },
+      translations: prismaTranslationWhere(locale, contentPrimary),
+      attribute: {
+        select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+      },
     },
     orderBy: [{ attribute: { sortOrder: "asc" } }, { sortOrder: "asc" }],
   });
@@ -184,19 +193,37 @@ export async function listProductsInCategory(
       v.attribute.translations.map((t) => ({ ...t, attributeId: v.attribute.id })),
       "attributeId",
       locale,
+      contentPrimary,
     ).get(v.attribute.id);
     const valGrouped = groupTranslationsByParent(
       v.translations.map((t) => ({ ...t, attributeValueId: v.id })),
       "attributeValueId",
       locale,
+      contentPrimary,
     ).get(v.id);
-    const attrFa = requireFaRow(attrGrouped, "attribute");
-    const valFa = requireFaRow(valGrouped, "attribute_value");
+    const attrPrimary = requirePrimaryRow(attrGrouped, "attribute", contentPrimary);
+    const valPrimary = requirePrimaryRow(valGrouped, "attribute_value", contentPrimary);
     return {
       attributeSlug: v.attribute.slug,
-      attributeName: mergedTextField(locale, attrFa.name, attrGrouped?.active?.name) ?? attrFa.name,
+      attributeName:
+        mergedTextField(
+          locale,
+          contentPrimary,
+          attrPrimary.name,
+          attrGrouped?.active?.name,
+          attrGrouped?.alternate?.name,
+          v.attribute.name,
+        ) ?? attrPrimary.name,
       valueSlug: v.slug,
-      valueLabel: mergedTextField(locale, valFa.value, valGrouped?.active?.value) ?? valFa.value,
+      valueLabel:
+        mergedTextField(
+          locale,
+          contentPrimary,
+          valPrimary.value,
+          valGrouped?.active?.value,
+          valGrouped?.alternate?.value,
+          v.value,
+        ) ?? valPrimary.value,
     };
   });
 
@@ -212,7 +239,7 @@ export async function listProductsInCategory(
         },
       },
     },
-    select: { id: true, slug: true, translations: trLocales(locale) },
+    select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
   });
 
   const brands = brandRows
@@ -221,8 +248,9 @@ export async function listProductsInCategory(
         b.translations.map((t) => ({ ...t, brandId: b.id })),
         "brandId",
         locale,
+        contentPrimary,
       ).get(b.id);
-      const name = mergedName(locale, grouped, "brand");
+      const name = mergedName(locale, grouped, "brand", b.name, contentPrimary);
       const slug = mergedSlug(b.slug, locale, grouped?.active?.slug ?? null);
       return { name, slug };
     })
@@ -232,9 +260,10 @@ export async function listProductsInCategory(
 }
 
 export async function listBrandProducts(brandSlug: string, filters: ListingFilters, locale: ShopLocale) {
+  const contentPrimary = await getContentPrimaryLocale();
   const brandRow = await prisma.brand.findFirst({
     where: { slug: brandSlug, deletedAt: null, isActive: true },
-    select: { id: true, slug: true, translations: trLocales(locale) },
+    select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
   });
   if (!brandRow) {
     return null;
@@ -243,11 +272,12 @@ export async function listBrandProducts(brandSlug: string, filters: ListingFilte
     brandRow.translations.map((t) => ({ ...t, brandId: brandRow.id })),
     "brandId",
     locale,
+    contentPrimary,
   ).get(brandRow.id);
   const brand = {
     id: brandRow.id,
     slug: mergedSlug(brandRow.slug, locale, grouped?.active?.slug ?? null),
-    name: mergedName(locale, grouped, "brand"),
+    name: mergedName(locale, grouped, "brand", brandRow.name, contentPrimary),
   };
 
   const products = await prisma.product.findMany({
@@ -256,10 +286,10 @@ export async function listBrandProducts(brandSlug: string, filters: ListingFilte
       status: ProductStatus.PUBLISHED,
       brandId: brand.id,
     },
-    include: listingProductInclude(locale),
+    include: listingProductInclude(locale, contentPrimary),
   });
   const now = new Date();
-  const mapped = mapListingProducts(products, locale).map((product) => {
+  const mapped = mapListingProducts(products, locale, contentPrimary).map((product) => {
     const prices = product.variants.map((v) => effectiveUnitPriceToman(v, now));
     const minPrice = prices.length ? Math.min(...prices) : 0;
     return { ...product, minPrice };

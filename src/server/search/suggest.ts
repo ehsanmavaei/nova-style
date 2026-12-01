@@ -4,8 +4,10 @@ import { collatorLocale, normalizeSearchQuery } from "@/lib/search/normalize-que
 import { normalizeEnglishSearchName, normalizeProductSearchName } from "@/lib/persian/normalize-text";
 import { isFuzzySubstring } from "@/lib/search/fuzzy-match";
 import { prisma } from "@/server/db/prisma";
-import { mapListingProduct } from "@/server/content/listing-product";
+import { mapListingProduct, listingProductInclude } from "@/server/content/listing-product";
 import { groupProductTranslations, localizeProductText } from "@/server/content/product";
+import { translationLocalesForQuery } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 
 export type SearchSuggestion = {
   productId: string;
@@ -96,7 +98,8 @@ export async function searchProductsForStore(
   if (q.length < 2) {
     return { items: [], total: 0, page, pageSize };
   }
-  const catalog = await loadPublishedProductNames(locale);
+  const contentPrimary = await getContentPrimaryLocale();
+  const catalog = await loadPublishedProductNames(locale, contentPrimary);
   const matches = catalog.filter((p) => itemMatchesQuery(p, query, locale));
   const ordered = rankSearchSuggestions(q, matches, locale, matches.length);
   const total = ordered.length;
@@ -106,26 +109,21 @@ export async function searchProductsForStore(
   }
   const rows = await prisma.product.findMany({
     where: { id: { in: slice.map((s) => s.productId) }, deletedAt: null, status: "PUBLISHED" },
-    include: {
-      translations: { where: { locale: { in: [locale, "fa"] } } },
-      brand: { select: { id: true, slug: true, translations: { where: { locale: { in: [locale, "fa"] } } } } },
-      variants: {
-        where: { deletedAt: null, isActive: true },
-        orderBy: { sortOrder: "asc" },
-        take: 1,
-      },
-      images: { orderBy: { sortOrder: "asc" }, take: 1, include: { translations: { where: { locale: { in: [locale, "fa"] } } } } },
-    },
+    include: listingProductInclude(locale, contentPrimary),
   });
   const byId = new Map(rows.map((r) => [r.id, r]));
   const items = slice
     .map((s) => byId.get(s.productId))
     .filter((r): r is NonNullable<typeof r> => r != null)
-    .map((raw) => mapListingProduct(raw, locale));
+    .map((raw) => mapListingProduct(raw, locale, contentPrimary));
   return { items, total, page, pageSize };
 }
 
-export async function loadPublishedProductNames(locale: ShopLocale): Promise<SearchSuggestion[]> {
+export async function loadPublishedProductNames(
+  locale: ShopLocale,
+  contentPrimary?: ShopLocale,
+): Promise<SearchSuggestion[]> {
+  const primary = contentPrimary ?? (await getContentPrimaryLocale());
   const products = await prisma.product.findMany({
     where: { deletedAt: null, status: "PUBLISHED" },
     select: {
@@ -137,7 +135,7 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
       seoTitle: true,
       seoDescription: true,
       normalizedName: true,
-      translations: { where: { locale: { in: ["fa", "en", locale] } } },
+      translations: { where: { locale: { in: translationLocalesForQuery(locale, primary) } } },
     },
   });
   const out: SearchSuggestion[] = [];
@@ -145,12 +143,14 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
     const grouped = groupProductTranslations(
       p.translations.map((t) => ({ ...t, productId: p.id })),
       locale,
+      primary,
     );
-    const text = localizeProductText(p.slug, locale, grouped.get(p.id), p);
-    const faRow = grouped.get(p.id)?.fa;
+    const bucket = grouped.get(p.id);
+    const text = localizeProductText(p.slug, locale, bucket, p, primary);
+    const faRow = p.translations.find((t) => t.locale === "fa");
     const enRow = p.translations.find((t) => t.locale === "en");
-    const faName = faRow?.name ?? text.name;
-    const enName = enRow?.name ?? "";
+    const faName = faRow?.name ?? (primary === "fa" ? text.name : "");
+    const enName = enRow?.name ?? (primary === "en" ? text.name : "");
     out.push({
       productId: p.id,
       sharedSlug: p.slug,
@@ -158,10 +158,11 @@ export async function loadPublishedProductNames(locale: ShopLocale): Promise<Sea
       name: text.name,
       normalizedName:
         locale === "fa"
-          ? faRow?.normalizedName || normalizeProductSearchName(faName)
-          : enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
-      normalizedNameFa: faRow?.normalizedName || normalizeProductSearchName(faName),
-      normalizedNameEn: enRow?.normalizedName || normalizeEnglishSearchName(enName || faName),
+          ? faRow?.normalizedName || normalizeProductSearchName(faName || text.name)
+          : enRow?.normalizedName ||
+            normalizeEnglishSearchName(enName || faName || text.name),
+      normalizedNameFa: faRow?.normalizedName || normalizeProductSearchName(faName || text.name),
+      normalizedNameEn: enRow?.normalizedName || normalizeEnglishSearchName(enName || faName || text.name),
     });
   }
   return out;

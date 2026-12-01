@@ -1,5 +1,5 @@
 import type { ShopLocale } from "@/i18n/config";
-import { groupTranslationsByParent, mergedTextField, requireFaRow } from "./entity-merge";
+import { groupTranslationsByParent, mergedTextField } from "./entity-merge";
 
 type SettingsTranslation = {
   settingsId: number;
@@ -21,25 +21,56 @@ export function mapStoreSettingsText<
     maintenanceMessage: string | null;
     translations: SettingsTranslation[];
   },
->(row: T, locale: ShopLocale) {
+>(row: T, locale: ShopLocale, contentPrimary: ShopLocale = "fa") {
   const bucket = groupTranslationsByParent(
     row.translations.map((t) => ({ ...t, settingsId: row.id })),
     "settingsId",
     locale,
+    contentPrimary,
   ).get(String(row.id));
-  const fa = requireFaRow(bucket, "store_settings");
-  const active = locale === "fa" ? fa : bucket?.active;
 
   return {
     ...row,
-    storeName: mergedTextField(locale, fa.storeName, active?.storeName) ?? row.storeName,
-    address: mergedTextField(locale, fa.address, active?.address),
-    defaultSeoTitle: mergedTextField(locale, fa.defaultSeoTitle, active?.defaultSeoTitle),
+    storeName:
+      mergedTextField(
+        locale,
+        contentPrimary,
+        bucket?.primary?.storeName,
+        bucket?.active?.storeName,
+        bucket?.alternate?.storeName,
+        row.storeName,
+      ) ?? row.storeName,
+    address: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.address,
+      bucket?.active?.address,
+      bucket?.alternate?.address,
+      row.address,
+    ),
+    defaultSeoTitle: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.defaultSeoTitle,
+      bucket?.active?.defaultSeoTitle,
+      bucket?.alternate?.defaultSeoTitle,
+      row.defaultSeoTitle,
+    ),
     defaultSeoDescription: mergedTextField(
       locale,
-      fa.defaultSeoDescription,
-      active?.defaultSeoDescription,
+      contentPrimary,
+      bucket?.primary?.defaultSeoDescription,
+      bucket?.active?.defaultSeoDescription,
+      bucket?.alternate?.defaultSeoDescription,
+      row.defaultSeoDescription,
     ),
-    maintenanceMessage: mergedTextField(locale, fa.maintenanceMessage, active?.maintenanceMessage),
+    maintenanceMessage: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.maintenanceMessage,
+      bucket?.active?.maintenanceMessage,
+      bucket?.alternate?.maintenanceMessage,
+      row.maintenanceMessage,
+    ),
   };
 }

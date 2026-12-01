@@ -1,13 +1,14 @@
 import type { ShopLocale } from "@/i18n/config";
-import { groupTranslationsByParent, mergedSlug, mergedTextField, requireFaRow } from "@/server/content/entity-merge";
+import { groupTranslationsByParent, mergedSlug, mergedTextField } from "@/server/content/entity-merge";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
 import { prisma } from "@/server/db/prisma";
-
-const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 
 export async function loadCmsPageById(pageId: string, locale: ShopLocale) {
+  const contentPrimary = await getContentPrimaryLocale();
   const page = await prisma.page.findUnique({
     where: { id: pageId },
-    include: { translations: trLocales(locale) },
+    include: { translations: prismaTranslationWhere(locale, contentPrimary) },
   });
   if (!page || !page.isPublished) return null;
 
@@ -15,17 +16,46 @@ export async function loadCmsPageById(pageId: string, locale: ShopLocale) {
     page.translations.map((t) => ({ ...t, pageId: page.id })),
     "pageId",
     locale,
+    contentPrimary,
   ).get(page.id);
-  const fa = requireFaRow(bucket, "page");
-  const active = locale === "fa" ? fa : bucket?.active;
 
   return {
     id: page.id,
-    slug: mergedSlug(page.slug, locale, active?.slug ?? null),
+    slug: mergedSlug(page.slug, locale, bucket?.active?.slug ?? null),
     sharedSlug: page.slug,
-    title: mergedTextField(locale, fa.title, active?.title) ?? page.title,
-    body: mergedTextField(locale, fa.body, active?.body) ?? page.body,
-    seoTitle: mergedTextField(locale, fa.seoTitle, active?.seoTitle),
-    seoDescription: mergedTextField(locale, fa.seoDescription, active?.seoDescription),
+    title:
+      mergedTextField(
+        locale,
+        contentPrimary,
+        bucket?.primary?.title,
+        bucket?.active?.title,
+        bucket?.alternate?.title,
+        page.title,
+      ) ?? page.title,
+    body:
+      mergedTextField(
+        locale,
+        contentPrimary,
+        bucket?.primary?.body,
+        bucket?.active?.body,
+        bucket?.alternate?.body,
+        page.body,
+      ) ?? page.body,
+    seoTitle: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.seoTitle,
+      bucket?.active?.seoTitle,
+      bucket?.alternate?.seoTitle,
+      page.seoTitle,
+    ),
+    seoDescription: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.seoDescription,
+      bucket?.active?.seoDescription,
+      bucket?.alternate?.seoDescription,
+      page.seoDescription,
+    ),
   };
 }

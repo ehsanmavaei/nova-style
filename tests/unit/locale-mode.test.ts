@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  contentPrimaryLocale,
   enabledLocales,
   parseLocaleMode,
   primaryLocaleForMode,
@@ -18,6 +19,12 @@ describe("locale-mode helpers", () => {
     expect(enabledLocales("FA_ONLY")).toEqual(["fa"]);
     expect(enabledLocales("EN_ONLY")).toEqual(["en"]);
     expect(enabledLocales("BOTH")).toEqual(["fa", "en"]);
+  });
+
+  it("contentPrimaryLocale keeps BOTH on fa", () => {
+    expect(contentPrimaryLocale("FA_ONLY")).toBe("fa");
+    expect(contentPrimaryLocale("EN_ONLY")).toBe("en");
+    expect(contentPrimaryLocale("BOTH")).toBe("fa");
   });
 
   it("primaryLocale uses default only in BOTH", () => {

@@ -2,7 +2,9 @@ import { unstable_cache } from "next/cache";
 import type { ShopLocale } from "@/i18n/config";
 import { getActiveLocale } from "@/lib/i18n";
 import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
 import { prisma } from "@/server/db/prisma";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { MAX_HOME_CATEGORY_CARDS } from "@/lib/catalog/category-home-cards";
 
 export type HomeCategoryCardItem = {
@@ -19,9 +21,8 @@ function storefrontCacheEnabled(): boolean {
   return process.env.VITEST !== "true";
 }
 
-const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
-
 async function loadHomeCategoryCardsUncached(locale: ShopLocale): Promise<HomeCategoryCardItem[]> {
+  const contentPrimary = await getContentPrimaryLocale();
   const rows = await prisma.category.findMany({
     where: {
       deletedAt: null,
@@ -33,14 +34,15 @@ async function loadHomeCategoryCardsUncached(locale: ShopLocale): Promise<HomeCa
     select: {
       id: true,
       slug: true,
+      name: true,
       imageKey: true,
       iconName: true,
-      translations: trLocales(locale),
+      translations: prismaTranslationWhere(locale, contentPrimary),
     },
   });
 
   return rows.map((c) => {
-    const mapped = mapCategoryForStorefront(c, c.translations, locale);
+    const mapped = mapCategoryForStorefront(c, c.translations, locale, contentPrimary);
     return {
       name: mapped.name,
       slug: mapped.slug,

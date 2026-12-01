@@ -2,6 +2,7 @@ import { LocaleMode as PrismaLocaleMode, ShopLocale as PrismaShopLocale } from "
 import { DEFAULT_LOCALE, isShopLocale, type ShopLocale } from "@/i18n/config";
 import {
   type LocaleMode,
+  contentPrimaryLocale,
   enabledLocales,
   isLocaleEnabledInMode,
   isSingleLocaleMode,
@@ -70,6 +71,11 @@ export async function enabledLocalesForStore(): Promise<readonly ShopLocale[]> {
 
 export async function primaryLocale(): Promise<ShopLocale> {
   return (await getLocaleModeSnapshot()).primaryLocale;
+}
+
+export async function getContentPrimaryLocale(): Promise<ShopLocale> {
+  const { mode } = await getLocaleModeSnapshot();
+  return contentPrimaryLocale(mode);
 }
 
 export async function isStoreLocaleEnabled(locale: ShopLocale): Promise<boolean> {

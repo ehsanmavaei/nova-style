@@ -13,6 +13,7 @@ import {
 import { normalizeProductSearchName } from "../src/lib/persian/normalize-text";
 import { storeStarterImage } from "./starter-images";
 import { seedStarterEnTranslations } from "./seed-starter-en-translations";
+import { contentPrimaryLocale, localeModeFromEnv } from "../src/lib/i18n/locale-mode";
 import {
   STARTER_BANNER_KEYS,
   STARTER_BRAND_SLUGS,
@@ -61,6 +62,8 @@ const PRODUCTS: ProductSeed[] = [
 ];
 
 export async function runSeedStarterCatalog(prisma: PrismaClient): Promise<void> {
+  const mode = localeModeFromEnv() ?? "BOTH";
+  const contentPrimary = contentPrimaryLocale(mode);
   const colorAttr = await prisma.attribute.upsert({
     where: { slug: "color" },
     create: { name: "رنگ", slug: "color", sortOrder: 0 },
@@ -521,5 +524,7 @@ export async function runSeedStarterCatalog(prisma: PrismaClient): Promise<void>
     });
   }
 
-  await seedStarterEnTranslations(prisma);
+  if (contentPrimary === "en" || mode === "BOTH") {
+    await seedStarterEnTranslations(prisma);
+  }
 }

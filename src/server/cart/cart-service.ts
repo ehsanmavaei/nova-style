@@ -6,6 +6,8 @@ import type { ShopLocale } from "@/i18n/config";
 import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { prisma } from "@/server/db/prisma";
 import { groupProductTranslations, localizeProductText } from "@/server/content/product";
+import { translationLocalesForQuery } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { resolveActiveCartId } from "./resolve-cart";
 
 function emptyCartView() {
@@ -21,6 +23,7 @@ function emptyCartView() {
 
 export async function getCartView(opts?: { customerId?: string; createIfMissing?: boolean }) {
   const locale = (await resolveLocale()) as ShopLocale;
+  const contentPrimary = await getContentPrimaryLocale();
   const cartId = await resolveActiveCartId({ createIfMissing: opts?.createIfMissing });
   if (!cartId) {
     return emptyCartView();
@@ -46,7 +49,7 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
                   seoTitle: true,
                   seoDescription: true,
                   normalizedName: true,
-                  translations: { where: { locale: { in: [locale, "fa"] } } },
+                  translations: { where: { locale: { in: translationLocalesForQuery(locale, contentPrimary) } } },
                 },
               },
             },
@@ -68,8 +71,15 @@ export async function getCartView(opts?: { customerId?: string; createIfMissing?
       const grouped = groupProductTranslations(
         v.product.translations.map((t) => ({ ...t, productId: v.product.id })),
         locale,
+        contentPrimary,
       );
-      const localized = localizeProductText(v.product.slug, locale, grouped.get(v.product.id), v.product);
+      const localized = localizeProductText(
+        v.product.slug,
+        locale,
+        grouped.get(v.product.id),
+        v.product,
+        contentPrimary,
+      );
       return {
         id: row.id,
         variantId: v.id,

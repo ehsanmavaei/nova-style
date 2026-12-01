@@ -1,5 +1,5 @@
 import type { ShopLocale } from "@/i18n/config";
-import { groupTranslationsByParent, mergedTextField, requireFaRow } from "./entity-merge";
+import { groupTranslationsByParent, mergedTextField } from "./entity-merge";
 
 type BannerTranslation = {
   bannerId: string;
@@ -20,20 +20,41 @@ export function mapBannerForStorefront<
     link: string | null;
     translations: BannerTranslation[];
   },
->(row: T, locale: ShopLocale) {
+>(row: T, locale: ShopLocale, contentPrimary: ShopLocale = "fa") {
   const bucket = groupTranslationsByParent(
     row.translations.map((t) => ({ ...t, bannerId: row.id })),
     "bannerId",
     locale,
+    contentPrimary,
   ).get(row.id);
-  const fa = requireFaRow(bucket, "banner");
-  const active = locale === "fa" ? fa : bucket?.active;
 
   return {
     ...row,
-    title: mergedTextField(locale, fa.title, active?.title) ?? row.title,
-    subtitle: mergedTextField(locale, fa.subtitle, active?.subtitle),
-    ctaLabel: mergedTextField(locale, fa.ctaLabel, active?.ctaLabel),
+    title:
+      mergedTextField(
+        locale,
+        contentPrimary,
+        bucket?.primary?.title,
+        bucket?.active?.title,
+        bucket?.alternate?.title,
+        row.title,
+      ) ?? row.title,
+    subtitle: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.subtitle,
+      bucket?.active?.subtitle,
+      bucket?.alternate?.subtitle,
+      row.subtitle,
+    ),
+    ctaLabel: mergedTextField(
+      locale,
+      contentPrimary,
+      bucket?.primary?.ctaLabel,
+      bucket?.active?.ctaLabel,
+      bucket?.alternate?.ctaLabel,
+      row.ctaLabel,
+    ),
   };
 }
 
@@ -48,6 +69,6 @@ export function mapBannersForStorefront<
     link: string | null;
     translations: BannerTranslation[];
   },
->(rows: T[], locale: ShopLocale) {
-  return rows.map((r) => mapBannerForStorefront(r, locale));
+>(rows: T[], locale: ShopLocale, contentPrimary: ShopLocale = "fa") {
+  return rows.map((r) => mapBannerForStorefront(r, locale, contentPrimary));
 }

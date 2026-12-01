@@ -3,7 +3,9 @@ import { ProductStatus } from "@prisma/client";
 import type { ShopLocale } from "@/i18n/config";
 import { getActiveLocale } from "@/lib/i18n";
 import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
 import { prisma } from "@/server/db/prisma";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 
 export type HomeCategoryStripItem = {
   id: string;
@@ -20,9 +22,8 @@ function storefrontCacheEnabled(): boolean {
   return process.env.VITEST !== "true";
 }
 
-const trLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
-
 async function loadHomeCategoryStripItemsUncached(locale: ShopLocale): Promise<HomeCategoryStripItem[]> {
+  const contentPrimary = await getContentPrimaryLocale();
   const categories = await prisma.category.findMany({
     where: {
       deletedAt: null,
@@ -41,7 +42,7 @@ async function loadHomeCategoryStripItemsUncached(locale: ShopLocale): Promise<H
       imageKey: true,
       iconName: true,
       showInHomeStripWhenEmpty: true,
-      translations: trLocales(locale),
+      translations: prismaTranslationWhere(locale, contentPrimary),
       children: {
         where: { deletedAt: null, isActive: true },
         select: { id: true },
@@ -114,7 +115,7 @@ async function loadHomeCategoryStripItemsUncached(locale: ShopLocale): Promise<H
       return count > 0 || c.showInHomeStripWhenEmpty;
     })
     .map((c) => {
-      const mapped = mapCategoryForStorefront(c, c.translations, locale);
+      const mapped = mapCategoryForStorefront(c, c.translations, locale, contentPrimary);
       return {
         id: c.id,
         name: mapped.name,

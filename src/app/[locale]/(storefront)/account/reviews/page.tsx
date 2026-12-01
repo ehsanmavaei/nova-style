@@ -5,6 +5,8 @@ import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { localizeProductText, groupProductTranslations } from "@/server/content/product";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { prisma } from "@/server/db/prisma";
+import { translationLocalesForQuery } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { t } from "@/lib/i18n";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -13,6 +15,7 @@ export default async function AccountReviewsPage({ params }: Props) {
   const locale = bindRequestI18nFromParam((await params).locale);
   const customer = await getCurrentCustomer();
   if (!customer) return null;
+  const contentPrimary = await getContentPrimaryLocale();
   const items = await prisma.review.findMany({
     where: { customerId: customer.id },
     orderBy: { createdAt: "desc" },
@@ -27,7 +30,7 @@ export default async function AccountReviewsPage({ params }: Props) {
           seoTitle: true,
           seoDescription: true,
           normalizedName: true,
-          translations: { where: { locale: { in: [locale, "fa"] } } },
+          translations: { where: { locale: { in: translationLocalesForQuery(locale, contentPrimary) } } },
         },
       },
     },
@@ -44,8 +47,15 @@ export default async function AccountReviewsPage({ params }: Props) {
             const trans = groupProductTranslations(
               r.product.translations.map((tr) => ({ ...tr, productId: r.product.id })),
               locale,
+              contentPrimary,
             );
-            const text = localizeProductText(r.product.slug, locale, trans.get(r.product.id), r.product);
+            const text = localizeProductText(
+              r.product.slug,
+              locale,
+              trans.get(r.product.id),
+              r.product,
+              contentPrimary,
+            );
             return (
             <li key={r.id} className="rounded border border-gray-200 p-3">
               <Link href={`/p/${text.storefrontSlug}`} className="font-medium text-[var(--color-primary)]">

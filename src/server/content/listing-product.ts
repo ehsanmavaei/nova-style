@@ -1,15 +1,20 @@
 import type { ShopLocale } from "@/i18n/config";
 import type { Prisma } from "@prisma/client";
-import { groupTranslationsByParent, mergedName, mergedSlug, mergedTextField, requireFaRow } from "./entity-merge";
+import { groupTranslationsByParent, mergedName, mergedSlug, mergedTextField } from "./entity-merge";
 import { groupProductTranslations, localizeProductText } from "./product";
+import { prismaTranslationWhere } from "./translation-locales";
 
-const translationLocales = (locale: ShopLocale) => ({ where: { locale: { in: [locale, "fa"] as ShopLocale[] } } });
-
-export const listingProductInclude = (locale: ShopLocale) =>
+export const listingProductInclude = (locale: ShopLocale, contentPrimary: ShopLocale = "fa") =>
   ({
-    translations: translationLocales(locale),
-    brand: { select: { id: true, slug: true, translations: translationLocales(locale) } },
-    images: { orderBy: { sortOrder: "asc" as const }, take: 1, include: { translations: translationLocales(locale) } },
+    translations: prismaTranslationWhere(locale, contentPrimary),
+    brand: {
+      select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+    },
+    images: {
+      orderBy: { sortOrder: "asc" as const },
+      take: 1,
+      include: { translations: prismaTranslationWhere(locale, contentPrimary) },
+    },
     variants: { where: { deletedAt: null, isActive: true }, orderBy: { sortOrder: "asc" as const } },
   }) satisfies Prisma.ProductInclude;
 
@@ -18,23 +23,30 @@ export type RawListingProduct = Prisma.ProductGetPayload<{ include: ReturnType<t
 function mapBrand(
   brand: NonNullable<RawListingProduct["brand"]>,
   locale: ShopLocale,
+  contentPrimary: ShopLocale = "fa",
 ): { name: string; slug: string } {
   const grouped = groupTranslationsByParent(
     brand.translations.map((t) => ({ ...t, brandId: brand.id })),
     "brandId",
     locale,
+    contentPrimary,
   ).get(brand.id);
-  const name = mergedName(locale, grouped, "brand");
+  const name = mergedName(locale, grouped, "brand", brand.name, contentPrimary);
   const slug = mergedSlug(brand.slug, locale, grouped?.active?.slug ?? null);
   return { name, slug };
 }
 
-export function mapListingProduct(raw: RawListingProduct, locale: ShopLocale) {
+export function mapListingProduct(
+  raw: RawListingProduct,
+  locale: ShopLocale,
+  contentPrimary: ShopLocale = "fa",
+) {
   const trans = groupProductTranslations(
     raw.translations.map((t) => ({ ...t, productId: raw.id })),
     locale,
+    contentPrimary,
   );
-  const text = localizeProductText(raw.slug, locale, trans.get(raw.id), raw);
+  const text = localizeProductText(raw.slug, locale, trans.get(raw.id), raw, contentPrimary);
 
   const img = raw.images[0];
   let imageAlt = text.name;
@@ -43,9 +55,17 @@ export function mapListingProduct(raw: RawListingProduct, locale: ShopLocale) {
       img.translations.map((t) => ({ ...t, imageId: img.id })),
       "imageId",
       locale,
+      contentPrimary,
     ).get(img.id);
-    const faAlt = grouped?.fa?.alt ?? img.alt;
-    imageAlt = mergedTextField(locale, faAlt, grouped?.active?.alt) || text.name;
+    imageAlt =
+      mergedTextField(
+        locale,
+        contentPrimary,
+        grouped?.primary?.alt,
+        grouped?.active?.alt,
+        grouped?.alternate?.alt,
+        img.alt,
+      ) || text.name;
   }
 
   return {
@@ -54,12 +74,16 @@ export function mapListingProduct(raw: RawListingProduct, locale: ShopLocale) {
     name: text.name,
     publishedAt: raw.publishedAt,
     shortDescription: text.shortDescription,
-    brand: raw.brand ? mapBrand(raw.brand, locale) : null,
+    brand: raw.brand ? mapBrand(raw.brand, locale, contentPrimary) : null,
     images: img ? [{ keyThumb: img.keyThumb, keyMd: img.keyMd, alt: imageAlt }] : [],
     variants: raw.variants,
   };
 }
 
-export function mapListingProducts(rows: RawListingProduct[], locale: ShopLocale) {
-  return rows.map((r) => mapListingProduct(r, locale));
+export function mapListingProducts(
+  rows: RawListingProduct[],
+  locale: ShopLocale,
+  contentPrimary: ShopLocale = "fa",
+) {
+  return rows.map((r) => mapListingProduct(r, locale, contentPrimary));
 }
