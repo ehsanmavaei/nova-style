@@ -20,7 +20,8 @@ const schema = z.object({
 
 export const POST = adminRoute(async (req: Request) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
-  const rl = memoryRateLimit(`staff-login:${ip}`, 20, 60_000);
+  const loginLimit = process.env.E2E_OTP_ENABLED === "1" ? 500 : 20;
+  const rl = memoryRateLimit(`staff-login:${ip}`, loginLimit, 60_000);
   if (!rl.allowed) {
     return NextResponse.json({ code: "auth_rate_limit" }, { status: 429 });
   }
