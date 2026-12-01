@@ -13,15 +13,15 @@ import {
 
 /** Lucide icons staff can pick for categories (store `iconName` as the map key). */
 export const CATEGORY_LUCIDE_ICON_OPTIONS = [
-  { id: "shirt", label: "پیراهن", Icon: Shirt },
-  { id: "scissors", label: "برش/دامن", Icon: Scissors },
-  { id: "shopping-bag", label: "کیف", Icon: ShoppingBag },
-  { id: "gem", label: "اکسسوری", Icon: Gem },
-  { id: "watch", label: "ساعت", Icon: Watch },
-  { id: "layers", label: "لایه‌ها", Icon: Layers },
-  { id: "sparkles", label: "ویژه", Icon: Sparkles },
-  { id: "package", label: "بسته", Icon: Package },
-  { id: "tag", label: "برچسب", Icon: Tag },
+  { id: "shirt", labelKey: "catalog.categories.iconOptions.shirt", Icon: Shirt },
+  { id: "scissors", labelKey: "catalog.categories.iconOptions.scissors", Icon: Scissors },
+  { id: "shopping-bag", labelKey: "catalog.categories.iconOptions.shoppingBag", Icon: ShoppingBag },
+  { id: "gem", labelKey: "catalog.categories.iconOptions.gem", Icon: Gem },
+  { id: "watch", labelKey: "catalog.categories.iconOptions.watch", Icon: Watch },
+  { id: "layers", labelKey: "catalog.categories.iconOptions.layers", Icon: Layers },
+  { id: "sparkles", labelKey: "catalog.categories.iconOptions.sparkles", Icon: Sparkles },
+  { id: "package", labelKey: "catalog.categories.iconOptions.package", Icon: Package },
+  { id: "tag", labelKey: "catalog.categories.iconOptions.tag", Icon: Tag },
 ] as const;
 
 export type CategoryLucideIconId = (typeof CATEGORY_LUCIDE_ICON_OPTIONS)[number]["id"];

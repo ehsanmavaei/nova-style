@@ -4,9 +4,11 @@ import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
+import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { localizeOrderTimelineNote } from "@/lib/order/timeline-note";
 import { t, money } from "@/lib/i18n";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string; locale: string }> };
 
 function statusLabel(status: string) {
   return t(`account.orders.status.${status}` as "account.orders.status.PENDING_PAYMENT");
@@ -15,7 +17,8 @@ function statusLabel(status: string) {
 export default async function AccountOrderDetailPage({ params }: Props) {
   const customer = await getCurrentCustomer();
   if (!customer) return null;
-  const { id } = await params;
+  const { id, locale: localeParam } = await params;
+  const locale = (isShopLocale(localeParam) ? localeParam : "fa") as ShopLocale;
   const order = await prisma.order.findFirst({
     where: { id, customerId: customer.id },
     include: {
@@ -60,7 +63,11 @@ export default async function AccountOrderDetailPage({ params }: Props) {
           {order.statusEvents.map((ev) => (
             <li key={ev.id}>
               <p className="font-medium">{statusLabel(ev.toStatus)}</p>
-              {ev.note && <p className="text-gray-600">{ev.note}</p>}
+              {ev.note ? (
+                <p className="text-gray-600">
+                  {localizeOrderTimelineNote(ev.note, locale, order.number) ?? ev.note}
+                </p>
+              ) : null}
               <FaDate value={ev.createdAt} withTime className="text-xs text-gray-500" />
             </li>
           ))}

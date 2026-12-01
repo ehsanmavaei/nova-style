@@ -54,7 +54,7 @@ export async function createOrderRefund(input: {
             oldReserved: row.reserved,
             newReserved: row.reserved,
             reason: StockLogReason.REFUND,
-            note: `بازگشت وجه سفارش ${order.number}`,
+            note: "order_refund",
             orderId: order.id,
           },
         });

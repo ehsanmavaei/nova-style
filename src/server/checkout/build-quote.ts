@@ -124,13 +124,16 @@ export async function buildCheckoutQuote(
   }
 
   const subtotalAfterDiscount = subtotal - discountTotal;
-  const shippingOptions = await quoteShippingForCart({
-    provinceId: address.provinceId,
-    cityId: address.cityId,
-    subtotalAfterDiscount,
-    totalWeightGrams: cartTotalWeightGrams(weightLines),
-    freeShippingForced: freeShipping,
-  });
+  const shippingOptions = await quoteShippingForCart(
+    {
+      provinceId: address.provinceId,
+      cityId: address.cityId,
+      subtotalAfterDiscount,
+      totalWeightGrams: cartTotalWeightGrams(weightLines),
+      freeShippingForced: freeShipping,
+    },
+    locale,
+  );
   if (!shippingOptions.length) {
     throw new QuoteError("shipping_unavailable");
   }

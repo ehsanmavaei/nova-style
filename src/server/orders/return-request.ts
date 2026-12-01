@@ -84,7 +84,7 @@ export async function staffResolveReturn(input: {
             oldReserved: v.reserved,
             newReserved: v.reserved,
             reason: StockLogReason.RETURN,
-            note: `مرجوعی سفارش ${row.order.number}`,
+            note: "order_return",
             orderId: row.orderId,
           },
         });

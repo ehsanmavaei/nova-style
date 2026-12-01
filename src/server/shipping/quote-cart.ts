@@ -1,5 +1,7 @@
 import { ShippingRateBasis } from "@prisma/client";
 import { Prisma } from "@prisma/client";
+import type { ShopLocale } from "@/i18n/config";
+import { localizedShippingMethodName } from "@/server/content/checkout-snapshots";
 import { prisma } from "@/server/db/prisma";
 
 export type ShippingOption = {
@@ -21,7 +23,10 @@ function rateMatches(basis: ShippingRateBasis, metric: number, min: number, max:
   return metric >= min && metric <= max;
 }
 
-export async function quoteShippingForCart(input: CartShippingInput): Promise<ShippingOption[]> {
+export async function quoteShippingForCart(
+  input: CartShippingInput,
+  locale: ShopLocale = "fa",
+): Promise<ShippingOption[]> {
   const settings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
   const freeThreshold = settings?.freeShippingThreshold;
   const forceFree =
@@ -63,9 +68,10 @@ export async function quoteShippingForCart(input: CartShippingInput): Promise<Sh
     if (forceFree) {
       cost = 0;
     }
+    const methodName = await localizedShippingMethodName(rate.methodId, locale);
     options.push({
       methodId: rate.methodId,
-      methodName: rate.method.name,
+      methodName: methodName || rate.method.name,
       cost,
       snapshot: {
         zoneId: location.zoneId,

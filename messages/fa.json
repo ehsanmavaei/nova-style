@@ -618,6 +618,7 @@
       "segmentCounter": "{chars} نویسه · {segments} بخش · {encoding}",
       "multiSegmentWarning": "بیش از یک بخش پیامک",
       "saved": "الگوی پیامک ذخیره شد.",
+      "enPreviewPlaceholder": "[Add English body to preview]",
       "unknownPlaceholder": "جای‌نگاشت ناشناخته در متن پیامک.",
       "events": {
         "OTP": "کد ورود (OTP)",
@@ -906,6 +907,13 @@
   "inventory": {
     "title": "موجودی انبار",
     "logTitle": "گزارش تغییرات موجودی",
+    "logNotes": {
+      "orderSale": "فروش سفارش {number}",
+      "phoneOrderSale": "سفارش تلفنی {number}",
+      "orderReturn": "مرجوعی سفارش {number}",
+      "orderRefund": "بازگشت وجه سفارش {number}",
+      "reservationExpired": "انقضای رزرو سفارش {number}"
+    },
     "sku": "SKU",
     "product": "محصول",
     "onHand": "موجودی",
@@ -1130,7 +1138,18 @@
       "stripOrderHint": "ردیف‌ها را بکشید تا ترتیب نوار دسته‌بندی صفحه اصلی را تنظیم کنید.",
       "orderSaved": "ترتیب دسته‌ها ذخیره شد.",
       "slugHint": "فقط حروف انگلیسی کوچک، اعداد و خط تیره (مثال: shoes)",
-      "imageCropHint": "پس از انتخاب فایل، تصویر را مربعی برش دهید؛ در فروشگاه به‌صورت thumbnail نمایش داده می‌شود."
+      "imageCropHint": "پس از انتخاب فایل، تصویر را مربعی برش دهید؛ در فروشگاه به‌صورت thumbnail نمایش داده می‌شود.",
+      "iconOptions": {
+        "shirt": "پیراهن",
+        "scissors": "برش/دامن",
+        "shoppingBag": "کیف",
+        "gem": "اکسسوری",
+        "watch": "ساعت",
+        "layers": "لایه‌ها",
+        "sparkles": "ویژه",
+        "package": "بسته",
+        "tag": "برچسب"
+      }
     },
     "brands": {
       "title": "برندها",
@@ -1206,6 +1225,12 @@
       "total": "مبلغ",
       "timeline": "وضعیت سفارش",
       "statusLabel": "وضعیت فعلی",
+      "timelineNotes": {
+        "manualPhoneOrder": "سفارش تلفنی",
+        "latePaymentStock": "پرداخت دیرهنگام — بررسی موجودی",
+        "unpaidAutoCancel": "لغو خودکار به‌دلیل عدم پرداخت",
+        "fullRefund": "بازپرداخت کامل"
+      },
       "status": {
         "PENDING_PAYMENT": "در انتظار پرداخت",
         "PAID": "پرداخت‌شده",

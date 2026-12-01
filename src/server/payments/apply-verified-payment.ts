@@ -56,7 +56,7 @@ async function consumeReservation(
       oldReserved: variant.reserved,
       newReserved,
       reason: StockLogReason.SALE,
-      note: `فروش سفارش ${orderNumber}`,
+      note: "order_sale",
       orderId,
     },
   });

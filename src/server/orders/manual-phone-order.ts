@@ -131,7 +131,7 @@ export async function createManualPhoneOrder(
           oldReserved: row.reserved,
           newReserved,
           reason: StockLogReason.SALE,
-          note: `سفارش تلفنی ${created.number}`,
+          note: "phone_order_sale",
           orderId: created.id,
         },
       });

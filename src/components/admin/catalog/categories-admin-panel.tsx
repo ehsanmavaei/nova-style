@@ -436,7 +436,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
                   <option value="">{t("catalog.categories.iconAuto")}</option>
                   {CATEGORY_LUCIDE_ICON_OPTIONS.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.label}
+                      {t(o.labelKey as never)}
                     </option>
                   ))}
                 </Select>

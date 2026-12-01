@@ -1,6 +1,8 @@
 import { LocaleDate } from "@/components/ui/locale-date";
 import { Card } from "@/components/ui/card";
 import { stockLogReasonLabel } from "@/lib/inventory/stock-log-reason-labels";
+import { localizeStockLogNote } from "@/lib/inventory/stock-log-note";
+import type { ShopLocale } from "@/i18n/config";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/server/db/prisma";
 import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
@@ -13,6 +15,7 @@ export default async function AdminInventoryLogPage() {
     include: {
       variant: { select: { sku: true, product: { select: { name: true } } } },
       staff: { select: { name: true } },
+      order: { select: { number: true } },
     },
   });
 
@@ -46,7 +49,9 @@ export default async function AdminInventoryLogPage() {
                   {r.oldOnHand} → {r.newOnHand}
                 </td>
                 <td className="p-3">{stockLogReasonLabel(r.reason)}</td>
-                <td className="p-3">{r.note ?? ""}</td>
+                <td className="p-3">
+                  {localizeStockLogNote(r.note, locale as ShopLocale, r.order?.number) || "—"}
+                </td>
                 <td className="p-3">{r.staff?.name ?? "—"}</td>
               </tr>
             ))}

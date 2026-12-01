@@ -14,6 +14,7 @@ import {
 } from "@/server/content/sync-fa";
 import { assertProductLocaleSlugUnique, LocaleSlugConflictError } from "@/server/content/locale-slug-conflict";
 import { syncProductEnTranslation, syncProductImageEnTranslation, type ProductEnInput } from "@/server/content/sync-en";
+import { t } from "@/lib/i18n";
 
 export type VariantInput = {
   id?: string;
@@ -269,11 +270,12 @@ export async function duplicateProduct(id: string) {
   }
   const suffix = String(Date.now());
   const newSlug = `${source.slug}-copy-${suffix}`;
+  const copyTag = t("catalog.products.duplicate");
 
   return prisma.$transaction(async (tx) => {
     const created = await tx.product.create({
       data: {
-        name: `${source.name} (کپی)`,
+        name: `${source.name} (${copyTag})`,
         slug: newSlug,
         normalizedName: normalizeProductSearchName(source.name),
         primaryCategoryId: source.primaryCategoryId,
@@ -308,7 +310,7 @@ export async function duplicateProduct(id: string) {
         await tx.productTranslation.update({
           where: { productId_locale: { productId: created.id, locale: "fa" } },
           data: {
-            name: tr.name.includes("(کپی)") ? tr.name : `${tr.name} (کپی)`,
+            name: tr.name.includes(`(${copyTag})`) ? tr.name : `${tr.name} (${copyTag})`,
             shortDescription: tr.shortDescription,
             description: tr.description,
             seoTitle: tr.seoTitle,

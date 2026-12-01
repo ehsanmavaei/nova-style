@@ -618,6 +618,7 @@
       "segmentCounter": "{chars} chars · {segments} segment(s) · {encoding}",
       "multiSegmentWarning": "More than one SMS segment",
       "saved": "SMS template saved.",
+      "enPreviewPlaceholder": "[Add English body to preview]",
       "unknownPlaceholder": "Unknown placeholder in SMS body.",
       "events": {
         "OTP": "Login OTP",
@@ -906,6 +907,13 @@
   "inventory": {
     "title": "Warehouse inventory",
     "logTitle": "Inventory change log",
+    "logNotes": {
+      "orderSale": "Order sale {number}",
+      "phoneOrderSale": "Phone order {number}",
+      "orderReturn": "Order return {number}",
+      "orderRefund": "Order refund {number}",
+      "reservationExpired": "Reservation expired for order {number}"
+    },
     "sku": "SKU",
     "product": "Product",
     "onHand": "On hand",
@@ -1131,7 +1139,18 @@
       "stripOrderHint": "Drag rows to set homepage category strip order.",
       "orderSaved": "Category order saved.",
       "slugHint": "Lowercase English letters, numbers, and hyphens only (e.g. shoes)",
-      "imageCropHint": "After selecting a file, crop to a square; shown as a thumbnail in the store."
+      "imageCropHint": "After selecting a file, crop to a square; shown as a thumbnail in the store.",
+      "iconOptions": {
+        "shirt": "Shirt",
+        "scissors": "Skirt / tailoring",
+        "shoppingBag": "Bag",
+        "gem": "Accessories",
+        "watch": "Watch",
+        "layers": "Layers",
+        "sparkles": "Featured",
+        "package": "Package",
+        "tag": "Tag"
+      }
     },
     "brands": {
       "title": "Brands",
@@ -1207,6 +1226,12 @@
       "total": "Amount",
       "timeline": "Order status",
       "statusLabel": "Current status",
+      "timelineNotes": {
+        "manualPhoneOrder": "Phone order",
+        "latePaymentStock": "Late payment — stock review",
+        "unpaidAutoCancel": "Auto-cancelled (unpaid)",
+        "fullRefund": "Full refund"
+      },
       "status": {
         "PENDING_PAYMENT": "Pending payment",
         "PAID": "Paid",

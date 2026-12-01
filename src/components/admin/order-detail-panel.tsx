@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FaDate } from "@/components/ui/fa-date";
 import { ORDER_STATUS_OPTIONS, orderStatusLabel } from "@/lib/admin/status-labels";
+import { localizeOrderTimelineNote } from "@/lib/order/timeline-note";
 
 import { readAdminError } from "@/lib/permissions/permission-labels";
 
@@ -14,18 +15,20 @@ type Note = { id: string; body: string; staff: { name: string } };
 
 export function OrderDetailPanel({
   orderId,
+  orderNumber,
   status,
   trackingCode,
   events,
   notes,
 }: {
   orderId: string;
+  orderNumber: string;
   status: string;
   trackingCode: string | null;
   events: Event[];
   notes: Note[];
 }) {
-  const { t } = useShopI18n();
+  const { t, locale } = useShopI18n();
 
   const [nextStatus, setNextStatus] = useState(status);
   const [tracking, setTracking] = useState(trackingCode ?? "");
@@ -138,7 +141,10 @@ export function OrderDetailPanel({
           {events.map((e) => (
             <li key={e.id}>
               <FaDate value={e.createdAt} withTime className="text-gray-500" /> —{" "}
-              {orderStatusLabel(e.toStatus)} {e.note ? `— ${e.note}` : ""}
+              {orderStatusLabel(e.toStatus)}{" "}
+              {e.note
+                ? `— ${localizeOrderTimelineNote(e.note, locale, orderNumber) ?? e.note}`
+                : ""}
             </li>
           ))}
         </ul>

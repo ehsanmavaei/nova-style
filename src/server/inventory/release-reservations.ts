@@ -39,7 +39,7 @@ async function releaseOneReservation(
         oldReserved: variant.reserved,
         newReserved,
         reason: StockLogReason.RELEASE,
-        note: `انقضای رزرو سفارش ${reservation.order.number}`,
+        note: "reservation_expired",
         orderId: reservation.orderId,
       },
     });

@@ -78,6 +78,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
       <Card>
         <OrderDetailPanel
           orderId={item.id}
+          orderNumber={item.number}
           status={item.status}
           trackingCode={item.trackingCode}
           events={item.statusEvents.map((e) => ({

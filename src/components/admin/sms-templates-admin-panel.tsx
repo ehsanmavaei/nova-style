@@ -37,7 +37,10 @@ export function SmsTemplatesAdminPanel({ initial }: { initial: TemplateRow[] }) 
 
   const previewBody = useMemo(() => {
     if (!eventKey) return "";
-    const template = previewTab === "en" ? en.body.trim() || fa.body : fa.body;
+    const template =
+      previewTab === "en"
+        ? en.body.trim() || t("admin.sms.enPreviewPlaceholder")
+        : fa.body;
     const vars = samplePreviewVars(eventKey, previewTab);
     return renderSmsBody(template, vars);
   }, [eventKey, previewTab, fa.body, en.body]);

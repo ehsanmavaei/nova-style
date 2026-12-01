@@ -26,10 +26,14 @@ export default function LocaleSegmentError({
   const locale = useMemo(() => localeFromUrl(), []);
   const dir = textDirection(locale);
 
-  useEffect(() => {
+  useMemo(() => {
     bindClientI18n(locale, getMessagesForLocale(locale));
+    return null;
+  }, [locale]);
+
+  useEffect(() => {
     console.error(error);
-  }, [error, locale]);
+  }, [error]);
 
   return (
     <main
