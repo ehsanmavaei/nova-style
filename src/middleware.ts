@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isShopLocale, LOCALE_COOKIE, type ShopLocale } from "@/i18n/config";
-import { isNonLocalizedPath, isUnprefixedStorefrontPath, localizeStorefrontPath } from "@/lib/i18n/storefront-path";
+import { isNonLocalizedPath, isUnprefixedStorefrontPath } from "@/lib/i18n/storefront-path";
 import { edgeErrorMessage } from "@/lib/i18n/edge-errors";
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);

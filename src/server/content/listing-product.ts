@@ -8,7 +8,7 @@ export const listingProductInclude = (locale: ShopLocale, contentPrimary: ShopLo
   ({
     translations: prismaTranslationWhere(locale, contentPrimary),
     brand: {
-      select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+      select: { id: true, slug: true, translations: prismaTranslationWhere(locale, contentPrimary) },
     },
     images: {
       orderBy: { sortOrder: "asc" as const },
@@ -31,7 +31,7 @@ function mapBrand(
     locale,
     contentPrimary,
   ).get(brand.id);
-  const name = mergedName(locale, grouped, "brand", brand.name, contentPrimary);
+  const name = mergedName(locale, grouped, "brand", null, contentPrimary);
   const slug = mergedSlug(brand.slug, locale, grouped?.active?.slug ?? null);
   return { name, slug };
 }

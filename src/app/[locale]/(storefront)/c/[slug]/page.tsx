@@ -14,6 +14,8 @@ import { categoryListingSeoPolicy } from "@/lib/seo/listing-meta";
 import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { t } from "@/lib/i18n";
 import { mapCategoryForStorefront } from "@/server/content/category-map";
+import { prismaTranslationWhere } from "@/server/content/translation-locales";
+import { getContentPrimaryLocale } from "@/server/settings/locale-mode";
 import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
 import { categoryHrefLanguages } from "@/server/seo/entity-hreflang";
 import { prisma } from "@/server/db/prisma";
@@ -57,6 +59,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const locale = bindRequestI18nFromParam(raw);
   const sp = await searchParams;
   const { noindex } = categoryListingSeoPolicy(sp);
+  const contentPrimary = await getContentPrimaryLocale();
   const categoryId = await resolveActiveCategoryIdBySlug(slug, locale);
   const row = categoryId
     ? await prisma.category.findFirst({
@@ -64,11 +67,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         select: {
           id: true,
           slug: true,
-          translations: { where: { locale: { in: [locale, "fa"] } } },
+          name: true,
+          translations: prismaTranslationWhere(locale, contentPrimary),
         },
       })
     : null;
-  const category = row ? mapCategoryForStorefront(row, row.translations, locale) : null;
+  const category = row ? mapCategoryForStorefront(row, row.translations, locale, contentPrimary) : null;
   const canonicalSlug = category?.slug ?? slug;
   return buildStorefrontPageMetadata(locale, `/c/${canonicalSlug}`, {
     title: category?.seoTitle ?? (category ? `${category.name} | ${t("store.meta.listing")}` : slug),

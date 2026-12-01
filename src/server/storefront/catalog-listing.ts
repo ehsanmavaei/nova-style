@@ -182,7 +182,7 @@ export async function listProductsInCategory(
     include: {
       translations: prismaTranslationWhere(locale, contentPrimary),
       attribute: {
-        select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+        select: { id: true, slug: true, translations: prismaTranslationWhere(locale, contentPrimary) },
       },
     },
     orderBy: [{ attribute: { sortOrder: "asc" } }, { sortOrder: "asc" }],
@@ -212,7 +212,7 @@ export async function listProductsInCategory(
           attrPrimary.name,
           attrGrouped?.active?.name,
           attrGrouped?.alternate?.name,
-          v.attribute.name,
+          undefined,
         ) ?? attrPrimary.name,
       valueSlug: v.slug,
       valueLabel:
@@ -239,7 +239,7 @@ export async function listProductsInCategory(
         },
       },
     },
-    select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+    select: { id: true, slug: true, translations: prismaTranslationWhere(locale, contentPrimary) },
   });
 
   const brands = brandRows
@@ -250,7 +250,7 @@ export async function listProductsInCategory(
         locale,
         contentPrimary,
       ).get(b.id);
-      const name = mergedName(locale, grouped, "brand", b.name, contentPrimary);
+      const name = mergedName(locale, grouped, "brand", null, contentPrimary);
       const slug = mergedSlug(b.slug, locale, grouped?.active?.slug ?? null);
       return { name, slug };
     })
@@ -263,7 +263,7 @@ export async function listBrandProducts(brandSlug: string, filters: ListingFilte
   const contentPrimary = await getContentPrimaryLocale();
   const brandRow = await prisma.brand.findFirst({
     where: { slug: brandSlug, deletedAt: null, isActive: true },
-    select: { id: true, slug: true, name: true, translations: prismaTranslationWhere(locale, contentPrimary) },
+    select: { id: true, slug: true, translations: prismaTranslationWhere(locale, contentPrimary) },
   });
   if (!brandRow) {
     return null;
@@ -277,7 +277,7 @@ export async function listBrandProducts(brandSlug: string, filters: ListingFilte
   const brand = {
     id: brandRow.id,
     slug: mergedSlug(brandRow.slug, locale, grouped?.active?.slug ?? null),
-    name: mergedName(locale, grouped, "brand", brandRow.name, contentPrimary),
+    name: mergedName(locale, grouped, "brand", null, contentPrimary),
   };
 
   const products = await prisma.product.findMany({

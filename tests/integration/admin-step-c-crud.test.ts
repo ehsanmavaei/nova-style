@@ -248,6 +248,10 @@ describe("Step C admin CRUD translations", () => {
             data: { storeName: faName },
           });
           await upsertStoreSettingsFaTranslation(tx, updated);
+          await tx.storeSettingsTranslation.updateMany({
+            where: { settingsId: 1, locale: "en" },
+            data: { storeName: "", address: null, defaultSeoTitle: null, defaultSeoDescription: null, maintenanceMessage: null },
+          });
         });
         const enOnly = mapStoreSettingsText(
         await prisma.storeSettings.findUniqueOrThrow({
