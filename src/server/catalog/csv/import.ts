@@ -7,11 +7,14 @@ import { processAndStoreProductImage } from "@/server/storage/image-pipeline";
 import JSZip from "jszip";
 import type { ParsedProductGroup } from "./validate";
 import { readZipImageEntry } from "./zip-archive";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 export async function importValidatedCatalog(
   groups: ParsedProductGroup[],
   zipBuffer: Buffer | null,
 ): Promise<void> {
+  const localeMode = await getLocaleMode();
+  const importEnTranslations = localeMode === "BOTH";
   const zip = zipBuffer ? await JSZip.loadAsync(zipBuffer) : null;
   const valueByAttrSlug = new Map<string, Map<string, string>>();
   const attrs = await prisma.attribute.findMany({
@@ -59,7 +62,7 @@ export async function importValidatedCatalog(
         },
       });
       await upsertProductFaTranslationDb(tx, product);
-      if (group.nameEn) {
+      if (importEnTranslations && group.nameEn) {
         await tx.productTranslation.upsert({
           where: { productId_locale: { productId: product.id, locale: "en" } },
           create: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Button, ButtonLink } from "@/components/ui/button";
 
@@ -10,7 +11,11 @@ type Props = {
 };
 
 export function EnListFilter({ basePath, missingEn, extraQuery = {} }: Props) {
+  const bilingual = useAdminBilingual();
   const { t } = useShopI18n();
+  if (!bilingual) {
+    return null;
+  }
   const qs = new URLSearchParams(extraQuery);
   if (missingEn) qs.set("missingEn", "1");
   const href = qs.toString() ? `${basePath}?${qs}` : basePath;

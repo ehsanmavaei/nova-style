@@ -56,10 +56,11 @@ type Props = {
   staffName: string | null;
   staffPhone: string;
   locale: ShopLocale;
+  bilingual?: boolean;
   children: React.ReactNode;
 };
 
-export function AdminShell({ links, staffName, staffPhone, locale, children }: Props) {
+export function AdminShell({ links, staffName, staffPhone, locale, bilingual = true, children }: Props) {
   const { t } = useShopI18n();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -107,6 +108,7 @@ export function AdminShell({ links, staffName, staffPhone, locale, children }: P
           staffPhone={staffPhone}
           pageTitle={pageTitle}
           locale={locale}
+          bilingual={bilingual}
           onOpenMobileNav={() => setMobileOpen(true)}
           showInventorySearch={showInventorySearch}
         />

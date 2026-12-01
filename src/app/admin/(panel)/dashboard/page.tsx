@@ -16,6 +16,7 @@ import { prisma } from "@/server/db/prisma";
 import { OrderStatus } from "@prisma/client";
 import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 import { getDashboardSnapshot, reportSalesByDay } from "@/server/reports/sales";
+import { getAdminLocaleMode } from "@/server/admin/admin-locale-mode";
 import { countProductsMissingEn } from "@/server/admin/count-products-missing-en";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { DashboardSalesChart } from "@/components/admin/dashboard/dashboard-sales-chart";
@@ -23,6 +24,7 @@ import { KpiStatCard } from "@/components/admin/dashboard/kpi-stat-card";
 
 export default async function AdminDashboardPage() {
   const { locale, st, money: fmtMoney, qty: fmtQty } = await getAdminRscI18n();
+  const { bilingual } = await getAdminLocaleMode();
   const weekAgo = new Date(Date.now() - 7 * 86_400_000);
 
   const [needsManual, pendingPayment, snapshot, salesByDay, manualOrders, missingEnProducts] = await Promise.all([
@@ -36,7 +38,7 @@ export default async function AdminDashboardPage() {
       take: 10,
       select: { id: true, number: true, phone: true, manualActionNote: true },
     }),
-    countProductsMissingEn(),
+    bilingual ? countProductsMissingEn() : Promise.resolve(0),
   ]);
 
   return (
@@ -78,14 +80,16 @@ export default async function AdminDashboardPage() {
           value={fmtMoney(snapshot.sales.month)}
           icon={<CalendarRange className="h-5 w-5" aria-hidden />}
         />
-        <Link href="/admin/products?missingEn=1" className="block">
-          <KpiStatCard
-            accent="amber"
-            label={st("admin.localized.dashboardMissingEnProducts")}
-            value={fmtQty(missingEnProducts)}
-            icon={<PackageMinus className="h-5 w-5" aria-hidden />}
-          />
-        </Link>
+        {bilingual ? (
+          <Link href="/admin/products?missingEn=1" className="block">
+            <KpiStatCard
+              accent="amber"
+              label={st("admin.localized.dashboardMissingEnProducts")}
+              value={fmtQty(missingEnProducts)}
+              icon={<PackageMinus className="h-5 w-5" aria-hidden />}
+            />
+          </Link>
+        ) : null}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">

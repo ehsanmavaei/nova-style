@@ -16,6 +16,7 @@ import { ProductsTablePagination } from "@/components/admin/catalog/products-tab
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { PRODUCT_EN_KEYS, translationEnStatus } from "@/lib/admin/entity-en-fields";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
+import { getAdminLocaleMode } from "@/server/admin/admin-locale-mode";
 
 const PAGE_SIZE = 20;
 
@@ -30,11 +31,12 @@ function parsePage(raw: string | undefined) {
 
 export default async function AdminProductsPage({ searchParams }: Props) {
   const { st, locale, money, qty, date } = await getAdminRscI18n();
+  const { bilingual } = await getAdminLocaleMode();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const categoryId = (sp.category ?? "").trim();
   const statusRaw = (sp.status ?? "").trim();
-  const missingEn = sp.missingEn === "1";
+  const missingEn = bilingual && sp.missingEn === "1";
   const requestedPage = parsePage(sp.page);
 
   const statusValues = new Set<string>(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]);
@@ -117,6 +119,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         status={statusRaw}
         missingEn={missingEn}
         categories={categories}
+        showMissingEn={bilingual}
       />
 
       {rows.length === 0 ? (
@@ -145,7 +148,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   <Th>{st("catalog.products.price")}</Th>
                   <Th>{st("catalog.products.stock")}</Th>
                   <Th>{st("catalog.products.status")}</Th>
-                  <Th>{st("admin.localized.tabEn")}</Th>
+                  {bilingual ? <Th>{st("admin.localized.tabEn")}</Th> : null}
                   <Th className="w-12 text-center">
                     <span className="sr-only">{st("catalog.products.rowActions")}</span>
                   </Th>
@@ -196,9 +199,11 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     <Td>
                       <ProductStatusBadge status={p.status} />
                     </Td>
-                    <Td>
-                      <EnStatusBadge status={enStatus} />
-                    </Td>
+                    {bilingual ? (
+                      <Td>
+                        <EnStatusBadge status={enStatus} />
+                      </Td>
+                    ) : null}
                     <Td className="text-center">
                       <ProductRowActions
                         productId={p.id}

@@ -7,7 +7,9 @@ import { AdminI18nGate } from "@/components/admin/admin-i18n-gate";
 import { AdminShell } from "@/components/admin/layout/admin-shell";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { AdminStoreLocaleProvider } from "@/components/admin/admin-store-locale-provider";
 import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
+import { getAdminLocaleMode } from "@/server/admin/admin-locale-mode";
 
 export default async function AdminPanelLayout({
   children,
@@ -41,15 +43,26 @@ async function AdminPanelChrome({
   staffPhone: string;
   children: React.ReactNode;
 }) {
-  const { locale, messages } = await loadAdminRequestI18n();
+  const [{ locale, messages }, storeLocale] = await Promise.all([
+    loadAdminRequestI18n(),
+    getAdminLocaleMode(),
+  ]);
 
   return (
     <LocaleProvider locale={locale} messages={messages}>
-      <ToastProvider>
-        <AdminShell links={links} staffName={staffName} staffPhone={staffPhone} locale={locale}>
-          {children}
-        </AdminShell>
-      </ToastProvider>
+      <AdminStoreLocaleProvider {...storeLocale}>
+        <ToastProvider>
+          <AdminShell
+            links={links}
+            staffName={staffName}
+            staffPhone={staffPhone}
+            locale={locale}
+            bilingual={storeLocale.bilingual}
+          >
+            {children}
+          </AdminShell>
+        </ToastProvider>
+      </AdminStoreLocaleProvider>
     </LocaleProvider>
   );
 }

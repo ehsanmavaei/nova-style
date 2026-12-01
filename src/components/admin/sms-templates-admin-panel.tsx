@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocalizedFields } from "@/components/admin/localized-fields";
+import { useAdminContentLocale } from "@/components/admin/admin-store-locale-provider";
 import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { SMS_EVENT_PLACEHOLDERS, type SmsTemplateEvent } from "@/lib/sms/events";
 import { renderSmsBody, samplePreviewVars } from "@/lib/sms/placeholders";
@@ -24,12 +25,13 @@ type TemplateRow = {
 
 export function SmsTemplatesAdminPanel({ initial }: { initial: TemplateRow[] }) {
   const { t } = useShopI18n();
+  const contentLocale = useAdminContentLocale();
   const router = useRouter();
   const toast = useToast();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [fa, setFa] = useState<Record<string, string>>({ body: "" });
   const [en, setEn] = useState<Record<string, string>>({ body: "" });
-  const [previewTab, setPreviewTab] = useState<"fa" | "en">("fa");
+  const [previewTab, setPreviewTab] = useState<"fa" | "en">(contentLocale);
   const [loading, setLoading] = useState(false);
 
   const activeRow = initial.find((r) => r.id === activeId) ?? null;
@@ -51,17 +53,28 @@ export function SmsTemplatesAdminPanel({ initial }: { initial: TemplateRow[] }) 
     setActiveId(row.id);
     setFa({ body: row.body });
     setEn(enFieldsFromRows(row.translations, ["body"]));
-    setPreviewTab("fa");
+    setPreviewTab(contentLocale);
   }
 
+  const primaryBody = contentLocale === "en" ? en.body : fa.body;
+  const canSave = Boolean(primaryBody.trim());
+
   async function save() {
-    if (!activeId) return;
+    if (!activeId || !canSave) return;
     setLoading(true);
     try {
-      const payload = {
-        body: fa.body.trim(),
-        ...(enPayloadIfAny(en) ? { en: { body: en.body.trim() || null } } : {}),
-      };
+      const faTrimmed = fa.body.trim();
+      const enTrimmed = en.body.trim();
+      const payload =
+        contentLocale === "en"
+          ? {
+              body: enTrimmed,
+              en: { body: enTrimmed },
+            }
+          : {
+              body: faTrimmed,
+              ...(enPayloadIfAny(en) ? { en: { body: enTrimmed || null } } : {}),
+            };
       const res = await fetch(`/api/admin/sms-templates/${activeId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -128,18 +141,20 @@ export function SmsTemplatesAdminPanel({ initial }: { initial: TemplateRow[] }) 
               aria-label={t("admin.sms.previewLabel")}
               className="space-y-2 rounded border border-gray-200 p-3"
             >
-              <div className="flex gap-2">
-                {(["fa", "en"] as const).map((loc) => (
-                  <button
-                    key={loc}
-                    type="button"
-                    className={`rounded px-2 py-1 text-xs ${previewTab === loc ? "bg-gray-900 text-white" : "bg-gray-100"}`}
-                    onClick={() => setPreviewTab(loc)}
-                  >
-                    {loc === "fa" ? t("admin.localized.tabFa") : t("admin.localized.tabEn")}
-                  </button>
-                ))}
-              </div>
+              {contentLocale === "fa" ? (
+                <div className="flex gap-2">
+                  {(["fa", "en"] as const).map((loc) => (
+                    <button
+                      key={loc}
+                      type="button"
+                      className={`rounded px-2 py-1 text-xs ${previewTab === loc ? "bg-gray-900 text-white" : "bg-gray-100"}`}
+                      onClick={() => setPreviewTab(loc)}
+                    >
+                      {loc === "fa" ? t("admin.localized.tabFa") : t("admin.localized.tabEn")}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <p className="whitespace-pre-wrap text-sm">{previewBody || "—"}</p>
               <p className="text-xs text-gray-600">
                 {t("admin.sms.segmentCounter", {
@@ -152,7 +167,7 @@ export function SmsTemplatesAdminPanel({ initial }: { initial: TemplateRow[] }) 
                 ) : null}
               </p>
             </div>
-            <Button type="button" disabled={loading || !fa.body.trim()} onClick={save}>
+            <Button type="button" disabled={loading || !canSave} onClick={save}>
               {t("admin.theme.save")}
             </Button>
           </>

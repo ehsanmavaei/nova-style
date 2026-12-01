@@ -15,6 +15,7 @@ type Props = {
   staffPhone: string;
   pageTitle: string;
   locale: ShopLocale;
+  bilingual?: boolean;
   onOpenMobileNav: () => void;
   showInventorySearch?: boolean;
 };
@@ -24,6 +25,7 @@ export function AdminTopbar({
   staffPhone,
   pageTitle,
   locale,
+  bilingual = true,
   onOpenMobileNav,
   showInventorySearch = false,
 }: Props) {
@@ -72,7 +74,7 @@ export function AdminTopbar({
               </div>
             </form>
           ) : null}
-          <LanguageSwitcher current={locale} compact variant="admin" />
+          {bilingual ? <LanguageSwitcher current={locale} compact variant="admin" /> : null}
           <AdminUserMenu name={staffName} phone={staffPhone} />
         </div>
       </div>

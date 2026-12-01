@@ -7,6 +7,7 @@ import { findUnknownPlaceholders } from "@/lib/sms/placeholders";
 import { upsertSmsTemplateFaTranslation } from "@/server/sms/sync-fa-sms";
 import { syncSmsTemplateEnTranslation } from "@/server/sms/sync-en-sms";
 import { logActivity } from "@/server/activity/write";
+import { getLocaleMode } from "@/server/settings/locale-mode";
 
 const enSchema = z.object({
   body: z.string().max(2000).optional().nullable(),
@@ -32,6 +33,15 @@ export const PUT = adminRoute(async (req: Request, { params }: Params) => {
   }
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
+    return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
+  }
+  const localeMode = await getLocaleMode();
+  if (localeMode === "EN_ONLY") {
+    const enBody = parsed.data.en?.body?.trim() ?? parsed.data.body.trim();
+    if (!enBody) {
+      return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
+    }
+  } else if (!parsed.data.body.trim()) {
     return NextResponse.json({ code: "validation_invalid_input" }, { status: 400 });
   }
   const row = await prisma.smsTemplate.findUnique({ where: { id } });

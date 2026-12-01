@@ -1,3 +1,5 @@
+import type { LocaleMode } from "@/lib/i18n/locale-mode";
+
 export const REQUIRED_CSV_HEADERS = [
   "product_slug",
   "product_name",
@@ -21,6 +23,14 @@ export const OPTIONAL_EN_CSV_HEADERS = [
   "description_en",
   "product_slug_en",
 ] as const;
+
+export function optionalEnHeadersForMode(mode: LocaleMode): readonly string[] {
+  return mode === "BOTH" ? OPTIONAL_EN_CSV_HEADERS : [];
+}
+
+export function catalogCsvHeaders(mode: LocaleMode, optionHeaders: string[]): string[] {
+  return [...REQUIRED_CSV_HEADERS, ...optionalEnHeadersForMode(mode), ...optionHeaders];
+}
 
 export type RequiredCsvHeader = (typeof REQUIRED_CSV_HEADERS)[number];
 
