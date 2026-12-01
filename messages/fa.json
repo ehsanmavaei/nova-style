@@ -4,6 +4,11 @@
     "metaTitle": "فروشگاه",
     "metaDescription": "فروشگاه اینترنتی"
   },
+  "sms": {
+    "otp": {
+      "default": "{storeName}: کد ورود {code}"
+    }
+  },
   "home": {
     "title": "خوش آمدید",
     "subtitle": "پایه فروشگاه با تم و احراز هویت آماده است.",

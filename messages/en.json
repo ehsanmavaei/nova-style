@@ -4,6 +4,11 @@
     "metaTitle": "Store",
     "metaDescription": "Online store"
   },
+  "sms": {
+    "otp": {
+      "default": "{storeName}: login code {code}"
+    }
+  },
   "home": {
     "title": "Welcome",
     "subtitle": "Store foundation with theme and authentication is ready.",
