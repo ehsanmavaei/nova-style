@@ -547,8 +547,17 @@
     },
     "localization": {
       "title": "Localization",
+      "localeMode": "Store languages",
+      "mode": {
+        "FA_ONLY": "Farsi only",
+        "EN_ONLY": "English only",
+        "BOTH": "Both languages"
+      },
       "defaultLocale": "Store default language",
-      "hint": "Visitors who have not chosen a language will see this default.",
+      "hint": "In single-language mode only that language appears on the storefront and in admin. In both languages, visitors with no preference see the default below.",
+      "singleModeActive": "Active language: {locale}",
+      "modeChangeHint": "Changing language mode does not delete data; the other language is only hidden.",
+      "modeChangeConfirm": "Switch to “{mode}”? The other language will be hidden and can be restored later.",
       "save": "Save",
       "saved": "Saved."
     },

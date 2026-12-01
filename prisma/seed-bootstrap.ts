@@ -25,6 +25,8 @@ const PLACEHOLDER_PAGES = [
 
 import { SMS_TEMPLATE_EVENTS } from "../src/lib/sms/events";
 import { DEFAULT_SMS_BODIES, DEFAULT_SMS_BODIES_EN } from "../src/lib/sms/default-bodies";
+import { localeModeFromEnv, primaryLocaleForMode } from "../src/lib/i18n/locale-mode";
+import { LocaleMode as PrismaLocaleMode, ShopLocale as PrismaShopLocale } from "@prisma/client";
 
 const SMS_EVENTS = SMS_TEMPLATE_EVENTS;
 
@@ -80,11 +82,29 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
     });
   }
 
+  const bootstrapLocaleMode = localeModeFromEnv() ?? "BOTH";
+  const bootstrapDefaultLocale = primaryLocaleForMode(bootstrapLocaleMode, "fa");
+  const prismaLocaleMode =
+    bootstrapLocaleMode === "EN_ONLY"
+      ? PrismaLocaleMode.EN_ONLY
+      : bootstrapLocaleMode === "FA_ONLY"
+        ? PrismaLocaleMode.FA_ONLY
+        : PrismaLocaleMode.BOTH;
+  const prismaDefaultLocale =
+    bootstrapDefaultLocale === "en" ? PrismaShopLocale.en : PrismaShopLocale.fa;
+
   const existingSettings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
   if (!existingSettings) {
     const configuredName = process.env.STORE_NAME?.trim() ?? "";
     const storeName =
-      configuredName || (process.env.NODE_ENV === "production" ? "" : "فروشگاه");
+      configuredName ||
+      (bootstrapLocaleMode === "EN_ONLY"
+        ? process.env.NODE_ENV === "production"
+          ? ""
+          : "Store"
+        : process.env.NODE_ENV === "production"
+          ? ""
+          : "فروشگاه");
     if (!storeName) {
       throw new Error("STORE_NAME must be set to create store settings");
     }
@@ -99,6 +119,8 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
         radius: "0.75rem",
         reservationMinutes: 15,
         unpaidCancelMinutes: 1440,
+        localeMode: prismaLocaleMode,
+        defaultLocale: prismaDefaultLocale,
       },
     });
   }

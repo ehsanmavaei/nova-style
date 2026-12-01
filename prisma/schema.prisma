@@ -133,6 +133,12 @@ enum ShopLocale {
   en
 }
 
+enum LocaleMode {
+  FA_ONLY
+  EN_ONLY
+  BOTH
+}
+
 enum HomepageSectionType {
   BANNER
   CATEGORIES
@@ -1268,6 +1274,7 @@ model StoreSettings {
   maintenanceMessage    String?
   lowStockNotify        Boolean                    @default(true)
   defaultLocale         ShopLocale                 @default(fa)
+  localeMode            LocaleMode                 @default(BOTH)
   translations          StoreSettingsTranslation[]
 }
 

@@ -3,6 +3,7 @@ import type { ShopLocale } from "@/i18n/config";
 import { prisma } from "@/server/db/prisma";
 import { logActivity } from "@/server/activity/write";
 import { clearStoreDefaultLocaleCache } from "@/lib/i18n/resolve-locale";
+import { invalidateLocaleModeCaches } from "@/server/settings/locale-mode";
 
 function toPrisma(locale: ShopLocale): PrismaShopLocale {
   return locale === "en" ? PrismaShopLocale.en : PrismaShopLocale.fa;
@@ -17,7 +18,7 @@ export async function updateDefaultLocale(
     where: { id: 1 },
     data: { defaultLocale: toPrisma(defaultLocale) },
   });
-  clearStoreDefaultLocaleCache();
+  invalidateLocaleModeCaches();
   await logActivity({
     staffId,
     action: "update",

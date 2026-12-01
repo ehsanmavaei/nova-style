@@ -1,12 +1,19 @@
-import { ShopLocale as PrismaShopLocale } from "@prisma/client";
+import { LocaleMode as PrismaLocaleMode, ShopLocale as PrismaShopLocale } from "@prisma/client";
 import { LocalizationSettingsForm } from "@/components/admin/localization-settings-form";
 import { StoreSettingsContentForm } from "@/components/admin/store-settings-content-form";
 import type { ShopLocale } from "@/i18n/config";
+import type { LocaleMode } from "@/lib/i18n/locale-mode";
 import { prisma } from "@/server/db/prisma";
 import { getAdminRscI18n } from "@/lib/i18n/admin-server-i18n";
 
 function fromDb(locale: PrismaShopLocale): ShopLocale {
   return locale === PrismaShopLocale.en ? "en" : "fa";
+}
+
+function fromDbMode(mode: PrismaLocaleMode): LocaleMode {
+  if (mode === PrismaLocaleMode.EN_ONLY) return "EN_ONLY";
+  if (mode === PrismaLocaleMode.FA_ONLY) return "FA_ONLY";
+  return "BOTH";
 }
 
 export default async function AdminLocalizationSettingsPage() {
@@ -22,7 +29,10 @@ export default async function AdminLocalizationSettingsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">{st("admin.localization.title")}</h1>
-      <LocalizationSettingsForm initialLocale={fromDb(settings.defaultLocale)} />
+      <LocalizationSettingsForm
+        initialLocale={fromDb(settings.defaultLocale)}
+        initialMode={fromDbMode(settings.localeMode)}
+      />
       <StoreSettingsContentForm
         initial={{
           storeName: settings.storeName,
