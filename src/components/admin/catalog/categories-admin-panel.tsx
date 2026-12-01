@@ -25,6 +25,7 @@ import { LocalizedFields } from "@/components/admin/localized-fields";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 
 export type CategoryAdminRow = {
   id: string;
@@ -50,6 +51,7 @@ type Props = {
 
 export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
   const { t } = useShopI18n();
+  const bilingual = useAdminBilingual();
 
   const router = useRouter();
   const toast = useToast();
@@ -282,7 +284,7 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
                   <Th>{t("catalog.categories.slug")}</Th>
                   <Th>{t("catalog.categories.parent")}</Th>
                   <Th className="w-16">{t("catalog.categories.sortOrder")}</Th>
-                  <Th>{t("admin.localized.tabEn")}</Th>
+                  {bilingual ? <Th>{t("admin.localized.tabEn")}</Th> : null}
                   <Th className="w-28">{t("catalog.products.rowActions")}</Th>
                 </Tr>
               </THead>
@@ -320,9 +322,11 @@ export function CategoriesAdminPanel({ initialRows, parentOptions }: Props) {
                       </Td>
                       <Td>{row.parentName ?? "—"}</Td>
                       <Td>{row.sortOrder}</Td>
-                      <Td>
-                        <EnStatusBadge status={row.enStatus} />
-                      </Td>
+                      {bilingual ? (
+                        <Td>
+                          <EnStatusBadge status={row.enStatus} />
+                        </Td>
+                      ) : null}
                       <Td>
                         <div className="flex gap-1">
                           <button type="button" className="btn-icon" aria-label={t("catalog.categories.edit")} onClick={() => openEdit(row)}>

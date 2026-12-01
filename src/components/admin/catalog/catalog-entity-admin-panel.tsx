@@ -20,6 +20,7 @@ import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 
 export type CatalogEntityRow = {
   id: string;
@@ -44,6 +45,7 @@ function apiBase(kind: Props["kind"]) {
 
 export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Props) {
   const { t } = useShopI18n();
+  const bilingual = useAdminBilingual();
 
   const router = useRouter();
   const toast = useToast();
@@ -214,7 +216,7 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
                   <Th>{labels.name}</Th>
                   <Th>{labels.slug}</Th>
                   {kind === "category" ? <Th>{labels.parent}</Th> : null}
-                  <Th>{t("admin.localized.tabEn")}</Th>
+                  {bilingual ? <Th>{t("admin.localized.tabEn")}</Th> : null}
                   <Th className="w-28">{t("catalog.products.rowActions")}</Th>
                 </Tr>
               </THead>
@@ -226,9 +228,11 @@ export function CatalogEntityAdminPanel({ kind, rows, parentOptions = [] }: Prop
                       <span dir="ltr">{row.slug}</span>
                     </Td>
                     {kind === "category" ? <Td>{row.parentName ?? "—"}</Td> : null}
-                    <Td>
-                      <EnStatusBadge status={row.enStatus} />
-                    </Td>
+                    {bilingual ? (
+                      <Td>
+                        <EnStatusBadge status={row.enStatus} />
+                      </Td>
+                    ) : null}
                     <Td>
                       <div className="flex gap-1">
                         <button

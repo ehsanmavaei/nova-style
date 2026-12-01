@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { useToast } from "@/components/ui/toast";
 
@@ -24,6 +25,7 @@ type FaqRow = {
 
 export function FaqAdminPanel({ initial }: { initial: FaqRow[] }) {
   const { t } = useShopI18n();
+  const bilingual = useAdminBilingual();
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -100,7 +102,7 @@ export function FaqAdminPanel({ initial }: { initial: FaqRow[] }) {
           <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span>{row.question}</span>
-              <EnStatusBadge status={row.enStatus} />
+              {bilingual ? <EnStatusBadge status={row.enStatus} /> : null}
             </div>
             <Button type="button" variant="secondary" onClick={() => void openEdit(row)}>
               {t("catalog.products.edit")}

@@ -5,12 +5,14 @@ import { PAGE_EN_KEYS, translationEnStatus } from "@/lib/admin/entity-en-fields"
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { loadAdminRequestI18n } from "@/lib/i18n/admin-server-i18n";
 import { prisma } from "@/server/db/prisma";
+import { getAdminLocaleMode } from "@/server/admin/admin-locale-mode";
 
 type Props = { searchParams: Promise<{ missingEn?: string }> };
 
 export default async function AdminPagesPage({ searchParams }: Props) {
   await loadAdminRequestI18n();
-  const missingEn = (await searchParams).missingEn === "1";
+  const { bilingual } = await getAdminLocaleMode();
+  const missingEn = bilingual && (await searchParams).missingEn === "1";
   const pages = await prisma.page.findMany({
     where: missingEn ? { translations: { none: { locale: "en" } } } : undefined,
     orderBy: { title: "asc" },

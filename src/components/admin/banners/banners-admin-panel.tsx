@@ -19,6 +19,7 @@ import { useToast } from "@/components/ui/toast";
 import type { MenuLinkOption } from "@/components/admin/menus/menus-admin-panel";
 import { LocalizedFields } from "@/components/admin/localized-fields";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 import { enFieldsFromRows } from "@/lib/admin/client-translations";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 
@@ -83,6 +84,7 @@ function fromLocalInput(value: string): string | null {
 
 export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
   const { t } = useShopI18n();
+  const bilingual = useAdminBilingual();
 
   const router = useRouter();
   const toast = useToast();
@@ -304,7 +306,7 @@ export function BannersAdminPanel({ initialBanners, linkOptions }: Props) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-gray-900">{b.title}</p>
-                  <EnStatusBadge status={b.enStatus} />
+                  {bilingual ? <EnStatusBadge status={b.enStatus} /> : null}
                 </div>
                 <p className="truncate text-xs text-gray-500">
                   {b.placement}

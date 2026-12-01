@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { EnStatusBadge } from "@/components/admin/en-status-badge";
+import { useAdminBilingual } from "@/components/admin/admin-store-locale-provider";
 import type { EnCompletenessStatus } from "@/lib/admin/localized-content";
 import { useToast } from "@/components/ui/toast";
 
@@ -24,6 +25,7 @@ type PageRow = {
 
 export function PagesAdminPanel({ initial }: { initial: PageRow[] }) {
   const { t } = useShopI18n();
+  const bilingual = useAdminBilingual();
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -128,7 +130,7 @@ export function PagesAdminPanel({ initial }: { initial: PageRow[] }) {
           <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{row.title}</span>
-              <EnStatusBadge status={row.enStatus} />
+              {bilingual ? <EnStatusBadge status={row.enStatus} /> : null}
               <span className="ms-2 text-xs text-gray-500" dir="ltr">
                 /{row.slug}
               </span>
