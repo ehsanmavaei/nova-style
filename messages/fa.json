@@ -312,6 +312,7 @@
       "inventoryLog": "گزارش موجودی",
       "settingsTheme": "تم فروشگاه",
       "settingsLocalization": "زبان پیش‌فرض",
+      "settingsSms": "الگوهای پیامک",
       "reviews": "دیدگاه‌ها",
       "questions": "پرسش‌ها",
       "banners": "بنرها",
@@ -601,6 +602,29 @@
       "viewStorefrontEn": "مشاهده در فروشگاه (انگلیسی)",
       "storeContentTitle": "متن فروشگاه",
       "dashboardMissingEnProducts": "محصولات بدون انگلیسی"
+    },
+    "sms": {
+      "title": "الگوهای پیامک",
+      "description": "متن پیامک‌ها برای فارسی و انگلیسی. زبان ارسال از سفارش یا درخواست مشتری تعیین می‌شود.",
+      "fieldBody": "متن پیامک",
+      "placeholderHelp": "جای‌نگاشت‌های مجاز برای این رویداد:",
+      "pickTemplate": "یک رویداد را از فهرست انتخاب کنید.",
+      "previewLabel": "پیش‌نمایش",
+      "segmentCounter": "{chars} نویسه · {segments} بخش · {encoding}",
+      "multiSegmentWarning": "بیش از یک بخش پیامک",
+      "saved": "الگوی پیامک ذخیره شد.",
+      "unknownPlaceholder": "جای‌نگاشت ناشناخته در متن پیامک.",
+      "events": {
+        "OTP": "کد ورود (OTP)",
+        "ORDER_PLACED": "ثبت سفارش",
+        "PAYMENT_FAILED": "پرداخت ناموفق",
+        "SHIPPED": "ارسال سفارش",
+        "DELIVERED": "تحویل سفارش",
+        "BACK_IN_STOCK": "موجود شدن محصول",
+        "OWNER_NEW_ORDER": "اعلان سفارش جدید (مدیر)",
+        "OWNER_LOW_STOCK": "موجودی کم (مدیر)",
+        "OWNER_NEEDS_ACTION": "نیاز به اقدام (مدیر)"
+      }
     },
     "theme": {
       "title": "تنظیمات تم",

@@ -312,6 +312,7 @@
       "inventoryLog": "Inventory log",
       "settingsTheme": "Store theme",
       "settingsLocalization": "Localization",
+      "settingsSms": "SMS templates",
       "reviews": "Reviews",
       "questions": "Questions",
       "banners": "Banners",
@@ -601,6 +602,29 @@
       "viewStorefrontEn": "View on storefront (EN)",
       "storeContentTitle": "Store copy",
       "dashboardMissingEnProducts": "Products missing English"
+    },
+    "sms": {
+      "title": "SMS templates",
+      "description": "SMS copy in Farsi and English. Send language follows the order or customer request locale.",
+      "fieldBody": "SMS body",
+      "placeholderHelp": "Allowed placeholders for this event:",
+      "pickTemplate": "Select an event from the list.",
+      "previewLabel": "Preview",
+      "segmentCounter": "{chars} chars · {segments} segment(s) · {encoding}",
+      "multiSegmentWarning": "More than one SMS segment",
+      "saved": "SMS template saved.",
+      "unknownPlaceholder": "Unknown placeholder in SMS body.",
+      "events": {
+        "OTP": "Login OTP",
+        "ORDER_PLACED": "Order placed",
+        "PAYMENT_FAILED": "Payment failed",
+        "SHIPPED": "Order shipped",
+        "DELIVERED": "Order delivered",
+        "BACK_IN_STOCK": "Back in stock",
+        "OWNER_NEW_ORDER": "New order alert (owner)",
+        "OWNER_LOW_STOCK": "Low stock alert (owner)",
+        "OWNER_NEEDS_ACTION": "Action needed (owner)"
+      }
     },
     "theme": {
       "title": "Theme settings",
