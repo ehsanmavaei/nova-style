@@ -112,6 +112,12 @@ export async function updateLocaleMode(
   await prisma.storeSettings.update({ where: { id: 1 }, data });
   invalidateLocaleModeCaches();
 
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/robots.txt");
+
   const { logActivity } = await import("@/server/activity/write");
   await logActivity({
     staffId,

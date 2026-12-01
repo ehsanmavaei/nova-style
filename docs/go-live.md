@@ -1,4 +1,22 @@
-# Nova Style — go-live (bilingual FA / EN)
+# Nova Style — go-live (FA / EN / single-language)
+
+## Provision a new store (one step)
+
+Set `LOCALE_MODE` on first bootstrap (`npm run db:seed` / deploy seed):
+
+| `LOCALE_MODE` | Result |
+|---------------|--------|
+| *(unset)* or `BOTH` | Bilingual storefront (`/fa` + `/en`), existing behavior |
+| `FA_ONLY` | Farsi-only URLs and admin; English data kept but hidden |
+| `EN_ONLY` | English-only; starter CMS/SMS/catalog seeds in EN |
+
+Also set `STORE_NAME` in the target language. Example English-only:
+
+```bash
+LOCALE_MODE=EN_ONLY STORE_NAME="Nova Style" ADMIN_PHONE=... ADMIN_PASSWORD=... npm run db:seed
+```
+
+Switch later in **Admin → Settings → Localization** (Farsi only / English only / Both). No data is deleted when switching.
 
 ## Deploy order
 
@@ -19,7 +37,7 @@
 
 ## Owner manual QA checklist
 
-- [ ] Store default locale and EN content in **Settings → Localization**
+- [ ] **Settings → Localization**: language mode (single vs both) and default locale when bilingual
 - [ ] SMS templates **FA + EN** (`/admin/settings/sms`)
 - [ ] One product with full EN translation visible on `/en/p/...`
 - [ ] Checkout shipping labels match selected language

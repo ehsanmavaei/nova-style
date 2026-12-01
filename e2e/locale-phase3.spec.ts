@@ -21,7 +21,7 @@ test.describe("Phase 3 locale behavior", () => {
   test("after admin sets defaultLocale=en, fresh visitors land on /en", async ({ browser, request }) => {
     await adminLogin(request);
     const put = await request.put("/api/admin/settings/localization", {
-      data: { defaultLocale: "en" },
+      data: { localeMode: "BOTH", defaultLocale: "en" },
     });
     expect(put.ok()).toBeTruthy();
 
