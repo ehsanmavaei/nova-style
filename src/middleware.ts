@@ -119,6 +119,7 @@ export function middleware(req: NextRequest): NextResponse {
     if (pathLocale) {
       const requestHeaders = new Headers(req.headers);
       requestHeaders.set("x-pathname", path);
+      requestHeaders.set("x-search", req.nextUrl.search);
       requestHeaders.set("x-shop-locale", pathLocale);
       const res = NextResponse.next({ request: { headers: requestHeaders } });
       if (cookieLocale !== pathLocale) {
@@ -129,15 +130,6 @@ export function middleware(req: NextRequest): NextResponse {
     }
 
     if (isUnprefixedStorefrontPath(path)) {
-      if (isShopLocale(cookieLocale)) {
-        const localized = localizeStorefrontPath(path, cookieLocale);
-        const url = req.nextUrl.clone();
-        url.pathname = localized;
-        const res = NextResponse.redirect(url, 308);
-        applySecurityHeaders(res);
-        return res;
-      }
-
       const url = req.nextUrl.clone();
       url.pathname = "/api/storefront/locale-redirect";
       url.searchParams.set("path", path);

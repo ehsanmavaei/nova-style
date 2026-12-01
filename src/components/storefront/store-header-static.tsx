@@ -14,9 +14,17 @@ type Props = {
   headerLinks: StoreHeaderLink[];
   categories: StoreNavCategory[];
   locale: ShopLocale;
+  bilingual?: boolean;
 };
 
-export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories, locale }: Props) {
+export function StoreHeaderStatic({
+  storeName,
+  logoKey,
+  headerLinks,
+  categories,
+  locale,
+  bilingual = true,
+}: Props) {
   const categoryLinks = categories.length
     ? categories
     : [{ name: t("store.nav.categories"), slug: "", href: "/search" }];
@@ -60,7 +68,7 @@ export function StoreHeaderStatic({ storeName, logoKey, headerLinks, categories,
             </div>
           </div>
           <div className="col-start-3 row-start-1 flex items-center justify-end gap-1">
-            <LanguageSwitcher current={locale} compact variant="storefront" />
+            {bilingual ? <LanguageSwitcher current={locale} compact variant="storefront" /> : null}
             <StoreHeaderLazyCart variant="icon" />
             <Link href="/login" className="flex h-10 w-10 items-center justify-center text-gray-700" aria-label={t("store.aria.login")}>
               <UserIcon />

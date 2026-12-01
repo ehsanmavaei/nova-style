@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { NovaBreadcrumb } from "@/components/storefront/nova/nova-breadcrumb";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { t } from "@/lib/i18n";
 import { listBrandProducts } from "@/server/storefront/catalog-listing";
 import { brandHrefLanguages } from "@/server/seo/entity-hreflang";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = bindRequestI18nFromParam(raw);
   const data = await listBrandProducts(slug, {}, locale);
   const brandId = await resolveBrandId(slug, locale);
-  return buildStorefrontMetadata(locale, `/brand/${data?.brand.slug ?? slug}`, {
+  return buildStorefrontPageMetadata(locale, `/brand/${data?.brand.slug ?? slug}`, {
     title: data ? `${data.brand.name} | ${t("store.meta.brand")}` : slug,
     hreflangLanguages: brandId ? await brandHrefLanguages(brandId) : undefined,
   });

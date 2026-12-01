@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { t } from "@/lib/i18n";
 import { CheckoutWizard } from "@/components/storefront/checkout-wizard";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
@@ -9,7 +9,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = bindRequestI18nFromParam((await params).locale);
-  return buildStorefrontMetadata(locale, "/checkout", { title: t("checkout.title"), noindex: true });
+  return buildStorefrontPageMetadata(locale, "/checkout", { title: t("checkout.title"), noindex: true });
 }
 
 export default function CheckoutPage() {

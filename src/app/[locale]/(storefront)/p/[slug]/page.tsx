@@ -13,7 +13,7 @@ import { effectiveUnitPriceToman } from "@/lib/catalog/sale-price";
 import { availableToSell } from "@/lib/inventory/availability";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/json-ld";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { mediaUrlFromKey } from "@/lib/media";
 import { t } from "@/lib/i18n";
 import { productHrefLanguages } from "@/server/seo/entity-hreflang";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hreflangLanguages = resolved ? await productHrefLanguages(resolved.productId) : undefined;
   const hero = product.images[0];
   const ogImageUrl = hero?.keyLg ? mediaUrlFromKey(hero.keyLg) : undefined;
-  return buildStorefrontMetadata(locale, `/p/${product.slug}`, {
+  return buildStorefrontPageMetadata(locale, `/p/${product.slug}`, {
     title: product.seoTitle ?? product.name,
     description: product.seoDescription ?? product.shortDescription ?? undefined,
     hreflangLanguages,

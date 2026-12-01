@@ -8,7 +8,7 @@ import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/i18n/resolve-locale";
 import { searchSeoPolicy } from "@/lib/seo/listing-meta";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { browsePublishedProducts, type BrowseSort } from "@/server/search/browse";
 import { loadStoreShellData } from "@/server/storefront/nav";
 import { searchProductsForStore } from "@/server/search/suggest";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { canonicalPath, noindex } = searchSeoPolicy(sp);
   const q = (sp.q ?? "").trim();
   const title = q.length >= 2 ? `${q} | ${t("store.search.title")}` : t("store.search.title");
-  return buildStorefrontMetadata(locale, canonicalPath, {
+  return buildStorefrontPageMetadata(locale, canonicalPath, {
     title,
     description: t("store.search.description"),
     noindex,

@@ -9,10 +9,17 @@ const OG_LOCALE: Record<ShopLocale, string> = {
   en: "en_US",
 };
 
-export function openGraphLocales(locale: ShopLocale): { locale: string; alternateLocale: string[] } {
+export function openGraphLocales(
+  locale: ShopLocale,
+  enabledLocales: readonly ShopLocale[] = LOCALES,
+): { locale: string; alternateLocale?: string[] } {
+  const alternateLocale =
+    enabledLocales.length > 1
+      ? enabledLocales.filter((l) => l !== locale).map((l) => OG_LOCALE[l])
+      : undefined;
   return {
     locale: OG_LOCALE[locale],
-    alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
+    ...(alternateLocale && alternateLocale.length > 0 ? { alternateLocale } : {}),
   };
 }
 
@@ -22,9 +29,10 @@ export function buildSocialMetadata(input: {
   title: string;
   description?: string;
   imageUrl?: string;
+  enabledLocales?: readonly ShopLocale[];
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const { locale, canonicalUrl, title, description, imageUrl } = input;
-  const ogLocales = openGraphLocales(locale);
+  const { locale, canonicalUrl, title, description, imageUrl, enabledLocales } = input;
+  const ogLocales = openGraphLocales(locale, enabledLocales);
   const images = imageUrl ? [{ url: imageUrl }] : undefined;
   return {
     openGraph: {

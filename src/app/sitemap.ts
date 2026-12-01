@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ProductStatus } from "@prisma/client";
-import { LOCALES, type ShopLocale } from "@/i18n/config";
+import { type ShopLocale } from "@/i18n/config";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
 import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { buildEntityHrefLanguages } from "@/lib/seo/page-metadata";
 import { appBaseUrl } from "@/lib/seo/app-url";
@@ -15,17 +16,19 @@ function langMapForEntity(
   kind: "product" | "category" | "brand" | "page",
   baseSlug: string,
   translations: SlugTr[],
+  enabled: readonly ShopLocale[],
 ): Record<string, string> {
-  return buildEntityHrefLanguages(pathsPerLocale(kind, baseSlug, translations));
+  return buildEntityHrefLanguages(pathsPerLocale(kind, baseSlug, translations), enabled);
 }
 
 function entriesForLanguages(
   pathsByLocale: Record<ShopLocale, string>,
   languages: Record<string, string>,
+  enabled: readonly ShopLocale[],
   extra?: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">,
 ): MetadataRoute.Sitemap {
   const base = appBaseUrl();
-  return LOCALES.map((locale) => ({
+  return enabled.map((locale) => ({
     url: `${base}${localizeStorefrontPath(pathsByLocale[locale], locale)}`,
     alternates: { languages },
     ...extra,
@@ -33,6 +36,7 @@ function entriesForLanguages(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { enabled } = await getLocaleModeSnapshot();
   const [products, categories, pages, brands] = await Promise.all([
     prisma.product.findMany({
       where: { deletedAt: null, status: ProductStatus.PUBLISHED },
@@ -57,42 +61,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const base = appBaseUrl();
-  const staticLanguages = (() => {
-    const languages: Record<string, string> = {};
-    for (const loc of LOCALES) {
-      languages[loc] = `${base}${localizeStorefrontPath("/", loc)}`;
-    }
-    languages["x-default"] = languages.fa!;
-    return languages;
-  })();
+  const staticLanguages = buildEntityHrefLanguages({ fa: "/", en: "/" }, enabled);
+
+  const searchLanguages = buildEntityHrefLanguages({ fa: "/search", en: "/search" }, enabled);
+  const faqLanguages = buildEntityHrefLanguages({ fa: "/faq", en: "/faq" }, enabled);
 
   const staticExtra = [
-    ...entriesForLanguages(
-      { fa: "/", en: "/" },
-      staticLanguages,
-      { changeFrequency: "daily", priority: 1 },
-    ),
-    ...LOCALES.map((locale) => ({
+    ...entriesForLanguages({ fa: "/", en: "/" }, staticLanguages, enabled, {
+      changeFrequency: "daily",
+      priority: 1,
+    }),
+    ...enabled.map((locale) => ({
       url: `${base}${localizeStorefrontPath("/search", locale)}`,
-      alternates: {
-        languages: {
-          fa: `${base}${localizeStorefrontPath("/search", "fa")}`,
-          en: `${base}${localizeStorefrontPath("/search", "en")}`,
-          "x-default": `${base}${localizeStorefrontPath("/search", "fa")}`,
-        },
-      },
+      alternates: { languages: searchLanguages },
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
-    ...LOCALES.map((locale) => ({
+    ...enabled.map((locale) => ({
       url: `${base}${localizeStorefrontPath("/faq", locale)}`,
-      alternates: {
-        languages: {
-          fa: `${base}${localizeStorefrontPath("/faq", "fa")}`,
-          en: `${base}${localizeStorefrontPath("/faq", "en")}`,
-          "x-default": `${base}${localizeStorefrontPath("/faq", "fa")}`,
-        },
-      },
+      alternates: { languages: faqLanguages },
       changeFrequency: "monthly" as const,
       priority: 0.4,
     })),
@@ -102,8 +89,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticExtra,
     ...products.flatMap((p) => {
       const paths = pathsPerLocale("product", p.slug, p.translations);
-      const languages = langMapForEntity("product", p.slug, p.translations);
-      return entriesForLanguages(paths, languages, {
+      const languages = langMapForEntity("product", p.slug, p.translations, enabled);
+      return entriesForLanguages(paths, languages, enabled, {
         lastModified: p.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
@@ -111,18 +98,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     ...categories.flatMap((c) => {
       const paths = pathsPerLocale("category", c.slug, c.translations);
-      const languages = langMapForEntity("category", c.slug, c.translations);
-      return entriesForLanguages(paths, languages, { changeFrequency: "weekly", priority: 0.7 });
+      const languages = langMapForEntity("category", c.slug, c.translations, enabled);
+      return entriesForLanguages(paths, languages, enabled, { changeFrequency: "weekly", priority: 0.7 });
     }),
     ...brands.flatMap((b) => {
       const paths = pathsPerLocale("brand", b.slug, b.translations);
-      const languages = langMapForEntity("brand", b.slug, b.translations);
-      return entriesForLanguages(paths, languages, { changeFrequency: "weekly", priority: 0.6 });
+      const languages = langMapForEntity("brand", b.slug, b.translations, enabled);
+      return entriesForLanguages(paths, languages, enabled, { changeFrequency: "weekly", priority: 0.6 });
     }),
     ...pages.flatMap((p) => {
       const paths = pathsPerLocale("page", p.slug, p.translations);
-      const languages = langMapForEntity("page", p.slug, p.translations);
-      return entriesForLanguages(paths, languages, { changeFrequency: "monthly", priority: 0.4 });
+      const languages = langMapForEntity("page", p.slug, p.translations, enabled);
+      return entriesForLanguages(paths, languages, enabled, { changeFrequency: "monthly", priority: 0.4 });
     }),
   ];
 }

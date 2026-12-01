@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { t, money } from "@/lib/i18n";
 import { getCartView } from "@/server/cart/cart-service";
 import { CartLineControls } from "@/components/storefront/cart-line-controls";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = bindRequestI18nFromParam((await params).locale);
-  return buildStorefrontMetadata(locale, "/cart", { title: t("cart.title"), noindex: true });
+  return buildStorefrontPageMetadata(locale, "/cart", { title: t("cart.title"), noindex: true });
 }
 
 export default async function CartPage({ params }: Props) {

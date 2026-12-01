@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { resolvePublishedPageIdBySlug } from "@/server/content/resolve-page-slug";
 import { loadCmsPageById } from "@/server/storefront/load-cms-page";
 import { cmsPageHrefLanguages } from "@/server/seo/entity-hreflang";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) {
     return { title: slug };
   }
-  return buildStorefrontMetadata(locale, `/page/${page.slug}`, {
+  return buildStorefrontPageMetadata(locale, `/page/${page.slug}`, {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? undefined,
     hreflangLanguages: await cmsPageHrefLanguages(pageId),

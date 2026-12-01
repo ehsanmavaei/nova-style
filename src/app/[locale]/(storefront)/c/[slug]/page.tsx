@@ -11,7 +11,7 @@ import { JsonLd } from "@/components/storefront/json-ld";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { categoryListingSeoPolicy } from "@/lib/seo/listing-meta";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { t } from "@/lib/i18n";
 import { mapCategoryForStorefront } from "@/server/content/category-map";
 import { resolveActiveCategoryIdBySlug } from "@/server/content/resolve-category-slug";
@@ -70,7 +70,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     : null;
   const category = row ? mapCategoryForStorefront(row, row.translations, locale) : null;
   const canonicalSlug = category?.slug ?? slug;
-  return buildStorefrontMetadata(locale, `/c/${canonicalSlug}`, {
+  return buildStorefrontPageMetadata(locale, `/c/${canonicalSlug}`, {
     title: category?.seoTitle ?? (category ? `${category.name} | ${t("store.meta.listing")}` : slug),
     description: category?.seoDescription ?? category?.description ?? t("store.meta.listingDescription"),
     noindex,

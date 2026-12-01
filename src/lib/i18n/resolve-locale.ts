@@ -1,6 +1,8 @@
 import { cookies, headers } from "next/headers";
 import { ShopLocale as PrismaShopLocale } from "@prisma/client";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isShopLocale, type ShopLocale } from "@/i18n/config";
+import { clampLocaleForMode } from "@/lib/i18n/clamp-locale";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
 import { prisma } from "@/server/db/prisma";
 import { readCookieFromHeader } from "@/lib/auth/parse-request-cookies";
 import { CUSTOMER_SESSION_COOKIE } from "@/server/auth/constants";
@@ -56,6 +58,11 @@ export function clearStoreDefaultLocaleCache(): void {
   cachedDefaultLocale = null;
 }
 
+async function clampForStoreMode(locale: ShopLocale): Promise<ShopLocale> {
+  const { mode, defaultLocale } = await getLocaleModeSnapshot();
+  return clampLocaleForMode(locale, mode, defaultLocale);
+}
+
 async function getCustomerPreferredLocale(): Promise<ShopLocale | null> {
   const token = await getCustomerSessionToken();
   if (!token) {
@@ -78,24 +85,28 @@ export async function resolveLocale(): Promise<ShopLocale> {
     const h = await headers();
     const headerLocale = h.get("x-shop-locale");
     if (isShopLocale(headerLocale)) {
-      return headerLocale;
+      return clampForStoreMode(headerLocale);
     }
 
     const jar = await cookies();
     const fromCookie = jar.get(LOCALE_COOKIE)?.value;
     if (isShopLocale(fromCookie)) {
-      return fromCookie;
+      return clampForStoreMode(fromCookie);
     }
 
     const preferred = await getCustomerPreferredLocale();
     if (preferred) {
-      return preferred;
+      return clampForStoreMode(preferred);
     }
   } catch {
-    return DEFAULT_LOCALE;
+    const { primaryLocale } = await getLocaleModeSnapshot().catch(() => ({
+      primaryLocale: DEFAULT_LOCALE as ShopLocale,
+    }));
+    return primaryLocale;
   }
 
-  return getStoreDefaultLocale();
+  const base = await getStoreDefaultLocale();
+  return clampForStoreMode(base);
 }
 
 async function getCustomerPreferredFromCookieHeader(
@@ -132,24 +143,26 @@ export function localeFromReferer(referer: string | null | undefined): ShopLocal
 
 /** x-shop-locale → storefront Referer path → cookie → customer → store default. */
 export async function resolveLocaleFromRequest(request: Request): Promise<ShopLocale> {
+  const { primaryLocale: primary, mode, defaultLocale } = await getLocaleModeSnapshot();
   const headerLocale = request.headers.get("x-shop-locale");
   if (isShopLocale(headerLocale)) {
-    return headerLocale;
+    return clampLocaleForMode(headerLocale, mode, defaultLocale);
   }
   const fromReferer = localeFromReferer(request.headers.get("referer"));
   if (fromReferer) {
-    return fromReferer;
+    return clampLocaleForMode(fromReferer, mode, defaultLocale);
   }
   const cookieHeader = request.headers.get("cookie");
   const fromCookie = localeFromCookieHeader(cookieHeader);
   if (fromCookie) {
-    return fromCookie;
+    return clampLocaleForMode(fromCookie, mode, defaultLocale);
   }
   const preferred = await getCustomerPreferredFromCookieHeader(cookieHeader);
   if (preferred) {
-    return preferred;
+    return clampLocaleForMode(preferred, mode, defaultLocale);
   }
-  return getStoreDefaultLocale();
+  const base = await getStoreDefaultLocale();
+  return clampLocaleForMode(base, mode, defaultLocale) || primary;
 }
 
 export async function resolveCheckoutLocaleForCustomer(customerId: string): Promise<ShopLocale> {
@@ -159,7 +172,8 @@ export async function resolveCheckoutLocaleForCustomer(customerId: string): Prom
   });
   const fromCustomer = fromPrismaLocale(customer?.preferredLocale);
   if (fromCustomer) {
-    return fromCustomer;
+    return clampForStoreMode(fromCustomer);
   }
-  return getStoreDefaultLocale();
+  const base = await getStoreDefaultLocale();
+  return clampForStoreMode(base);
 }

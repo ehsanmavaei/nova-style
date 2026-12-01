@@ -6,6 +6,7 @@ import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { getActiveLocale, t } from "@/lib/i18n";
 import { loadStoreShellData } from "@/server/storefront/nav";
 import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
 
 function localeFromPathname(pathname: string): ShopLocale | null {
   const m = pathname.match(/^\/(fa|en)(\/|$)/);
@@ -24,6 +25,7 @@ async function resolveStorefrontLocale(): Promise<ShopLocale> {
 
 export async function StorefrontHeader() {
   const locale = await resolveStorefrontLocale();
+  const { enabled } = await getLocaleModeSnapshot();
   const { settings, headerLinks, navCategories } = await loadStoreShellData(locale);
   const storeName = settings?.storeName ?? t("app.name");
   return (
@@ -33,6 +35,7 @@ export async function StorefrontHeader() {
       headerLinks={headerLinks}
       categories={navCategories}
       locale={locale}
+      bilingual={enabled.length > 1}
     />
   );
 }

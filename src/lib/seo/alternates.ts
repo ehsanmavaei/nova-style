@@ -8,6 +8,7 @@ export function storefrontAlternates(
   pathnameWithoutLocale: string,
   baseUrl: string,
   languagesOverride?: Record<string, string>,
+  enabledLocales: readonly ShopLocale[] = LOCALES,
 ): Metadata["alternates"] {
   const base = baseUrl.replace(/\/$/, "");
   const path = pathnameWithoutLocale.startsWith("/") ? pathnameWithoutLocale : `/${pathnameWithoutLocale}`;
@@ -15,12 +16,12 @@ export function storefrontAlternates(
     ? { ...languagesOverride }
     : (() => {
         const map: Record<string, string> = {};
-        for (const loc of LOCALES) {
+        for (const loc of enabledLocales) {
           map[loc] = `${base}${localizeStorefrontPath(path, loc)}`;
         }
         return map;
       })();
-  if (!languages["x-default"] && languages.fa) {
+  if (enabledLocales.length > 1 && !languages["x-default"] && languages.fa) {
     languages["x-default"] = languages.fa;
   }
 

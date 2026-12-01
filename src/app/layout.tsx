@@ -4,6 +4,7 @@ import "./globals.css";
 import { textDirection, type ShopLocale } from "@/i18n/config";
 import { resolveShellLocale } from "@/lib/i18n/shell-locale";
 import { getStoreTheme } from "@/server/settings/store-settings";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
 
 const vazirmatn = localFont({
   src: [
@@ -63,16 +64,24 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await resolveShellLocale();
-  const dir = textDirection(locale);
+  const { enabled, primaryLocale } = await getLocaleModeSnapshot();
+  const shellLocale = enabled.length === 1 ? primaryLocale : locale;
+  const dir = textDirection(shellLocale);
   const theme = await getStoreTheme();
-  const fontClass = localeBodyFont(locale);
+  const fontClass = localeBodyFont(shellLocale);
+  const fontVars =
+    enabled.length === 1
+      ? shellLocale === "en"
+        ? inter.variable
+        : vazirmatn.variable
+      : `${vazirmatn.variable} ${inter.variable}`;
 
   return (
     <html
-      lang={locale}
+      lang={shellLocale}
       dir={dir}
       suppressHydrationWarning
-      className={`${vazirmatn.variable} ${inter.variable}`}
+      className={fontVars}
       style={
         {
           "--color-primary": theme.primaryColor,

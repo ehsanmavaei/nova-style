@@ -5,6 +5,16 @@ import { ProductStatus } from "@prisma/client";
 import { buildEntityHrefLanguages } from "@/lib/seo/page-metadata";
 import { prisma } from "@/server/db/prisma";
 import { pathsPerLocale } from "@/server/seo/locale-slug-paths";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
+
+async function hrefLanguagesForEntity(
+  kind: "product" | "category" | "brand" | "page",
+  baseSlug: string,
+  translations: { locale: string; slug: string | null }[],
+): Promise<Record<string, string>> {
+  const { enabled } = await getLocaleModeSnapshot();
+  return buildEntityHrefLanguages(pathsPerLocale(kind, baseSlug, translations), enabled);
+}
 
 export async function productHrefLanguages(productId: string): Promise<Record<string, string>> {
   const row = await prisma.product.findFirst({
@@ -12,7 +22,7 @@ export async function productHrefLanguages(productId: string): Promise<Record<st
     select: { slug: true, translations: { select: { locale: true, slug: true } } },
   });
   if (!row) return {};
-  return buildEntityHrefLanguages(pathsPerLocale("product", row.slug, row.translations));
+  return hrefLanguagesForEntity("product", row.slug, row.translations);
 }
 
 export async function categoryHrefLanguages(categoryId: string): Promise<Record<string, string>> {
@@ -21,7 +31,7 @@ export async function categoryHrefLanguages(categoryId: string): Promise<Record<
     select: { slug: true, translations: { select: { locale: true, slug: true } } },
   });
   if (!row) return {};
-  return buildEntityHrefLanguages(pathsPerLocale("category", row.slug, row.translations));
+  return hrefLanguagesForEntity("category", row.slug, row.translations);
 }
 
 export async function brandHrefLanguages(brandId: string): Promise<Record<string, string>> {
@@ -30,7 +40,7 @@ export async function brandHrefLanguages(brandId: string): Promise<Record<string
     select: { slug: true, translations: { select: { locale: true, slug: true } } },
   });
   if (!row) return {};
-  return buildEntityHrefLanguages(pathsPerLocale("brand", row.slug, row.translations));
+  return hrefLanguagesForEntity("brand", row.slug, row.translations);
 }
 
 export async function cmsPageHrefLanguages(pageId: string): Promise<Record<string, string>> {
@@ -39,7 +49,7 @@ export async function cmsPageHrefLanguages(pageId: string): Promise<Record<strin
     select: { slug: true, translations: { select: { locale: true, slug: true } } },
   });
   if (!row) return {};
-  return buildEntityHrefLanguages(pathsPerLocale("page", row.slug, row.translations));
+  return hrefLanguagesForEntity("page", row.slug, row.translations);
 }
 
 export function canonicalEntityPath(

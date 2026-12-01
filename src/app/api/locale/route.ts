@@ -6,6 +6,8 @@ import { isSessionCookieSecure } from "@/server/auth/constants";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 
 import { t } from "@/lib/i18n";
+import { getLocaleModeSnapshot } from "@/server/settings/locale-mode";
+import { isLocaleEnabledInMode } from "@/lib/i18n/locale-mode";
 
 const schema = z.object({
   locale: z.enum(["fa", "en"]),
@@ -26,6 +28,11 @@ export const POST = storefrontRoute(async (req: Request): Promise<NextResponse> 
 
   const locale = parsed.data.locale;
   if (!isShopLocale(locale)) {
+    return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
+  }
+
+  const { mode } = await getLocaleModeSnapshot();
+  if (!isLocaleEnabledInMode(mode, locale)) {
     return NextResponse.json({ error: t("validation.invalidInput") }, { status: 400 });
   }
 

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 import { t } from "@/lib/i18n";
-import { buildStorefrontMetadata } from "@/lib/seo/page-metadata";
+import { buildStorefrontPageMetadata } from "@/lib/seo/storefront-page-metadata";
 import { loadPublishedFaqs } from "@/server/storefront/load-faq";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = bindRequestI18nFromParam((await params).locale);
-  return buildStorefrontMetadata(locale, "/faq", {
+  return buildStorefrontPageMetadata(locale, "/faq", {
     title: t("store.faq.title"),
   });
 }
