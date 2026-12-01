@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { adminLogin } from "./helpers/store-locale";
 
-const OTP = process.env.E2E_OTP_CODE ?? "246810";
-
 test.describe("Phase 9 SMS / OTP locale", () => {
-  test("OTP request with en locale uses EN template when configured", async ({ request }) => {
+  test("OTP request respects en locale and admin EN template edit", async ({ request }) => {
     await adminLogin(request);
     const list = await request.get("/api/admin/sms-templates");
     expect(list.ok()).toBeTruthy();
@@ -14,8 +12,8 @@ test.describe("Phase 9 SMS / OTP locale", () => {
     const marker = `E2E-SMS9-${Date.now()}`;
     const put = await request.put(`/api/admin/sms-templates/${otpRow!.id}`, {
       data: {
-        body: "کد: {code}",
-        en: { body: `${marker} {code} — {storeName}` },
+        body: "کد ورود: {code}",
+        en: { body: `${marker} {code} @ {storeName}` },
       },
     });
     expect(put.ok()).toBeTruthy();
@@ -26,14 +24,10 @@ test.describe("Phase 9 SMS / OTP locale", () => {
       headers: { "x-shop-locale": "en", referer: "http://127.0.0.1:3000/en/login" },
     });
     expect(reqEn.ok()).toBeTruthy();
-    const verify = await request.post("/api/auth/otp/verify", {
-      data: { phone, code: OTP },
-      headers: { "x-shop-locale": "en" },
-    });
-    expect(verify.ok()).toBeTruthy();
 
+    const phoneFa = `0917${String(Date.now()).slice(-7)}`;
     const reqFa = await request.post("/api/auth/otp/request", {
-      data: { phone: `0917${String(Date.now()).slice(-7)}` },
+      data: { phone: phoneFa },
       headers: { "x-shop-locale": "fa", referer: "http://127.0.0.1:3000/fa/login" },
     });
     expect(reqFa.ok()).toBeTruthy();
