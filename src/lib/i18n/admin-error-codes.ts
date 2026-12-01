@@ -25,6 +25,7 @@ const ADMIN_ERROR_KEYS: Record<string, Parameters<typeof t>[0]> = {
   inventory_reserve_insufficient: "inventory.reserve.insufficient",
   menu_href_invalid: "admin.content.menus.errors.invalidHref",
   admin_homepage_config_invalid: "validation.homepageConfigInvalid",
+  admin_sms_unknown_placeholder: "admin.sms.unknownPlaceholder",
 };
 
 /** Map stable admin API error codes to localized messages (active admin request locale). */

@@ -40,6 +40,11 @@ export const ADMIN_NAV_LINKS: AdminNavLink[] = [
     labelKey: "admin.nav.settingsLocalization",
     permission: "settings.manage",
   },
+  {
+    href: "/admin/settings/sms",
+    labelKey: "admin.nav.settingsSms",
+    permission: "settings.manage",
+  },
 ];
 
 export async function filterAdminNavLinks(
