@@ -13,6 +13,7 @@
     "check:messages": "node scripts/check-message-locale-parity.mjs",
     "check:translations": "tsx scripts/check-translations.ts",
     "sync:sms-templates": "tsx scripts/sync-sms-templates.ts",
+    "phase10:prod-dry-run": "tsx scripts/phase10-prod-dry-run.ts",
     "worker": "tsx src/jobs/worker.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
