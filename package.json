@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "check:messages": "node scripts/check-message-locale-parity.mjs",
     "check:translations": "tsx scripts/check-translations.ts",
+    "sync:sms-templates": "tsx scripts/sync-sms-templates.ts",
     "worker": "tsx src/jobs/worker.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
