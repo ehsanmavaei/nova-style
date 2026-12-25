@@ -20,6 +20,7 @@ async function consumeReservation(
   reservationId: string,
   variantId: string,
   quantity: number,
+  heldQuantity: number,
   orderNumber: string,
   orderId: string,
   allowBackorder: boolean,
@@ -33,13 +34,15 @@ async function consumeReservation(
   `;
   const variant = rows[0];
   if (!variant) return { ok: false };
-  const available = availableToSell(variant.onHand, variant.reserved);
+  // reserved already includes this order's hold; other orders' holds stay unavailable.
+  const reservedByOthers = Math.max(0, variant.reserved - heldQuantity);
+  const available = availableToSell(variant.onHand, reservedByOthers);
   if (!allowBackorder && available < quantity) {
     return { ok: false };
   }
   const shipQty = Math.min(variant.onHand, quantity);
   const newOnHand = variant.onHand - shipQty;
-  const newReserved = Math.max(0, variant.reserved - quantity);
+  const newReserved = Math.max(0, variant.reserved - heldQuantity);
   await tx.productVariant.update({
     where: { id: variant.id },
     data: { onHand: newOnHand, reserved: newReserved },
@@ -152,6 +155,7 @@ export async function applyVerifiedPayment(paymentId: string): Promise<ApplyPaym
           reservation.id,
           item.variantId,
           item.quantity,
+          reservation.quantity,
           payment.order.number,
           payment.orderId,
           allowBackorder,
@@ -182,6 +186,7 @@ export async function applyVerifiedPayment(paymentId: string): Promise<ApplyPaym
           fresh.id,
           item.variantId,
           item.quantity,
+          fresh.quantity,
           payment.order.number,
           payment.orderId,
           allowBackorder,
