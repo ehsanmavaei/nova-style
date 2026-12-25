@@ -1,9 +1,9 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { t, money } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 type Address = {
@@ -15,6 +15,7 @@ type Address = {
 };
 
 export function CheckoutForm() {
+  const { t, money } = useShopI18n();
   const router = useRouter();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressId, setAddressId] = useState("");

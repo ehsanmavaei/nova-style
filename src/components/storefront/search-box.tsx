@@ -1,12 +1,13 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
 
 type Suggestion = { slug: string; name: string };
 
 export function SearchBox({ initialQ = "" }: { initialQ?: string }) {
+  const { t } = useShopI18n();
   const [q, setQ] = useState(initialQ);
   const [items, setItems] = useState<Suggestion[]>([]);
 

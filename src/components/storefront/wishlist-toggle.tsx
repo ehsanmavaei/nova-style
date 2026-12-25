@@ -1,10 +1,11 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
 
 export function WishlistToggle({ variantId }: { variantId: string }) {
+  const { t } = useShopI18n();
   const [inWishlist, setInWishlist] = useState(false);
   const [busy, setBusy] = useState(false);
 

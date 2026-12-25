@@ -1,6 +1,7 @@
 import "server-only";
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { cache } from "react";
 import type { I18nRequestContext } from "@/lib/i18n/client-store";
 import { registerServerI18nReader } from "@/lib/i18n/context";
 import { getMessagesForLocale } from "@/lib/i18n/messages";
@@ -9,18 +10,41 @@ import { resolveLocale, resolveLocaleFromRequest } from "@/lib/i18n/resolve-loca
 
 const storage = new AsyncLocalStorage<I18nRequestContext>();
 
-registerServerI18nReader(() => storage.getStore());
+/**
+ * React cache is request-scoped in the App Router. `enterWith` alone is lost
+ * across later RSC renders, which made `t()` fall back to Farsi on `/en`.
+ */
+const getRequestI18nHolder = cache((): { current?: I18nRequestContext } => ({}));
+
+function readCachedI18n(): I18nRequestContext | undefined {
+  try {
+    return getRequestI18nHolder().current;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCachedI18n(ctx: I18nRequestContext): void {
+  try {
+    getRequestI18nHolder().current = ctx;
+  } catch {
+    // Outside a React request cache (scripts, some route handlers).
+  }
+}
+
+registerServerI18nReader(() => readCachedI18n() ?? storage.getStore());
 
 export function getServerI18nContext(): I18nRequestContext | undefined {
-  return storage.getStore();
+  return readCachedI18n() ?? storage.getStore();
 }
 
 export function enterRequestI18n(ctx: I18nRequestContext): void {
   storage.enterWith(ctx);
+  writeCachedI18n(ctx);
 }
 
 export async function bootstrapRequestI18n(): Promise<I18nRequestContext> {
-  const existing = storage.getStore();
+  const existing = getServerI18nContext();
   if (existing) {
     return existing;
   }

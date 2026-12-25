@@ -1,11 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
 import { useState } from "react";
 
 export function CheckoutSuccessActions() {
+  const { t } = useShopI18n();
   const sp = useSearchParams();
   const orderId = sp.get("orderId");
   const paid = sp.get("paid");

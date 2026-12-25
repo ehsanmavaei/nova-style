@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useCallback, useState } from "react";
-import { t } from "@/lib/i18n";
 import type { StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
 
 type MenuModule = typeof import("@/components/storefront/mobile-header-menu");
@@ -14,6 +14,7 @@ export function StoreHeaderLazyMenu({
   headerLinks: StoreHeaderLink[];
   categoryLinks: StoreNavCategory[];
 }) {
+  const { t } = useShopI18n();
   const [menu, setMenu] = useState<MenuModule | null>(null);
   const [startOpen, setStartOpen] = useState(false);
 
@@ -43,6 +44,7 @@ export function StoreHeaderLazyMenu({
 }
 
 export function StoreHeaderLazyCart({ variant = "text" }: { variant?: "text" | "icon" }) {
+  const { t } = useShopI18n();
   const [cart, setCart] = useState<CartModule | null>(null);
   const [startOpen, setStartOpen] = useState(false);
 

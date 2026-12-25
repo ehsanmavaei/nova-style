@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { isShopLocale, textDirection, type ShopLocale } from "@/i18n/config";
 import { bindClientI18n } from "@/lib/i18n/client-store";
 import { getMessagesForLocale } from "@/lib/i18n/messages";
 import { t } from "@/lib/i18n";
 
-function localeFromUrl(): ShopLocale {
-  if (typeof window === "undefined") {
-    return "fa";
-  }
-  const m = window.location.pathname.match(/^\/(fa|en)(\/|$)/);
+function localeFromPath(path: string): ShopLocale {
+  const m = path.match(/^\/(fa|en)(\/|$)/);
   const seg = m?.[1];
   return isShopLocale(seg) ? seg : "fa";
 }
@@ -23,7 +21,8 @@ export default function LocaleSegmentError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const locale = useMemo(() => localeFromUrl(), []);
+  const pathname = usePathname() ?? "";
+  const locale = useMemo(() => localeFromPath(pathname), [pathname]);
   const dir = textDirection(locale);
 
   useMemo(() => {

@@ -1,12 +1,13 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
-import { t } from "@/lib/i18n";
 
 type Props = { total: number; page: number; pageSize: number };
 
 export function ListingPagination({ total, page, pageSize }: Props) {
+  const { t } = useShopI18n();
   const params = useSearchParams();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) {

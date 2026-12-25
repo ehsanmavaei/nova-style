@@ -2,10 +2,15 @@ import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { CheckoutSuccessActions } from "@/components/storefront/checkout-success-actions";
 import { t } from "@/lib/i18n";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 
-type Props = { searchParams: Promise<{ number?: string; orderId?: string; paid?: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ number?: string; orderId?: string; paid?: string }>;
+};
 
-export default async function CheckoutSuccessPage({ searchParams }: Props) {
+export default async function CheckoutSuccessPage({ params, searchParams }: Props) {
+  bindRequestI18nFromParam((await params).locale);
   const sp = await searchParams;
   const failed = sp.paid === "0";
   return (

@@ -1,11 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { usePathname } from "@/i18n/navigation";
-import { t } from "@/lib/i18n";
 
 export function ListingViewToggle() {
+  const { t } = useShopI18n();
   const pathname = usePathname();
   const params = useSearchParams();
   const view = params.get("view") === "list" ? "list" : "grid";

@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useState } from "react";
-import { t, money } from "@/lib/i18n";
 import { couponErrorMessage } from "@/lib/i18n/storefront-error-codes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ type Props = {
 };
 
 export function CartCouponBox({ couponCode, discountTotal, couponError, onChange }: Props) {
+  const { t, money } = useShopI18n();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

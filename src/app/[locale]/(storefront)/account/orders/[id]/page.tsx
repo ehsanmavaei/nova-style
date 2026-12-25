@@ -4,9 +4,9 @@ import { FaDate } from "@/components/ui/fa-date";
 import { Card } from "@/components/ui/card";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
-import { isShopLocale, type ShopLocale } from "@/i18n/config";
 import { localizeOrderTimelineNote } from "@/lib/order/timeline-note";
 import { t, money } from "@/lib/i18n";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 
 type Props = { params: Promise<{ id: string; locale: string }> };
 
@@ -18,7 +18,7 @@ export default async function AccountOrderDetailPage({ params }: Props) {
   const customer = await getCurrentCustomer();
   if (!customer) return null;
   const { id, locale: localeParam } = await params;
-  const locale = (isShopLocale(localeParam) ? localeParam : "fa") as ShopLocale;
+  const locale = bindRequestI18nFromParam(localeParam);
   const order = await prisma.order.findFirst({
     where: { id, customerId: customer.id },
     include: {

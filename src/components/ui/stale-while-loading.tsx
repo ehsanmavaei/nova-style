@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Loader2 } from "lucide-react";
-import { t } from "@/lib/i18n";
 
 type Props = {
   loading: boolean;
@@ -11,6 +11,7 @@ type Props = {
 
 /** Keeps prior content visible but dimmed while a client refetch runs. */
 export function StaleWhileLoading({ loading, children, className = "" }: Props) {
+  const { t } = useShopI18n();
   return (
     <div className={`relative ${className}`}>
       <div

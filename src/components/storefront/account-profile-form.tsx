@@ -1,9 +1,9 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { t } from "@/lib/i18n";
 
 type Props = {
   phone: string;
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export function AccountProfileForm({ phone, initialFirstName, initialLastName }: Props) {
+  const { t } = useShopI18n();
   const [firstName, setFirstName] = useState(initialFirstName);
   const [lastName, setLastName] = useState(initialLastName);
   const [message, setMessage] = useState<string | null>(null);

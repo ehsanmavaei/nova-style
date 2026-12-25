@@ -1,10 +1,10 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { SkeletonTextLines } from "@/components/ui/skeletons";
-import { t } from "@/lib/i18n";
 
 type Address = {
   id: string;
@@ -18,6 +18,7 @@ type Address = {
 };
 
 export function AccountAddressList() {
+  const { t } = useShopI18n();
   const [items, setItems] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
 

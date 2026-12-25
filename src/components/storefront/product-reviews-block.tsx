@@ -1,12 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FaDate } from "@/components/ui/fa-date";
-import { t } from "@/lib/i18n";
 import { StaleWhileLoading } from "@/components/ui/stale-while-loading";
 import { SkeletonTextLines } from "@/components/ui/skeletons";
 
@@ -21,6 +21,7 @@ type ReviewRow = {
 };
 
 export function ProductReviewsBlock({ productSlug }: { productSlug: string }) {
+  const { t } = useShopI18n();
   const [items, setItems] = useState<ReviewRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [rating, setRating] = useState(5);

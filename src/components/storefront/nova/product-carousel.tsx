@@ -1,12 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useCallback, useRef } from "react";
 import { NovaProductCard } from "@/components/storefront/nova/nova-product-card";
 import {
   filterProductsForHomeCarousel,
   MIN_HOME_CAROUSEL_PRODUCTS,
 } from "@/lib/homepage/carousel-products";
-import { t } from "@/lib/i18n";
 
 import type { NovaCarouselProduct } from "./nova-product-card";
 
@@ -18,6 +18,7 @@ type Props = {
 };
 
 export function NovaProductCarousel({ products, showDiscountBadge }: Props) {
+  const { t } = useShopI18n();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const visible = filterProductsForHomeCarousel(products);
 

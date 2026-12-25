@@ -1,8 +1,8 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export function ListingFilters({ brands, attributes }: Props) {
+  const { t } = useShopI18n();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();

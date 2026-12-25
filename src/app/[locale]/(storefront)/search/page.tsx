@@ -35,7 +35,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   });
 }
 
-export default async function SearchPage({ searchParams }: Props) {
+export default async function SearchPage({ params, searchParams }: Props) {
+  bindRequestI18nFromParam((await params).locale);
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
   const page = Number.parseInt(sp.page ?? "1", 10) || 1;

@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
 import { ListingFilters } from "@/components/storefront/listing-filters";
 import { novaPrimaryButton } from "@/components/storefront/nova/nova-surface";
 
@@ -19,6 +19,7 @@ type Props = {
 };
 
 export function ListingFiltersShell({ brands, attributes }: Props) {
+  const { t } = useShopI18n();
   const [open, setOpen] = useState(false);
 
   return (

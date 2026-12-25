@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
 import { isShopLocale, type ShopLocale } from "@/i18n/config";
 import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ type Props = {
 };
 
 export function CustomerLoginForm({ onVerified, redirectTo }: Props) {
+  const { t } = useShopI18n();
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");

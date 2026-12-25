@@ -1,12 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaUrlFromKey } from "@/lib/media";
 import { useLocale } from "next-intl";
 import { textDirection } from "@/i18n/config";
-import { t } from "@/lib/i18n";
 import type { StoreBanner } from "@/components/storefront/homepage-banner-row";
 
 const AUTO_MS = 6000;
@@ -35,6 +35,7 @@ function preloadBannerImages(banner: StoreBanner) {
 }
 
 export function NovaHomeHeroSlider({ banners }: { banners: StoreBanner[] }) {
+  const { t } = useShopI18n();
   const dir = textDirection(useLocale() as "fa" | "en");
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

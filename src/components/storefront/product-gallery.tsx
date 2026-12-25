@@ -1,13 +1,14 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useEffect, useRef, useState } from "react";
 import { mediaUrlFromKey } from "@/lib/media";
-import { t } from "@/lib/i18n";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 
 type Slide = { keyThumb: string; keyLg: string; alt: string };
 
 export function ProductGallery({ slides, productName }: { slides: Slide[]; productName: string }) {
+  const { t } = useShopI18n();
   const [index, setIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const touchStart = useRef<number | null>(null);

@@ -2,10 +2,12 @@ import { CustomerLoginForm } from "@/components/shop/customer-login-form";
 import { Link } from "@/i18n/navigation";
 import { novaStorefrontMain } from "@/components/storefront/nova/nova-surface";
 import { t } from "@/lib/i18n";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 
-type Props = { searchParams: Promise<{ next?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string }> };
 
-export default async function LoginPage({ searchParams }: Props) {
+export default async function LoginPage({ params, searchParams }: Props) {
+  bindRequestI18nFromParam((await params).locale);
   const sp = await searchParams;
   const redirectTo = sp.next?.startsWith("/") ? sp.next : "/";
   return (

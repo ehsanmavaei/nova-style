@@ -1,7 +1,7 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import dynamic from "next/dynamic";
-import { t } from "@/lib/i18n";
 
 const ListingFilters = dynamic(
   () => import("@/components/storefront/listing-filters").then((m) => m.ListingFilters),
@@ -38,6 +38,7 @@ export function ListingFiltersAside({
   brands: Brand[];
   attributes: AttrOption[];
 }) {
+  const { t } = useShopI18n();
   return (
     <aside aria-label={t("store.filters.title")}>
       <ListingFilters brands={brands} attributes={attributes} />

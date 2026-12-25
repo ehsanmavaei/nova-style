@@ -1,9 +1,9 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import dynamic from "next/dynamic";
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
 import type { StoreHeaderLink, StoreNavCategory } from "@/lib/storefront/nav-types";
 
 const CartDrawerTrigger = dynamic(
@@ -18,6 +18,7 @@ type Props = {
 };
 
 export function StoreHeader({ storeName, headerLinks, categories }: Props) {
+  const { t } = useShopI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
 

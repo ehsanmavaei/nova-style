@@ -1,12 +1,12 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CategoryFallbackIcon } from "@/components/storefront/nova/category-fallback-icon";
 import { categoryImageMdUrl } from "@/lib/catalog/category-image-url";
 import type { HomeCategoryStripItem } from "@/server/storefront/home-category-strip";
-import { t } from "@/lib/i18n";
 
 type Props = {
   items: HomeCategoryStripItem[];
@@ -17,6 +17,7 @@ function scrollCapacity(el: HTMLElement): number {
 }
 
 export function CategoryStripScroller({ items }: Props) {
+  const { t } = useShopI18n();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({ active: false, startX: 0, scrollStart: 0, moved: false });
   const [overflow, setOverflow] = useState(false);

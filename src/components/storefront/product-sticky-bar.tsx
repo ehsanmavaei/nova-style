@@ -1,6 +1,6 @@
 "use client";
 
-import { t, money } from "@/lib/i18n";
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
 };
 
 export function ProductStickyBar({ price, productName }: Props) {
+  const { t, money } = useShopI18n();
   return (
     <div className="fixed inset-x-0 bottom-14 z-20 border-t border-gray-200 bg-white/95 p-3 shadow-md md:bottom-0 md:hidden">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">

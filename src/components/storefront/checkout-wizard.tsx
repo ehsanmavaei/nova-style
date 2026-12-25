@@ -1,11 +1,11 @@
 "use client";
 
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { CustomerLoginForm } from "@/components/shop/customer-login-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { t, money } from "@/lib/i18n";
 import { CartCouponBox } from "./cart-coupon-box";
 
 type Step = "phone" | "address" | "shipping" | "review";
@@ -39,6 +39,7 @@ type Quote = {
 const steps: Step[] = ["phone", "address", "shipping", "review"];
 
 export function CheckoutWizard() {
+  const { t, money } = useShopI18n();
   const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);

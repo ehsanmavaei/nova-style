@@ -3,8 +3,10 @@ import { FaDate } from "@/components/ui/fa-date";
 import { getCurrentCustomer } from "@/server/auth/get-customer";
 import { prisma } from "@/server/db/prisma";
 import { t } from "@/lib/i18n";
+import { bindRequestI18nFromParam } from "@/lib/i18n/locale-param";
 
-export default async function AccountReturnsPage() {
+export default async function AccountReturnsPage({ params }: { params: Promise<{ locale: string }> }) {
+  bindRequestI18nFromParam((await params).locale);
   const customer = await getCurrentCustomer();
   if (!customer) return null;
   const items = await prisma.returnRequest.findMany({
