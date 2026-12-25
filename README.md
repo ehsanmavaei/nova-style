@@ -1,102 +1,155 @@
-# فروشگاه اینترنتی (تک‌مستاجر)
+# Nova Style
 
-پروژه با Next.js (App Router)، PostgreSQL، Prisma، Redis و BullMQ. هر فروشگاه یک نسخه جدا با همان کد و تنظیمات `.env` و پنل ادمین است.
+Nova Style is an online clothing store with an admin panel. Each deployment is a single-tenant shop: one copy of this code, one database, and one set of environment settings per store. The storefront and admin panel can run in Farsi, English, or both.
 
-## پیش‌نیازها
+Live store: [nova.ehsanmavaei.ir](https://nova.ehsanmavaei.ir/)
 
-- Node.js 22+
-- PostgreSQL 16+
-- Redis 7+
-- در ویندوز: `npm run services:up` (Postgres/Redis در `.local/`) یا `docker compose up -d postgres redis`.
+[نسخه فارسی](README.fa.md)
 
-## راه‌اندازی محلی
+## Features
 
-1. `cp .env.example .env` — مقادیر **S3_*** (ArvanCloud) و در dev معمولاً `S3_PREFIX=dev/` را پر کنید.
-2. `npm install`
-3. `npm run services:up && npm run s3:verify && npm run s3:ensure-bucket`
-4. اولین بار: `npx prisma migrate deploy && npm run db:seed` (تصاویر seed مستقیم در bucket می‌روند).
-5. اگر DB از production است ولی media هنوز نبود: `npm run s3:sync-dev` (کپی از اشیای بدون prefix به `dev/`).
-6. `npm run dev` یا `npm run dev:all`
+### Shoppers
 
-### مهاجرت media از دیسک production به S3
+- Storefront URLs under `/fa` and `/en`, with a language switcher when both languages are enabled
+- Browse categories, brands, and product pages with variant selection (for example size and colour), sale prices, and stock-aware add-to-cart
+- Search that normalises letter variants and digits, with light typo matching
+- Guest cart that merges into the customer cart after login
+- Checkout with saved addresses, Iran province and city data, shipping quote, and coupon codes
+- Customer login with a one-time code for a mobile number
+- Account pages for orders, addresses, wishlist, reviews, and return requests
+- Product questions, reviews, back-in-stock requests, and a newsletter signup
+- Payment through Zarinpal after the order is placed
 
-روی یک کپی از پوشه **`storage/` واقعی production** (نه `./storage` محلی با تصاویر regenerate‌شده):
+### Admin
 
-```bash
-npm run s3:migrate -- /path/to/production/storage
-npm run s3:migrate -- /path/to/production/storage --verify-only
+- Catalog: products, variants, images, categories, brands, attributes, tags, CSV import and export, with optional English fields beside the primary-language fields
+- Inventory: on-hand and reserved quantities, adjustments, and a stock log
+- Orders: status changes, notes, invoices, packing slips, manual phone orders, refunds, and returns
+- Payments list, discounts, shipping methods and zones, sales reports, and an activity log
+- Homepage sections, banners, menus, pages, FAQ, review and question moderation, and theme colours
+- Localization setting for Farsi only, English only, or both languages
+- SMS templates, staff accounts with roles, and outbound webhook endpoints
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| App | Next.js 15.5 (App Router), React 19, TypeScript, next-intl 4.15 |
+| Data | PostgreSQL, Prisma 6.19 |
+| Cache and queues | Redis, BullMQ 6 |
+| Auth | Phone OTP for customers, password login for staff, Argon2id hashes |
+| Media | Sharp (WebP variants), S3-compatible object storage, local `./storage` fallback |
+| UI | Tailwind CSS 4, Vazirmatn, Inter |
+| Tests | Vitest, Playwright |
+| Runtime | Node.js 22 (CI and Docker image) |
+
+Locked versions are in [`package-lock.json`](package-lock.json). Environment variable names are in [`.env.example`](.env.example).
+
+## Engineering highlights
+
+**Last-item checkout.** [`src/server/checkout/create-order.ts`](src/server/checkout/create-order.ts) opens a database transaction, locks each variant row with `SELECT … FOR UPDATE`, and increases `reserved` only if enough units remain. Two concurrent checkouts cannot both take the last unit unless the product allows backorder. Unpaid reservations expire after `reservationMinutes` (seed default: 15). Releasing them needs the BullMQ worker. When payment is verified, [`src/server/payments/apply-verified-payment.ts`](src/server/payments/apply-verified-payment.ts) consumes that order's own reservation, so paying for the last held unit still decrements stock. Units reserved by other orders stay unavailable.
+
+**Store languages.** Staff with `settings.manage` choose Farsi only, English only, or both under Settings → Localization ([`src/app/admin/(panel)/settings/localization/page.tsx`](src/app/admin/(panel)/settings/localization/page.tsx), saved through [`src/app/api/admin/settings/localization/route.ts`](src/app/api/admin/settings/localization/route.ts). The choice is stored as `StoreSettings.localeMode`. [`src/lib/i18n/clamp-locale.ts`](src/lib/i18n/clamp-locale.ts) applies it to storefront and admin locale resolution, so a disabled language is not served. Changing the mode hides the other language; it does not delete translations. Interface copy lives in [`messages/fa.json`](messages/fa.json) and [`messages/en.json`](messages/en.json). Catalog and page text comes from translation rows. On an English page, a field such as a product name uses the English value when one has been entered; if that field is empty, [`src/server/content/merge-field.ts`](src/server/content/merge-field.ts) falls back to the primary-language value. The starter catalog includes English product names, while category, brand, menu, and banner text still falls back to Farsi until an English value is entered. More detail is in [`docs/i18n.md`](docs/i18n.md).
+
+**Signed webhooks with retries.** [`src/server/webhooks/deliver.ts`](src/server/webhooks/deliver.ts) posts JSON to active endpoints and signs the body with HMAC-SHA256 in `X-Webhook-Signature`. Endpoint secrets are stored encrypted. A failed delivery is retried up to five attempts, with delay `min(60s × 2^attempts, 1 hour)`. Delivery runs in the worker. Private and localhost URLs are rejected.
+
+**Staff roles and permissions.** [`src/server/rbac/permissions.ts`](src/server/rbac/permissions.ts) defines permission keys and default sets for `OWNER`, `MANAGER`, `ORDER_HANDLER`, and `CONTENT_EDITOR`. Admin API routes call `requireStaff` with a permission key. Seed writes those defaults into `RolePermission`. The last active owner cannot be demoted or deactivated.
+
+**Background jobs.** [`src/jobs/worker.ts`](src/jobs/worker.ts) runs a BullMQ worker on Redis and registers repeating jobs with `upsertJobScheduler`. It releases expired reservations, cancels stale unpaid orders, scans for low stock, and delivers webhooks. `npm run dev` starts only the web app; reservation release and webhooks need `npm run worker` or `npm run dev:all`.
+
+**Zarinpal payment.** [`src/server/payments/zarinpal.ts`](src/server/payments/zarinpal.ts) converts toman amounts to rial, requests a payment authority, and redirects the shopper to Zarinpal. The callback verifies the payment with the gateway before stock is consumed. `storeSettings.paymentTestMode` chooses sandbox or production endpoints. The seed scripts select the production endpoints, so switch test mode on before trying a payment locally. Refunds in admin are recorded on the order; this code does not call a Zarinpal refund API.
+
+## Architecture
+
+The Next.js app serves the storefront, the admin panel, and the HTTP API. PostgreSQL holds catalog, translations, carts, orders, and sessions. Redis backs OTP rate limits and the BullMQ queue. Product images are read from `./storage` when the file is present, otherwise from S3-compatible storage.
+
+```mermaid
+flowchart LR
+  shopper[Shopper browser]
+  staff[Staff browser]
+  app[Next.js app]
+  db[(PostgreSQL)]
+  redis[(Redis)]
+  worker[BullMQ worker]
+  media[S3 or ./storage]
+  pay[Zarinpal]
+
+  shopper --> app
+  staff --> app
+  app --> db
+  app --> redis
+  app --> media
+  app --> pay
+  worker --> redis
+  worker --> db
 ```
 
-`S3_ENDPOINT` باید **فقط endpoint منطقه‌ای** باشد، مثلاً `https://s3.ir-thr-at1.arvanstorage.ir` و نام bucket در `S3_BUCKET` (نه subdomain روی endpoint).
+## Run locally
 
-- ویترین: `http://localhost:3000`
-- OTP مشتری: `/login` — با `SMS_PROVIDER=dev` کد در کنسول سرور چاپ می‌شود.
-- ادمین: `/admin/login` — `ADMIN_PHONE` / `ADMIN_PASSWORD`
-- سلامت: `GET /api/health`
+You need Node.js 22, PostgreSQL 16, and Redis 7.
 
-## استقرار production
+1. Copy the example env file and set `SESSION_SECRET` and `WEBHOOK_ENCRYPTION_KEY` to long random values. Keep `SMS_PROVIDER=dev` for local login codes.
 
-`docker-compose.prod.yml`: **nginx**، **app**، **worker**، **postgres:16**، **redis:7** — حد حافظه برای VPS ۴GB (postgres ۷۶۸M، app ۵۱۲M، worker ۲۵۶M، redis ۱۲۸M، nginx ۶۴M).
+   ```bash
+   cp .env.example .env
+   ```
 
-**بدون npm/GitHub روی VPS:**
+2. Start PostgreSQL and Redis. The Compose file matches the defaults in `.env.example`:
 
-```bash
-docker build -t iranian-shop:prod .
-docker save iranian-shop:prod | gzip > iranian-shop-prod.tar.gz
-# VPS:
-gunzip -c iranian-shop-prod.tar.gz | docker load
-export SHOP_IMAGE=iranian-shop:prod
-docker compose -f docker-compose.prod.yml up -d
-```
+   ```bash
+   docker compose up -d postgres redis
+   ```
 
-یا push به **رجیستری آینه** هاست (`docker push registry.example/iranian-shop:prod`). تصاویر پایه `postgres:16-alpine`، `redis:7-alpine`، `nginx:1.27-alpine` را هم آینه یا `docker load` کنید.
+   On Windows, `npm run services:up` can start portable Postgres and Redis from `.local/`, but those binaries are not in the repository.
 
-`deploy/nginx.conf`: gzip، کش `/fonts` و `/api/media`، هدرهای امنیتی. **HTTPS:** certbot/Let's Encrypt — `listen 443 ssl` و redirect HTTP→HTTPS.
+3. Install dependencies, apply migrations, and seed. `db:seed` creates the owner from `ADMIN_PHONE` and `ADMIN_PASSWORD`, Iran geo data, default shipping, and placeholder pages. It does not load products. The seed default language mode is both languages, with Farsi as the store default. `LOCALE_MODE=FA_ONLY`, `EN_ONLY`, or `BOTH` can set the mode on first seed.
 
-از VPS به Zarinpal و API SMS با `curl -I https://...` تست کنید.
+   ```bash
+   npm install
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
 
-## چک‌لیست production
+4. Optional: load the starter catalog. This seed writes generated images under `./storage` and refuses to run when `NODE_ENV=production`.
 
-| تنظیم | |
-|-------|---|
-| `SESSION_SECRET`, `WEBHOOK_ENCRYPTION_KEY` | مقادیر تصادفی قوی |
-| `APP_URL` | دامنه HTTPS عمومی |
-| `ZARINPAL_MERCHANT_ID` | مرچنت واقعی (غیر sandbox) |
-| `SMS_*` | کلید و قالب واقعی |
-| `ADMIN_PASSWORD`, `POSTGRES_PASSWORD` | تغییر از پیش‌فرض |
-| Telegram | اختیاری |
-| Lighthouse perf | CI Linux — آستانه ۹۰ (`lighthouserc.cjs`) |
+   ```bash
+   npm run db:seed:starter
+   ```
 
-## پشتیبان / بازیابی
+5. Start the web app and worker:
 
-```bash
-./scripts/backup.sh          # RETENTION_DAYS=14 پیش‌فرض
-./scripts/restore.sh backups/shop-YYYYMMDD-HHMMSS.sql.gz
-```
+   ```bash
+   npm run dev:all
+   ```
 
-`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `BACKUP_DIR`.
+- Storefront: `http://localhost:3000` redirects to `/fa` or `/en`
+- Customer login: `http://localhost:3000/fa/login` or `http://localhost:3000/en/login`. Text messages aren't connected to an SMS provider yet, so the one-time code is printed in the server terminal as `[dev SMS] OTP to …`
+- Admin: `http://localhost:3000/admin/login` with `ADMIN_PHONE` and `ADMIN_PASSWORD` from `.env`
+- Health: `GET /api/health`
 
-## فروشگاه مشتری جدید (فقط `.env` + پنل)
+**Object storage.** Admin image upload and any media key that is not already in `./storage` need `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, and `S3_REGION`. Use a regional endpoint only, without the bucket name in the host. In development, set `S3_PREFIX` (for example `dev/`) so keys stay isolated. Then you can run `npm run s3:verify` and `npm run s3:ensure-bucket`. The starter catalog can be browsed from `./storage` without S3.
 
-1. Deploy جدید با volume جدا.
-2. `.env` (دامنه، secrets، Zarinpal، SMS).
-3. `docker compose -f docker-compose.prod.yml up -d`
-4. `migrate deploy` (+ seed اولیه اگر لازم).
-5. پنل: نام، تم، منو، بنر، ارسال، کوپن — **بدون تغییر کد**.
+A guided local tour is in [`TESTING.md`](TESTING.md).
 
-## تست‌ها
+## Tests
+
+Unit and integration tests use Vitest (`tests/unit`, `tests/integration`). Integration tests need PostgreSQL with migrations and seed applied, plus Redis for the queue tests.
 
 ```bash
-npm run services:up
 npm run lint
+npm run check:messages
 npm run typecheck
-npm test
-npm run build
-npm run test:e2e
+npm run test:ci
 ```
 
-CI (`main`): lint، typecheck، integration، build، `audit:prod`، Playwright، Lighthouse mobile Linux.
+`npm run check:messages` checks that the Farsi and English message files have the same keys. `npm run check:translations` checks translation rows in the database. `npm test` runs `npm run services:up` first. On Linux and macOS that helper only waits for services already listening, if you set `SKIP_LOCAL_SERVICES=1` or `CI=1`. Otherwise it expects the Windows binaries under `.local/`.
 
-## امنیت وابستگی‌ها
+Playwright covers mobile storefront and admin flows (`npm run test:e2e`). Lighthouse mobile checks are `npm run lighthouse:mobile`. On `main`, GitHub Actions runs lockfile check, production dependency audit, migrate and seed, lint, message parity, typecheck, Vitest, and production builds. Playwright and Lighthouse run only from the manual workflow in [`.github/workflows/e2e-lighthouse.yml`](.github/workflows/e2e-lighthouse.yml).
 
-`npm run audit:prod` — high/critical در **production** شکست می‌شود. یافته‌های **فقط dev** (Vitest/tinypool، eslint/minimatch): در runtime فروشگاه نیستند؛ با `--omit=dev` حذف می‌شوند چون رفع آن‌ها به major Vitest نیاز دارد.
+## Production
+
+The repository includes a `Dockerfile`, a production Compose file and nginx config. See [`DEPLOY.md`](DEPLOY.md) and [`docs/go-live.md`](docs/go-live.md).
+
+## Author
+
+Built by Ehsan Mavaei: [portfolio](https://ehsanmavaei.ir/en/), [GitHub](https://github.com/ehsanmavaei)
