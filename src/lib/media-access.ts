@@ -9,6 +9,7 @@ export const MEDIA_KEY_PREFIXES = [
   "categories/",
   "reviews/",
   "seed/",
+  "starter/",
 ] as const;
 
 export function normalizeMediaKeyFromPath(segments: string[]): string | null {

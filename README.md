@@ -61,7 +61,7 @@ Locked versions are in [`package-lock.json`](package-lock.json). Environment var
 
 ## Architecture
 
-The Next.js app serves the storefront, the admin panel, and the HTTP API. PostgreSQL holds catalog, translations, carts, orders, and sessions. Redis backs OTP rate limits and the BullMQ queue. For a media key whose prefix is allowed by [`src/lib/media-access.ts`](src/lib/media-access.ts), `/api/media` reads the file from `./storage` when it is present, otherwise from S3-compatible storage. Starter-catalog keys begin with `starter/`, which that allowlist rejects, so those image requests return HTTP 400 even when the files are on disk.
+The Next.js app serves the storefront, the admin panel, and the HTTP API. PostgreSQL holds catalog, translations, carts, orders, and sessions. Redis backs OTP rate limits and the BullMQ queue. For a media key whose prefix is allowed by [`src/lib/media-access.ts`](src/lib/media-access.ts), `/api/media` reads the file from `./storage` when it is present, otherwise from S3-compatible storage. The starter catalog's images are served from `./storage` without S3 settings.
 
 ```mermaid
 flowchart LR
@@ -127,7 +127,7 @@ You need Node.js 22, PostgreSQL 16, and Redis 7.
 - Admin: `http://localhost:3000/admin/login` with `ADMIN_PHONE` and `ADMIN_PASSWORD` from `.env`
 - Health: `GET /api/health`
 
-**Object storage.** Admin and review uploads write keys under `products/`, `banners/`, `categories/`, or `reviews/`. Those prefixes are allowed, and `/api/media` can serve them from `./storage` when the file is present. A key that is not on disk needs `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, and `S3_REGION`. Use a regional endpoint only, without the bucket name in the host. In development, set `S3_PREFIX` (for example `dev/`) so keys stay isolated. Then you can run `npm run s3:verify` and `npm run s3:ensure-bucket`. The starter seed writes generated images under `./storage/starter/`, but the storefront requests them as `/api/media/starter/...`, and the media route returns HTTP 400 for that prefix.
+**Object storage.** Admin and review uploads write keys under `products/`, `banners/`, `categories/`, or `reviews/`. Those prefixes are allowed, and `/api/media` can serve them from `./storage` when the file is present. A key that is not on disk needs `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, and `S3_REGION`. Use a regional endpoint only, without the bucket name in the host. In development, set `S3_PREFIX` (for example `dev/`) so keys stay isolated. Then you can run `npm run s3:verify` and `npm run s3:ensure-bucket`. The starter catalog's images are served from `./storage` without S3 settings.
 
 A guided local tour is in [`TESTING.md`](TESTING.md).
 
