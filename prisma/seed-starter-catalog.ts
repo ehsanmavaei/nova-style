@@ -12,6 +12,7 @@ import {
 } from "@prisma/client";
 import { normalizeProductSearchName } from "../src/lib/persian/normalize-text";
 import { storeStarterImage } from "./starter-images";
+import { insertMissingFaTranslations } from "./insert-missing-fa-translations";
 import { seedStarterEnTranslations } from "./seed-starter-en-translations";
 import { contentPrimaryLocale, localeModeFromEnv } from "../src/lib/i18n/locale-mode";
 import {
@@ -527,4 +528,6 @@ export async function runSeedStarterCatalog(prisma: PrismaClient): Promise<void>
   if (contentPrimary === "en" || mode === "BOTH") {
     await seedStarterEnTranslations(prisma);
   }
+
+  await insertMissingFaTranslations(prisma);
 }

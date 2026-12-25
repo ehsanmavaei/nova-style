@@ -31,6 +31,7 @@ const PLACEHOLDER_PAGES_EN = [
   { slug: "returns", title: "Returns", body: "Add your return policy here." },
 ] as const;
 
+import { insertMissingFaTranslations } from "./insert-missing-fa-translations";
 import { SMS_TEMPLATE_EVENTS } from "../src/lib/sms/events";
 import { DEFAULT_SMS_BODIES, DEFAULT_SMS_BODIES_EN } from "../src/lib/sms/default-bodies";
 import { contentPrimaryLocale, localeModeFromEnv, primaryLocaleForMode } from "../src/lib/i18n/locale-mode";
@@ -186,6 +187,7 @@ export async function runSeedBootstrap(prisma: PrismaClient): Promise<void> {
   await ensureDefaultShipping(prisma, bootstrapContentPrimary);
   await ensurePlaceholderPages(prisma, bootstrapContentPrimary);
   await ensureDefaultMenus(prisma, bootstrapContentPrimary);
+  await insertMissingFaTranslations(prisma);
 }
 
 async function ensureDefaultShipping(prisma: PrismaClient, contentPrimary: "fa" | "en"): Promise<void> {
