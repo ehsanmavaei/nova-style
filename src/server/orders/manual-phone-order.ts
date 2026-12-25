@@ -118,10 +118,9 @@ export async function createManualPhoneOrder(
       }
       const shipQty = Math.min(row.onHand, line.quantity);
       const newOnHand = row.onHand - shipQty;
-      const newReserved = Math.max(0, row.reserved - line.quantity);
       await tx.productVariant.update({
         where: { id: row.id },
-        data: { onHand: newOnHand, reserved: newReserved },
+        data: { onHand: newOnHand },
       });
       await tx.stockLog.create({
         data: {
@@ -129,7 +128,7 @@ export async function createManualPhoneOrder(
           oldOnHand: row.onHand,
           newOnHand,
           oldReserved: row.reserved,
-          newReserved,
+          newReserved: row.reserved,
           reason: StockLogReason.SALE,
           note: "phone_order_sale",
           orderId: created.id,
