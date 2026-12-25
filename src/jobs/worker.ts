@@ -27,34 +27,31 @@ worker.on("failed", (job, err) => {
 });
 
 const queue = new Queue("default", { connection });
-void queue.add(
-  "lowStockScan",
-  {},
+void queue.upsertJobScheduler(
+  "low-stock-scan-repeat",
+  { pattern: "0 */6 * * *" },
   {
-    repeat: { pattern: "0 */6 * * *" },
-    jobId: "low-stock-scan-repeat",
-    removeOnComplete: true,
-    removeOnFail: 50,
+    name: "lowStockScan",
+    data: {},
+    opts: { removeOnComplete: true, removeOnFail: 50 },
   },
 );
-void queue.add(
-  "reservationExpiryScan",
-  {},
+void queue.upsertJobScheduler(
+  "reservation-expiry-scan",
+  { pattern: "* * * * *" },
   {
-    repeat: { pattern: "* * * * *" },
-    jobId: "reservation-expiry-scan",
-    removeOnComplete: true,
-    removeOnFail: 50,
+    name: "reservationExpiryScan",
+    data: {},
+    opts: { removeOnComplete: true, removeOnFail: 50 },
   },
 );
-void queue.add(
-  "unpaidOrderCancelScan",
-  {},
+void queue.upsertJobScheduler(
+  "unpaid-order-cancel-scan",
+  { pattern: "0 * * * *" },
   {
-    repeat: { pattern: "0 * * * *" },
-    jobId: "unpaid-order-cancel-scan",
-    removeOnComplete: true,
-    removeOnFail: 50,
+    name: "unpaidOrderCancelScan",
+    data: {},
+    opts: { removeOnComplete: true, removeOnFail: 50 },
   },
 );
 
