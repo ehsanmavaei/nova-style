@@ -1,4 +1,6 @@
-import { getActiveLocale, money, quantity, t } from "@/lib/i18n";
+"use client";
+
+import { useShopI18n } from "@/hooks/use-shop-i18n";
 import { Link } from "@/i18n/navigation";
 import { StorefrontImage } from "@/components/storefront/storefront-image";
 import { effectiveUnitPriceToman, isSalePriceActive } from "@/lib/catalog/sale-price";
@@ -26,7 +28,7 @@ type Props = {
 };
 
 export function NovaProductCard({ product, showDiscountBadge, className = "" }: Props) {
-  const locale = getActiveLocale();
+  const { locale, money, quantity, t } = useShopI18n();
   const variant = product.variants[0];
   const image = product.images[0];
   const now = new Date();
