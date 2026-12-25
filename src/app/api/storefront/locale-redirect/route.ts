@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { LOCALE_COOKIE, type ShopLocale } from "@/i18n/config";
 import { localizeStorefrontPath } from "@/lib/i18n/storefront-path";
 import { resolveLocaleFromRequest } from "@/lib/i18n/resolve-locale";
+import { publicRequestOrigin } from "@/lib/http/public-origin";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ export const GET = storefrontRoute(async (req: Request): Promise<NextResponse> =
   const locale: ShopLocale = await resolveLocaleFromRequest(req);
   const localized = localizeStorefrontPath(path, locale);
 
-  const target = new URL(localized, url.origin);
+  const target = new URL(localized, publicRequestOrigin(req));
   for (const [key, value] of url.searchParams) {
     if (key === "path") {
       continue;
